@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store — أدوات السوفت وير</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -54,6 +59,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .dur-input::placeholder{color:var(--dim)}
 .dur-hint{font-size:10px;color:var(--dim);margin-top:6px;text-align:center}
 
+.plans-grid{display:flex;flex-direction:column;gap:6px}
+.plan-opt{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--border);cursor:pointer;transition:all 0.2s}
+.plan-opt:active{transform:scale(0.98)}
+.plan-opt.selected{border-color:var(--purple);background:rgba(168,85,247,0.08)}
+.plan-dur{font-size:13px;font-weight:600;color:var(--bright)}
+.plan-price{font-size:14px;font-weight:800;color:#22c55e}
+.no-plans{text-align:center;padding:16px;font-size:12px;color:var(--dim)}
+
 .pay-row{display:flex;gap:6px;flex-wrap:wrap}
 .pay-opt{flex:1;min-width:90px;padding:12px 8px;border-radius:11px;background:var(--card);border:1.5px solid var(--border);text-align:center;cursor:pointer;transition:all 0.2s}
 .pay-opt:active{transform:scale(0.97)}
@@ -73,13 +86,84 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .toast.on{opacity:1}
 .footer{text-align:center;padding:20px 0;font-size:10px;color:var(--dim)}
 .footer a{color:var(--blue);text-decoration:none}
+
+/* Matrix rain background */
+#matrix-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.15;pointer-events:none}
+.container{position:relative;z-index:1}
+
+/* Animated logo */
+.logo-svg{width:90px;height:90px;margin:0 auto 12px}
+.logo-svg .phone-rect{animation:logoFadeIn 1s ease-out}
+.logo-svg .signal-wave{opacity:0;animation:waveIn 0.6s ease-out forwards}
+.logo-svg .signal-wave:nth-child(3){animation-delay:0.4s}
+.logo-svg .signal-wave:nth-child(4){animation-delay:0.6s}
+.logo-svg .signal-wave:nth-child(5){animation-delay:0.8s}
+.logo-svg .signal-wave:nth-child(6){animation-delay:1.0s}
+.logo-svg .signal-dot{opacity:0;animation:dotPulse 1.5s ease-in-out infinite;animation-delay:1.2s}
+@keyframes logoFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes waveIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+@keyframes dotPulse{0%,100%{opacity:0.3;r:3}50%{opacity:1;r:5}}
+
+/* WhatsApp FAB */
+.wa-fab{position:fixed;bottom:24px;right:20px;z-index:900;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.wa-fab-menu{display:none;flex-direction:column;gap:6px;align-items:flex-end}
+.wa-fab-menu.show{display:flex;animation:fabUp 0.25s ease-out}
+@keyframes fabUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.wa-fab-item{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1a1a2e;border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;transition:all 0.2s}
+.wa-fab-item:active{transform:scale(0.96)}
+.wa-fab-item .wa-fab-icon{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.wa-fab-item:first-child .wa-fab-icon{background:#25D366}
+.wa-fab-item:last-child .wa-fab-icon{background:#128C7E}
+.wa-fab-btn{width:56px;height:56px;border-radius:50%;background:#25D366;border:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:all 0.2s}
+.wa-fab-btn:active{transform:scale(0.92)}
+.wa-fab-btn svg{width:28px;height:28px;fill:#fff}
+
+
+/* Language toggle */
+.lang-btn{position:fixed;top:16px;left:16px;z-index:900;padding:7px 14px;border-radius:20px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);color:#C084FC;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit;letter-spacing:1px}
+.lang-btn:active{transform:scale(0.95)}
+
+/* PWA install banner */
+.install-banner{position:fixed;bottom:0;left:0;right:0;z-index:950;background:linear-gradient(135deg,#1a1a2e,#16213e);border-top:1px solid rgba(168,85,247,0.3);padding:14px 16px;display:none;align-items:center;gap:12px;animation:slideUp 0.3s ease-out}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.install-banner .ib-icon{width:44px;height:44px;border-radius:12px;background:rgba(168,85,247,0.2);display:grid;place-items:center;flex-shrink:0}
+.install-banner .ib-icon svg{width:24px;height:24px;fill:#A855F7}
+.install-banner .ib-text{flex:1}
+.install-banner .ib-text h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
+.install-banner .ib-text p{font-size:10px;color:#9ca3af}
+.install-banner .ib-btn{padding:8px 18px;border-radius:10px;background:#A855F7;border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;font-family:inherit}
+.install-banner .ib-close{background:none;border:none;color:#6b7280;font-size:18px;cursor:pointer;padding:4px;flex-shrink:0}
+
+
+html[dir="ltr"] .wa-fab{right:auto;left:20px}
+html[dir="ltr"] .wa-fab-menu{align-items:flex-start}
+html[dir="ltr"] .lang-btn{left:auto;right:16px}
+html[dir="ltr"] .search-box::before{left:auto;right:14px}
+html[dir="ltr"] .search-box input{padding:12px 40px 12px 16px}
+html[dir="ltr"] .tool-card.selected::after{left:auto;right:5px}
+/* Visit counter */
+.visit-counter{text-align:center;padding:16px 0 10px;font-size:11px;color:var(--dim)}
+.visit-counter span{color:var(--blue);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
 
+<button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+<canvas id="matrix-bg"></canvas>
 <div class="container">
   <div class="header">
-    <div class="logo">&#9881;</div>
+    <div class="logo-svg">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="25" y="10" width="50" height="80" rx="8" fill="none" stroke="#A855F7" stroke-width="2.5" class="phone-rect"/>
+        <rect x="40" y="14" width="20" height="4" rx="2" fill="#A855F7" opacity="0.5"/>
+        <circle cx="50" cy="82" r="3" fill="#A855F7" opacity="0.5"/>
+        <path d="M38 88 Q50 55 62 88" fill="none" stroke="#C084FC" stroke-width="1.5" opacity="0.4" class="signal-wave"/>
+        <path d="M30 92 Q50 42 70 92" fill="none" stroke="#C084FC" stroke-width="1.8" opacity="0.6" class="signal-wave"/>
+        <path d="M22 96 Q50 30 78 96" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8" class="signal-wave"/>
+        <path d="M14 100 Q50 15 86 100" fill="none" stroke="#A855F7" stroke-width="2.5" class="signal-wave"/>
+        <circle cx="50" cy="18" r="4" fill="#E9D5FF" class="signal-dot"/>
+      </svg>
+    </div>
     <h1>العالمي <span>Store</span></h1>
     <p>أدوات السوفت وير — تفعيل فوري</p>
   </div>
@@ -98,9 +182,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
 
   <div class="sec" id="durSec" style="display:none">
-    <div class="sec-t">&#9655; ٢. اكتب المدة المطلوبة</div>
-    <input type="text" class="dur-input" id="durInput" placeholder="مثال: يوم / أسبوع / شهر / 3 شهور / سنة" oninput="checkReady()">
-    <div class="dur-hint">اكتب المدة اللي تناسبك وهنبعتلك السعر على الواتساب</div>
+    <div class="sec-t" id="step2Title">&#9655; ٢. اختار المدة والسعر</div>
+    <div class="plans-grid" id="plansGrid"></div>
+    <div class="no-plans" id="noPlans" style="display:none">لا يوجد أسعار لهذه الأداة — تواصل معنا على الواتساب</div>
+    <!-- fallback for tools without plans -->
+    <input type="text" class="dur-input" id="durInput" style="display:none" placeholder="مثال: يوم / أسبوع / شهر / 3 شهور / سنة" oninput="checkReady()">
+    <div class="dur-hint" id="durHint" style="display:none">اكتب المدة اللي تناسبك وهنبعتلك السعر على الواتساب</div>
   </div>
 
   <div class="sec" id="paySec" style="display:none">
@@ -112,6 +199,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <div class="summary">
       <div class="sum-row"><span class="sum-l">الأداة</span><span class="sum-v" id="sumTool">—</span></div>
       <div class="sum-row"><span class="sum-l">المدة</span><span class="sum-v" id="sumDur">—</span></div>
+      <div class="sum-row"><span class="sum-l">السعر</span><span class="sum-v" id="sumPrice">—</span></div>
       <div class="sum-row"><span class="sum-l">الدفع</span><span class="sum-v" id="sumPay">—</span></div>
     </div>
     <button class="cta" onclick="completeOrder()">&#10148; إتمام الطلب عبر واتساب</button>
@@ -123,10 +211,41 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
 </div>
 
+<div class="install-banner" id="installBanner">
+  <div class="ib-icon"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div>
+  <div class="ib-text">
+    <h4 id="ibTitle">ثبت التطبيق</h4>
+    <p id="ibDesc">أضف الموقع للشاشة الرئيسية للوصول السريع</p>
+  </div>
+  <button class="ib-btn" id="ibBtn" onclick="installApp()">تثبيت</button>
+  <button class="ib-close" onclick="dismissInstall()">&times;</button>
+</div>
+<div class="wa-fab">
+  <div class="wa-fab-menu" id="waMenu">
+    <a class="wa-fab-item" href="https://wa.me/201060121682" target="_blank">
+      <span class="wa-fab-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
+      تواصل معنا
+    </a>
+    <a class="wa-fab-item" href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank">
+      <span class="wa-fab-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+      جروب الواتساب
+    </a>
+  </div>
+  <button class="wa-fab-btn" onclick="toggleWaMenu()" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 const WA_NUMBER='201060121682';
+const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
+let sbPlans=[],sbPayments=[],selectedPlan=null;
+async function sbGet(table){
+  const r=await fetch(SB_URL+'/rest/v1/'+table,{headers:{'apikey':SB_KEY}});
+  return r.ok?r.json():[];
+}
 
 const LOGOS={
 'ah_xiaomi':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImdhaF94aWFvbWkiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkY1NzIyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZDcyZjAwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjZ2FoX3hpYW9taSkiLz48dGV4dCB4PSIzMiIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjIyIj5BSDwvdGV4dD48dGV4dCB4PSIzMiIgeT0iNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjgiIG9wYWNpdHk9IjAuOCI+TWk8L3RleHQ+PC9zdmc+',
@@ -251,9 +370,9 @@ const TOOLS=[
 ];
 
 const PAYMENTS=[
-  {id:'vodafone_cash',name:'فودافون كاش',icon:'&#9742;'},
-  {id:'instapay',name:'انستا باي',icon:'&#9875;'},
-  {id:'mobaynes',name:'موبايينس',icon:'&#11044;'}
+  {id:'vodafone_cash',name:'Vodafone Cash',icon:'&#9742;'},
+  {id:'instapay',name:'instapay',icon:'&#9875;'},
+  {id:'mobaynes',name:'Binance',icon:'&#11044;'}
 ];
 
 let selectedTool=null,selectedPay=null,activeCat='all';
@@ -296,15 +415,55 @@ function filterTools(){
   }).join('');
 }
 
-function selectTool(id){
-  selectedTool=TOOLS.find(t=>t.id===id);selectedPay=null;
-  document.getElementById('durInput').value='';
+async function selectTool(id){
+  selectedTool=TOOLS.find(t=>t.id===id);selectedPay=null;selectedPlan=null;
   filterTools();
   document.getElementById('durSec').style.display='';
   document.getElementById('paySec').style.display='';
   document.getElementById('summaryBox').style.display='none';
   renderPayments();
+  // Try loading plans from Supabase
+  const grid=document.getElementById('plansGrid');
+  const noP=document.getElementById('noPlans');
+  const durIn=document.getElementById('durInput');
+  const durH=document.getElementById('durHint');
+  grid.innerHTML='<div style="text-align:center;padding:12px;color:var(--dim);font-size:11px">جاري تحميل الأسعار...</div>';
+  noP.style.display='none';durIn.style.display='none';durH.style.display='none';
+  try{
+    // Find matching tool in Supabase by name
+    const sbTools=await sbGet('store_tools?name=eq.'+encodeURIComponent(selectedTool.name)+'&select=id');
+    if(sbTools.length){
+      const toolPlans=await sbGet('store_plans?tool_id=eq.'+sbTools[0].id+'&active=eq.true&order=sort_order');
+      if(toolPlans.length){
+        const lang=currentLang||'ar';
+        grid.innerHTML=toolPlans.map(p=>`<div class="plan-opt" data-pid="${p.id}" onclick="selectPlanOpt('${p.id}')">
+          <span class="plan-dur">${lang==='ar'?p.duration_ar:p.duration_en}</span>
+          <span class="plan-price">${p.price} ج.م</span>
+        </div>`).join('');
+        sbPlans=toolPlans;
+      }else{
+        grid.innerHTML='';
+        // No plans — show free text input
+        durIn.style.display='';durH.style.display='';
+        noP.style.display='none';
+      }
+    }else{
+      grid.innerHTML='';
+      durIn.style.display='';durH.style.display='';
+    }
+  }catch(e){
+    grid.innerHTML='';
+    durIn.style.display='';durH.style.display='';
+  }
   setTimeout(()=>document.getElementById('durSec').scrollIntoView({behavior:'smooth',block:'center'}),100);
+}
+
+function selectPlanOpt(pid){
+  selectedPlan=sbPlans.find(p=>p.id===pid);
+  document.querySelectorAll('.plan-opt').forEach(el=>el.classList.remove('selected'));
+  const el=document.querySelector(`.plan-opt[data-pid="${pid}"]`);
+  if(el)el.classList.add('selected');
+  checkReady();
 }
 
 function renderPayments(){
@@ -324,10 +483,12 @@ function selectPay(id){
 }
 
 function checkReady(){
-  const dur=document.getElementById('durInput').value.trim();
+  const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
+  const price=selectedPlan?selectedPlan.price:null;
   if(selectedTool&&dur&&selectedPay){
     document.getElementById('sumTool').textContent=selectedTool.name;
     document.getElementById('sumDur').textContent=dur;
+    document.getElementById('sumPrice').textContent=price?price+' ج.م':'سيتم التحديد';
     document.getElementById('sumPay').textContent=selectedPay.icon+' '+selectedPay.name;
     document.getElementById('summaryBox').style.display='';
   }else{
@@ -336,22 +497,290 @@ function checkReady(){
 }
 
 function completeOrder(){
-  const dur=document.getElementById('durInput').value.trim();
+  const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
+  const price=selectedPlan?selectedPlan.price+' ج.م':'غير محدد';
   if(!selectedTool||!dur||!selectedPay)return toast('اختار كل الخيارات الأول');
   const msg=`* طلب جديد — العالمي Store*
 _______________
-- الأداة:* ${selectedTool.name}
+🛠️ *الأداة:* ${selectedTool.name}
 ⏱️ *المدة:* ${dur}
-- الدفع:* ${selectedPay.name}
+💰 *السعر:* ${price}
+💳 *الدفع:* ${selectedPay.name}
 _______________
-- التاريخ:* ${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
-✅ *أنا عايز أطلب الأداة دي، إيه السعر والخطوة الجاية؟*`;
+✅ *أنا عايز أطلب الأداة دي*`;
   window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
 }
 
 renderCats();filterTools();
+
+// === LANGUAGE TOGGLE ===
+let currentLang = localStorage.getItem('alalmie_lang') || 'ar';
+
+const i18n = {
+  ar: {
+    siteTitle: 'العالمي',
+    storeSuffix: 'Store',
+    subtitle: 'أدوات السوفت وير — تفعيل فوري',
+    searchPlaceholder: 'ابحث عن أداة...',
+    step1: '&#9655; ١. اختار الأداة',
+    step2: '&#9655; ٢. اختار المدة والسعر',
+    sumPrice: 'السعر',
+    step3: '&#9655; ٣. طريقة الدفع',
+    durPlaceholder: 'مثال: يوم / أسبوع / شهر / 3 شهور / سنة',
+    durHint: 'اكتب المدة اللي تناسبك وهنبعتلك السعر على الواتساب',
+    noResults: 'مفيش نتائج — جرب كلمة تانية',
+    ctaBtn: '&#10148; إتمام الطلب عبر واتساب',
+    sumTool: 'الأداة',
+    sumDur: 'المدة',
+    sumPay: 'الدفع',
+    footer: '&copy; العالمي Store &mdash; جميع الحقوق محفوظة',
+    visits: 'عدد زيارات الموقع:',
+    toastError: 'اختار كل الخيارات الأول',
+    waContact: 'تواصل معنا',
+    waGroup: 'جروب الواتساب',
+    installTitle: 'ثبت التطبيق',
+    installDesc: 'أضف الموقع للشاشة الرئيسية للوصول السريع',
+    installBtn: 'تثبيت',
+    cats: {all:'الكل',unlock:'فك شفرات',frp:'FRP',schematic:'مخططات',samsung:'سامسونج',xiaomi:'شاومي',apple:'آبل',activation:'تفعيلات',service:'خدمات',other:'أخرى'}
+  },
+  en: {
+    siteTitle: 'Alalmie',
+    storeSuffix: 'Store',
+    subtitle: 'Software Tools — Instant Activation',
+    searchPlaceholder: 'Search for a tool...',
+    step1: '&#9655; 1. Choose your tool',
+    step2: '&#9655; 2. Choose duration & price',
+    sumPrice: 'Price',
+    step3: '&#9655; 3. Payment method',
+    durPlaceholder: 'e.g. 1 day / 1 week / 1 month / 3 months / 1 year',
+    durHint: 'Enter your preferred duration and we will send you the price on WhatsApp',
+    noResults: 'No results — try another keyword',
+    ctaBtn: '&#10148; Complete Order via WhatsApp',
+    sumTool: 'Tool',
+    sumDur: 'Duration',
+    sumPay: 'Payment',
+    footer: '&copy; Alalmie Store &mdash; All rights reserved',
+    visits: 'Site visits:',
+    toastError: 'Please select all options first',
+    waContact: 'Contact Us',
+    waGroup: 'WhatsApp Group',
+    installTitle: 'Install App',
+    installDesc: 'Add to home screen for quick access',
+    installBtn: 'Install',
+    cats: {all:'All',unlock:'Unlock',frp:'FRP',schematic:'Schematics',samsung:'Samsung',xiaomi:'Xiaomi',apple:'Apple',activation:'Activation',service:'Services',other:'Other'}
+  }
+};
+
+function T(key){ return i18n[currentLang][key] || key; }
+
+function applyLang(){
+  const d = document;
+  const root = d.documentElement;
+  root.lang = currentLang === 'ar' ? 'ar' : 'en';
+  root.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  
+  d.getElementById('langBtn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+  
+  // Header
+  const h1 = d.querySelector('.header h1');
+  if(h1) h1.innerHTML = T('siteTitle') + ' <span>' + T('storeSuffix') + '</span>';
+  const sub = d.querySelector('.header p');
+  if(sub) sub.textContent = T('subtitle');
+  
+  // Search
+  const si = d.getElementById('searchInput');
+  if(si) si.placeholder = T('searchPlaceholder');
+  
+  // Steps
+  const steps = d.querySelectorAll('.sec-t');
+  if(steps[0]) steps[0].innerHTML = T('step1');
+  
+  const durSec = d.getElementById('durSec');
+  if(durSec){
+    const st = durSec.querySelector('.sec-t');
+    if(st) st.innerHTML = T('step2');
+  }
+  const paySec = d.getElementById('paySec');
+  if(paySec){
+    const st = paySec.querySelector('.sec-t');
+    if(st) st.innerHTML = T('step3');
+  }
+  
+  // Duration
+  const di = d.getElementById('durInput');
+  if(di) di.placeholder = T('durPlaceholder');
+  const dh = d.querySelector('.dur-hint');
+  if(dh) dh.textContent = T('durHint');
+  
+  // No results
+  const nr = d.getElementById('noResults');
+  if(nr) nr.textContent = T('noResults');
+  
+  // CTA
+  const cta = d.querySelector('.cta');
+  if(cta) cta.innerHTML = T('ctaBtn');
+  
+  // Summary labels
+  const sumLabels = d.querySelectorAll('.sum-l');
+  if(sumLabels[0]) sumLabels[0].textContent = T('sumTool');
+  if(sumLabels[1]) sumLabels[1].textContent = T('sumDur');
+  if(sumLabels[2]) sumLabels[2].textContent = T('sumPrice');
+  if(sumLabels[3]) sumLabels[3].textContent = T('sumPay');
+
+  // Step 2 title
+  const st2 = d.getElementById('step2Title');
+  if(st2) st2.innerHTML = T('step2');
+  
+  // Footer
+  const ft = d.querySelector('.footer p');
+  if(ft) ft.innerHTML = T('footer');
+  
+  // Visit counter
+  const vc = d.getElementById('visitCounter');
+  if(vc){
+    const count = localStorage.getItem('alalmie_visits') || '0';
+    vc.innerHTML = T('visits') + ' <span>' + count + '</span>';
+  }
+  
+  // WA FAB items
+  const waItems = d.querySelectorAll('.wa-fab-item');
+  if(waItems[0]){
+    const spans = waItems[0].childNodes;
+    for(let n of spans) if(n.nodeType===3 && n.textContent.trim()) n.textContent = '\n      ' + T('waContact') + '\n    ';
+  }
+  if(waItems[1]){
+    const spans = waItems[1].childNodes;
+    for(let n of spans) if(n.nodeType===3 && n.textContent.trim()) n.textContent = '\n      ' + T('waGroup') + '\n    ';
+  }
+  
+  // Install banner
+  const ibT = d.getElementById('ibTitle');
+  if(ibT) ibT.textContent = T('installTitle');
+  const ibD = d.getElementById('ibDesc');
+  if(ibD) ibD.textContent = T('installDesc');
+  const ibB = d.getElementById('ibBtn');
+  if(ibB) ibB.textContent = T('installBtn');
+  
+  // Category tabs
+  renderCatsLang();
+}
+
+function renderCatsLang(){
+  const catNames = T('cats');
+  document.getElementById('catTabs').innerHTML = CATS.map(c=>
+    '<div class="cat-tab'+(c.id===activeCat?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+(catNames[c.id]||c.name)+'</div>'
+  ).join('');
+}
+
+function toggleLang(){
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  localStorage.setItem('alalmie_lang', currentLang);
+  applyLang();
+}
+
+// === PWA INSTALL ===
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!localStorage.getItem('alalmie_install_dismissed')){
+    document.getElementById('installBanner').style.display = 'flex';
+  }
+});
+
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(r){
+      document.getElementById('installBanner').style.display = 'none';
+      deferredPrompt = null;
+    });
+  } else {
+    // Fallback: show manual instructions
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if(isIOS){
+      alert(currentLang==='ar' ? 
+        'اضغط على زر المشاركة (السهم لفوق) ثم اختر "إضافة إلى الشاشة الرئيسية"' :
+        'Tap the Share button then select "Add to Home Screen"');
+    } else {
+      alert(currentLang==='ar' ?
+        'افتح قائمة المتصفح (النقاط الثلاثة) ثم اختر "إضافة إلى الشاشة الرئيسية"' :
+        'Open browser menu (three dots) then select "Add to Home Screen"');
+    }
+  }
+}
+
+function dismissInstall(){
+  document.getElementById('installBanner').style.display = 'none';
+  localStorage.setItem('alalmie_install_dismissed', '1');
+}
+
+// Show install banner after 3 seconds for iOS/non-PWA
+setTimeout(function(){
+  if(!deferredPrompt && !localStorage.getItem('alalmie_install_dismissed') && !window.matchMedia('(display-mode: standalone)').matches){
+    document.getElementById('installBanner').style.display = 'flex';
+  }
+}, 3000);
+
+// Apply saved language on load
+applyLang();
+
+
+// Matrix rain background
+(function(){
+  const c=document.getElementById('matrix-bg');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let w,h,cols,drops;
+  const chars='01アイウエオカキクケコサシスセソタチツテトABCDEF{}[]<>/\\=+*&#@!?$%^';
+  function resize(){
+    w=c.width=window.innerWidth;
+    h=c.height=window.innerHeight;
+    cols=Math.floor(w/14);
+    drops=Array(cols).fill(1);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  function draw(){
+    ctx.fillStyle='rgba(10,10,15,0.06)';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#A855F7';
+    ctx.font='12px monospace';
+    for(let i=0;i<cols;i++){
+      const ch=chars[Math.floor(Math.random()*chars.length)];
+      ctx.globalAlpha=0.4+Math.random()*0.6;
+      ctx.fillText(ch,i*14,drops[i]*14);
+      if(drops[i]*14>h&&Math.random()>0.975)drops[i]=0;
+      drops[i]++;
+    }
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// WhatsApp FAB toggle
+function toggleWaMenu(){
+  const m=document.getElementById('waMenu');
+  m.classList.toggle('show');
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.wa-fab')){
+    document.getElementById('waMenu').classList.remove('show');
+  }
+});
+
+// Visit counter using localStorage
+(function(){
+  let count=parseInt(localStorage.getItem('alalmie_visits')||'0')+1;
+  localStorage.setItem('alalmie_visits',count);
+  const el=document.getElementById('visitCounter');
+  if(el) el.innerHTML='عدد زيارات الموقع: <span>'+count+'</span>';
+})();
 </script>
 </body>
 </html>
