@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Alalmie Admin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--card:#12121a;--border:rgba(255,255,255,0.08);--bright:#f0f0f5;--dim:#6b6b80;--purple:#A855F7;--green:#22c55e;--red:#ef4444;--blue:#3b82f6}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--bright);min-height:100vh}
+.container{max-width:500px;margin:0 auto;padding:16px}
+
+/* PIN Screen */
+.pin-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;gap:20px}
+.pin-screen h2{font-size:20px;color:var(--purple)}
+.pin-screen p{font-size:12px;color:var(--dim)}
+.pin-input{display:flex;gap:10px}
+.pin-input input{width:48px;height:56px;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--bright);font-size:24px;text-align:center;font-weight:800;outline:none;-webkit-text-security:disc}
+.pin-input input:focus{border-color:var(--purple)}
+.pin-err{color:var(--red);font-size:12px;min-height:18px}
+.pin-logo{width:60px;height:60px;border-radius:16px;background:rgba(168,85,247,0.15);display:grid;place-items:center}
+.pin-logo svg{width:32px;height:32px}
+
+/* Admin Dashboard */
+.admin{display:none}
+.admin-header{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.admin-header h1{font-size:18px;font-weight:800}
+.admin-header h1 span{color:var(--purple);font-weight:300}
+.logout-btn{padding:6px 14px;border-radius:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red);font-size:11px;cursor:pointer;font-family:inherit}
+
+/* Tabs */
+.admin-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+.admin-tab{padding:8px 16px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);font-size:12px;font-weight:600;color:var(--dim);cursor:pointer;white-space:nowrap;font-family:inherit}
+.admin-tab.active{border-color:var(--purple);color:var(--bright);background:rgba(168,85,247,0.1)}
+
+/* Cards */
+.item-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all 0.2s}
+.item-card:active{transform:scale(0.98)}
+.item-card .item-top{display:flex;align-items:center;gap:10px}
+.item-card .item-logo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.item-card .item-info{flex:1}
+.item-card .item-name{font-size:13px;font-weight:700}
+.item-card .item-sub{font-size:10px;color:var(--dim);margin-top:2px}
+.item-card .item-badge{padding:3px 8px;border-radius:6px;font-size:9px;font-weight:700}
+.item-card .item-badge.on{background:rgba(34,197,94,0.15);color:var(--green)}
+.item-card .item-badge.off{background:rgba(239,68,68,0.15);color:var(--red)}
+.item-card .plans-preview{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.item-card .plan-chip{padding:3px 8px;border-radius:6px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);font-size:10px;color:var(--purple)}
+
+/* Add button */
+.add-btn{width:100%;padding:12px;border-radius:12px;border:2px dashed var(--border);background:transparent;color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.add-btn:active{border-color:var(--purple);color:var(--purple)}
+
+/* Modal */
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--bg);border-top:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:20px 16px 30px}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--bright);font-size:13px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:var(--purple)}
+.field-row{display:flex;gap:8px}
+.field-row .field{flex:1}
+.color-preview{display:inline-block;width:20px;height:20px;border-radius:6px;vertical-align:middle;margin-right:6px;border:1px solid var(--border)}
+.save-btn{width:100%;padding:13px;border-radius:12px;border:none;background:var(--purple);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.save-btn:active{opacity:0.8}
+.del-btn{width:100%;padding:11px;border-radius:12px;border:1.5px solid rgba(239,68,68,0.3);background:transparent;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:6px}
+
+/* Plans inside tool editor */
+.plan-list{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.plan-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px}
+.plan-item .plan-dur{flex:1;font-size:12px;font-weight:600}
+.plan-item .plan-price{font-size:13px;font-weight:800;color:var(--green)}
+.plan-item .plan-del{background:none;border:none;color:var(--red);font-size:16px;cursor:pointer;padding:4px}
+.add-plan-row{display:flex;gap:6px;margin-top:8px}
+.add-plan-row input{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--bright);font-size:12px;font-family:inherit;outline:none}
+.add-plan-row button{padding:8px 14px;border-radius:8px;border:none;background:var(--green);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 20px;border-radius:10px;font-size:12px;font-weight:600;opacity:0;transition:opacity 0.3s;z-index:1100;pointer-events:none}
+.toast.on{opacity:1}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.stat .stat-n{font-size:22px;font-weight:800;color:var(--purple)}
+.stat .stat-l{font-size:10px;color:var(--dim);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- PIN Screen -->
+  <div class="pin-screen" id="pinScreen">
+    <div class="pin-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A855F7" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1" fill="#A855F7"/></svg>
+    </div>
+    <h2>Alalmie Admin</h2>
+    <p>ادخل الـ PIN</p>
+    <div class="pin-input" id="pinInputs">
+      <input type="tel" maxlength="1" data-i="0" autofocus>
+      <input type="tel" maxlength="1" data-i="1">
+      <input type="tel" maxlength="1" data-i="2">
+      <input type="tel" maxlength="1" data-i="3">
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin" id="adminDash">
+    <div class="admin-header">
+      <h1>Alalmie <span>Admin</span></h1>
+      <button class="logout-btn" onclick="logout()">خروج</button>
+    </div>
+    
+    <div class="stats" id="stats"></div>
+    
+    <div class="admin-tabs" id="adminTabs">
+      <div class="admin-tab active" onclick="setTab('tools')">الأدوات</div>
+      <div class="admin-tab" onclick="setTab('categories')">الأقسام</div>
+      <div class="admin-tab" onclick="setTab('payments')">الدفع</div>
+    </div>
+    
+    <div id="tabContent"></div>
+  </div>
+</div>
+
+<!-- Tool/Category/Payment Edit Modal -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
+
+let PIN='';
+let activeTab='tools';
+let categories=[],tools=[],plans=[],payments=[];
+
+// === Supabase helpers ===
+async function sb(path,opts={}){
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{
+    headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':opts.prefer||'return=representation'},
+    ...opts
+  });
+  if(!r.ok) throw new Error(await r.text());
+  const txt=await r.text();
+  return txt?JSON.parse(txt):null;
+}
+async function rpc(fn,args={}){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{
+    method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(args)
+  });
+  if(!r.ok) throw new Error(await r.text());
+  const txt=await r.text();
+  return txt?JSON.parse(txt):null;
+}
+
+// === PIN ===
+const pinInputs=document.querySelectorAll('.pin-input input');
+pinInputs.forEach(inp=>{
+  inp.addEventListener('input',e=>{
+    const i=parseInt(inp.dataset.i);
+    if(inp.value&&i<3)pinInputs[i+1].focus();
+    if(i===3&&inp.value)checkPin();
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace'&&!inp.value){
+      const i=parseInt(inp.dataset.i);
+      if(i>0){pinInputs[i-1].focus();pinInputs[i-1].value='';}
+    }
+  });
+});
+
+async function checkPin(){
+  const p=Array.from(pinInputs).map(i=>i.value).join('');
+  if(p.length<4)return;
+  try{
+    const ok=await rpc('verify_store_pin',{p_pin:p});
+    if(ok){
+      PIN=p;
+      sessionStorage.setItem('alalmie_pin',p);
+      document.getElementById('pinScreen').style.display='none';
+      document.getElementById('adminDash').style.display='block';
+      await loadAll();
+    }else{
+      document.getElementById('pinErr').textContent='PIN غلط';
+      pinInputs.forEach(i=>{i.value='';});
+      pinInputs[0].focus();
+    }
+  }catch(e){
+    document.getElementById('pinErr').textContent='خطأ: '+e.message;
+    console.error('PIN verify error:',e);
+  }
+}
+
+// Check saved PIN
+(async function(){
+  const saved=sessionStorage.getItem('alalmie_pin');
+  if(saved){
+    try{
+      const ok=await rpc('verify_store_pin',{p_pin:saved});
+      if(ok){
+        PIN=saved;
+        document.getElementById('pinScreen').style.display='none';
+        document.getElementById('adminDash').style.display='block';
+        await loadAll();
+      }
+    }catch(e){}
+  }
+})();
+
+function logout(){
+  sessionStorage.removeItem('alalmie_pin');
+  PIN='';
+  document.getElementById('adminDash').style.display='none';
+  document.getElementById('pinScreen').style.display='flex';
+  pinInputs.forEach(i=>{i.value='';});
+  pinInputs[0].focus();
+}
+
+// === Data loading ===
+async function loadAll(){
+  categories=await sb('store_categories?order=sort_order');
+  tools=await sb('store_tools?order=sort_order');
+  plans=await sb('store_plans?order=sort_order');
+  payments=await sb('store_payments?order=sort_order');
+  renderStats();
+  renderTab();
+}
+
+function renderStats(){
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-n">${tools.length}</div><div class="stat-l">أداة</div></div>
+    <div class="stat"><div class="stat-n">${categories.length}</div><div class="stat-l">قسم</div></div>
+    <div class="stat"><div class="stat-n">${plans.length}</div><div class="stat-l">خطة سعر</div></div>
+  `;
+}
+
+// === Tabs ===
+function setTab(t){
+  activeTab=t;
+  document.querySelectorAll('.admin-tab').forEach((el,i)=>{
+    el.classList.toggle('active',['tools','categories','payments'][i]===t);
+  });
+  renderTab();
+}
+
+function renderTab(){
+  const c=document.getElementById('tabContent');
+  if(activeTab==='tools') renderTools(c);
+  else if(activeTab==='categories') renderCategories(c);
+  else renderPayments(c);
+}
+
+function renderTools(c){
+  let html=tools.map(t=>{
+    const cat=categories.find(c=>c.id===t.category_id);
+    const tp=plans.filter(p=>p.tool_id===t.id);
+    return `<div class="item-card" onclick="editTool('${t.id}')">
+      <div class="item-top">
+        <div class="item-logo" style="background:${t.logo_bg}">${t.logo_text}</div>
+        <div class="item-info">
+          <div class="item-name">${t.name}</div>
+          <div class="item-sub">${cat?cat.name_ar:'—'}</div>
+        </div>
+        <span class="item-badge ${t.active?'on':'off'}">${t.active?'فعال':'موقف'}</span>
+      </div>
+      ${tp.length?`<div class="plans-preview">${tp.map(p=>`<span class="plan-chip">${p.duration_ar} - ${p.price} ج.م</span>`).join('')}</div>`:'<div style="font-size:10px;color:var(--red);margin-top:6px">لا يوجد أسعار</div>'}
+    </div>`;
+  }).join('');
+  html+=`<button class="add-btn" onclick="editTool(null)">+ أضف أداة جديدة</button>`;
+  c.innerHTML=html;
+}
+
+function renderCategories(c){
+  let html=categories.map(cat=>`
+    <div class="item-card" onclick="editCategory('${cat.id}')">
+      <div class="item-top">
+        <div class="item-logo" style="background:var(--purple)">${cat.name_ar.charAt(0)}</div>
+        <div class="item-info">
+          <div class="item-name">${cat.name_ar}</div>
+          <div class="item-sub">${cat.name_en}</div>
+        </div>
+        <span class="item-badge ${cat.active?'on':'off'}">${cat.active?'فعال':'موقف'}</span>
+      </div>
+    </div>
+  `).join('');
+  html+=`<button class="add-btn" onclick="editCategory(null)">+ أضف قسم جديد</button>`;
+  c.innerHTML=html;
+}
+
+function renderPayments(c){
+  let html=payments.map(p=>`
+    <div class="item-card" onclick="editPayment('${p.id}')">
+      <div class="item-top">
+        <div class="item-logo" style="background:var(--green)">${p.icon||'$'}</div>
+        <div class="item-info"><div class="item-name">${p.name}</div></div>
+        <span class="item-badge ${p.active!==false?'on':'off'}">${p.active!==false?'فعال':'موقف'}</span>
+      </div>
+    </div>
+  `).join('');
+  c.innerHTML=html;
+}
+
+// === Modals ===
+function openModal(html){
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+function editTool(id){
+  const t=id?tools.find(x=>x.id===id):null;
+  const tp=id?plans.filter(p=>p.tool_id===id):[];
+  const catOpts=categories.map(c=>`<option value="${c.id}" ${t&&t.category_id===c.id?'selected':''}>${c.name_ar}</option>`).join('');
+  
+  openModal(`
+    <div class="modal-title">${t?'تعديل أداة':'أضف أداة جديدة'}<button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field"><label>اسم الأداة</label><input id="mName" value="${t?t.name:''}"></div>
+    <div class="field"><label>القسم</label><select id="mCat">${catOpts}</select></div>
+    <div class="field-row">
+      <div class="field"><label>رمز اللوجو</label><input id="mLogo" value="${t?t.logo_text:''}" placeholder="UMT"></div>
+      <div class="field"><label>لون اللوجو</label><input id="mBg" type="color" value="${t?t.logo_bg:'#7C4DFF'}"></div>
+    </div>
+    <div class="field"><label>فعال</label><select id="mActive"><option value="true" ${!t||t.active?'selected':''}>فعال</option><option value="false" ${t&&!t.active?'selected':''}>موقف</option></select></div>
+    <div class="field"><label>الترتيب</label><input id="mSort" type="number" value="${t?t.sort_order:tools.length+1}"></div>
+    
+    ${id?`<div class="plan-list">
+      <label style="font-size:12px;font-weight:700;color:var(--dim)">خطط الأسعار</label>
+      <div id="plansList">${tp.map(p=>`
+        <div class="plan-item">
+          <span class="plan-dur">${p.duration_ar}</span>
+          <span class="plan-price">${p.price} ج.م</span>
+          <button class="plan-del" onclick="deletePlan('${p.id}')">&times;</button>
+        </div>
+      `).join('')}${tp.length===0?'<div style="font-size:11px;color:var(--dim);padding:8px">لا يوجد أسعار — أضف من هنا</div>':''}</div>
+      <div class="add-plan-row">
+        <input id="npDurAr" placeholder="المدة بالعربي">
+        <input id="npDurEn" placeholder="Duration EN">
+        <input id="npPrice" type="number" placeholder="السعر" style="max-width:80px">
+        <button onclick="addPlan('${id}')">+</button>
+      </div>
+    </div>`:'<div style="font-size:11px;color:var(--dim);padding:8px;text-align:center">احفظ الأداة الأول وبعدين أضف الأسعار</div>'}
+    
+    <button class="save-btn" onclick="saveTool('${id||''}')">${t?'حفظ التعديلات':'أضف الأداة'}</button>
+    ${t?`<button class="del-btn" onclick="deleteTool('${id}')">حذف الأداة</button>`:''}
+  `);
+}
+
+function editCategory(id){
+  const c=id?categories.find(x=>x.id===id):null;
+  openModal(`
+    <div class="modal-title">${c?'تعديل القسم':'أضف قسم جديد'}<button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field"><label>الاسم بالعربي</label><input id="mcAr" value="${c?c.name_ar:''}"></div>
+    <div class="field"><label>الاسم بالإنجليزي</label><input id="mcEn" value="${c?c.name_en:''}"></div>
+    <div class="field"><label>الترتيب</label><input id="mcSort" type="number" value="${c?c.sort_order:categories.length+1}"></div>
+    <div class="field"><label>فعال</label><select id="mcActive"><option value="true" ${!c||c.active?'selected':''}>فعال</option><option value="false" ${c&&!c.active?'selected':''}>موقف</option></select></div>
+    <button class="save-btn" onclick="saveCategory('${id||''}')">${c?'حفظ':'أضف القسم'}</button>
+  `);
+}
+
+function editPayment(id){
+  const p=payments.find(x=>x.id===id);
+  if(!p)return;
+  openModal(`
+    <div class="modal-title">تعديل وسيلة الدفع<button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field"><label>الاسم</label><input id="mpName" value="${p.name}"></div>
+    <div class="field"><label>فعال</label><select id="mpActive"><option value="true" ${p.active!==false?'selected':''}>فعال</option><option value="false" ${p.active===false?'selected':''}>موقف</option></select></div>
+    <button class="save-btn" onclick="savePayment('${id}')">حفظ</button>
+  `);
+}
+
+// === Save functions ===
+async function saveTool(id){
+  try{
+    await rpc('admin_upsert_tool',{
+      p_pin:PIN,
+      p_id:id||null,
+      p_category_id:document.getElementById('mCat').value,
+      p_name:document.getElementById('mName').value,
+      p_logo_text:document.getElementById('mLogo').value,
+      p_logo_bg:document.getElementById('mBg').value,
+      p_active:document.getElementById('mActive').value==='true',
+      p_sort_order:parseInt(document.getElementById('mSort').value)||0
+    });
+    toast('تم الحفظ');
+    closeModal();
+    await loadAll();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+
+async function deleteTool(id){
+  if(!confirm('متأكد من حذف الأداة؟'))return;
+  try{
+    await rpc('admin_delete_tool',{p_pin:PIN,p_id:id});
+    toast('تم الحذف');
+    closeModal();
+    await loadAll();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+
+async function addPlan(toolId){
+  const durAr=document.getElementById('npDurAr').value.trim();
+  const durEn=document.getElementById('npDurEn').value.trim();
+  const price=parseFloat(document.getElementById('npPrice').value)||0;
+  if(!durAr){toast('اكتب المدة');return;}
+  try{
+    await rpc('admin_upsert_plan',{
+      p_pin:PIN,p_id:null,p_tool_id:toolId,
+      p_duration_ar:durAr,p_duration_en:durEn||durAr,
+      p_price:price,p_active:true,
+      p_sort_order:plans.filter(p=>p.tool_id===toolId).length+1
+    });
+    toast('تم إضافة السعر');
+    await loadAll();
+    editTool(toolId);
+  }catch(e){toast('خطأ: '+e.message);}
+}
+
+async function deletePlan(id){
+  try{
+    await rpc('admin_delete_plan',{p_pin:PIN,p_id:id});
+    toast('تم حذف السعر');
+    const toolId=plans.find(p=>p.id===id)?.tool_id;
+    await loadAll();
+    if(toolId)editTool(toolId);
+  }catch(e){toast('خطأ: '+e.message);}
+}
+
+async function saveCategory(id){
+  try{
+    await rpc('admin_upsert_category',{
+      p_pin:PIN,p_id:id||null,
+      p_name_ar:document.getElementById('mcAr').value,
+      p_name_en:document.getElementById('mcEn').value,
+      p_sort_order:parseInt(document.getElementById('mcSort').value)||0,
+      p_active:document.getElementById('mcActive').value==='true'
+    });
+    toast('تم الحفظ');
+    closeModal();
+    await loadAll();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+
+async function savePayment(id){
+  // For payments, use direct REST API since no RPC
+  toast('وسائل الدفع تُعدّل من قاعدة البيانات');
+  closeModal();
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500);}
+</script>
+</body>
+</html>
