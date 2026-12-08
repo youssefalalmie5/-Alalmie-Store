@@ -632,6 +632,74 @@ body.intro-on .container>*:not(.header),body.intro-on .header p,body.intro-on .l
     .wa-fab.is-open .wa-fab-btn{transform:rotate(45deg) scale(.96);background:linear-gradient(180deg,#f87171,#ef4444);box-shadow:0 10px 24px rgba(239,68,68,.45)}
     .wa-fab.is-open .wa-fab-btn svg{opacity:0;transform:scale(.4)}
     .wa-fab.is-open .fab-plus{opacity:1;transform:rotate(0) scale(1)}
+
+/* Mobile bottom navigation */
+.store-bottom-nav{display:none}
+@media(max-width:767px){
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .store-bottom-nav{position:fixed;z-index:950;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:66px;display:flex;align-items:center;justify-content:space-around;gap:3px;padding:6px 8px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(18,18,24,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 34px rgba(0,0,0,.5);direction:ltr}
+  .store-nav-item{position:relative;display:flex;flex:1;min-width:0;height:52px;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:0;border-radius:999px;background:transparent;color:#c9c8d2;text-decoration:none;font-size:9px;font-family:inherit;font-weight:600;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .store-nav-item svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .store-nav-item:active,.store-nav-item:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .store-nav-contact{z-index:2;flex:0 0 70px;height:70px;margin-top:-28px;border:4px solid #0a0a0f;background:linear-gradient(145deg,#37e77b,#079b51);color:white;box-shadow:0 5px 20px rgba(37,211,102,.38);font-size:10px}
+  .store-nav-contact svg{width:28px;height:28px;stroke:white}
+  .store-nav-contact:active,.store-nav-contact:hover{background:linear-gradient(145deg,#46f28a,#0aa85b);color:#fff;transform:scale(1.04)}
+  .store-nav-social-menu{position:absolute;left:0;bottom:76px;display:none;flex-direction:column;gap:8px;min-width:150px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(18,18,24,.97);box-shadow:0 10px 30px #0009;direction:rtl}
+  .store-nav-social-menu.open{display:flex}
+  .store-nav-social-menu a{padding:10px 12px;border-radius:10px;background:#252530;color:#fff;text-decoration:none;font-size:12px;text-align:right}
+  
+  body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
+}
+
+
+/* Keep the bottom navigation visible on desktop and mobile */
+.store-bottom-nav{position:fixed!important;z-index:950!important;left:50%!important;right:auto!important;bottom:20px!important;transform:translateX(-50%)!important;width:min(620px,calc(100% - 32px))!important;display:flex!important}
+.wa-fab{display:none!important}
+body{padding-bottom:110px}
+body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
+@media(max-width:767px){.store-bottom-nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;transform:none!important;width:auto!important}}
+
+
+/* Shared bottom navigation appearance for desktop and mobile */
+.store-bottom-nav{height:68px;align-items:center;justify-content:space-around;gap:3px;padding:6px 8px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(18,18,24,.95);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 34px rgba(0,0,0,.5);direction:ltr}
+.store-nav-item{position:relative;display:flex;flex:1;min-width:0;height:52px;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:0;border-radius:999px;background:transparent;color:#c9c8d2;text-decoration:none;font-size:10px;font-family:inherit;font-weight:600;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.store-nav-item svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.store-nav-item:active,.store-nav-item:hover{color:#fff;background:rgba(255,255,255,.08)}
+.store-nav-contact{z-index:2;flex:0 0 74px;height:74px;margin-top:-24px;border:4px solid #0a0a0f;border-radius:50%;background:linear-gradient(145deg,#37e77b,#079b51);color:#fff;box-shadow:0 5px 20px rgba(37,211,102,.38);font-size:10px}
+.store-nav-contact svg{width:29px;height:29px;stroke:#fff}
+.store-nav-contact:active,.store-nav-contact:hover{background:linear-gradient(145deg,#46f28a,#0aa85b);color:#fff;transform:scale(1.04)}
+.store-nav-social-menu{position:absolute;left:8px;bottom:78px;display:none;flex-direction:column;gap:8px;min-width:150px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(18,18,24,.97);box-shadow:0 10px 30px #0009;direction:rtl}
+.store-nav-social-menu.open{display:flex}
+.store-nav-social-menu a{padding:10px 12px;border-radius:10px;background:#252530;color:#fff;text-decoration:none;font-size:12px;text-align:right}
+
+
+/* Account is available from the bottom navigation */
+.account-btn{display:none!important}
+
+
+/* Reuse the WhatsApp radial menu from the centered contact button */
+body .wa-fab{display:block!important;position:fixed!important;left:50%!important;right:auto!important;bottom:calc(42px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:56px!important;height:56px!important;z-index:960!important}
+body .wa-fab-btn{display:none!important}
+body .wa-fab-menu,body .wa-fab-menu.show{position:absolute!important;inset:0!important;display:block!important;pointer-events:none!important;animation:none!important}
+body .wa-fab-item.fab-chip{position:absolute!important;right:0!important;bottom:7px!important;gap:8px!important;padding:6px 16px 6px 6px!important;border-radius:9999px!important;background:rgba(26,26,46,.96)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;border:1px solid rgba(255,255,255,.14)!important;transform-origin:100% 100%!important;transform:translate3d(0,0,0) scale(.4)!important;opacity:0!important;pointer-events:none!important;transition:transform 380ms cubic-bezier(.34,1.2,.64,1) calc((2 - var(--i)) * 30ms),opacity 380ms ease-out calc((2 - var(--i)) * 30ms)!important;will-change:transform,opacity}
+body .wa-fab.is-open .wa-fab-item.fab-chip{transform:translate3d(var(--tx),var(--ty),0) scale(1)!important;opacity:1!important;pointer-events:auto!important;transition:transform 380ms cubic-bezier(.34,1.2,.64,1) calc(var(--i) * 50ms),opacity 380ms ease-out calc(var(--i) * 50ms)!important}
+body .wa-fab-item.fab-chip .wa-fab-icon{width:30px!important;height:30px!important}
+body .wa-fab .fc0 .wa-fab-icon{background:#25D366!important}body .wa-fab .fc1 .wa-fab-icon{background:#128C7E!important}body .wa-fab .fc2 .wa-fab-icon{background:#1877F2!important}
+body .wa-fab .fab-scrim{z-index:940!important}
+.store-nav-contact{position:relative;overflow:visible;transition:transform 380ms cubic-bezier(.34,1.2,.64,1),background 380ms ease-out,box-shadow 380ms ease-out}
+.store-nav-contact svg{transition:transform 380ms cubic-bezier(.34,1.2,.64,1),opacity 200ms}
+.store-nav-contact .fab-plus{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:300;line-height:1;color:#fff;opacity:0;transform:rotate(-45deg) scale(.5);transition:transform 380ms cubic-bezier(.34,1.2,.64,1),opacity 200ms}
+.store-bottom-nav.contact-open .store-nav-contact{transform:rotate(45deg) scale(.96);background:linear-gradient(180deg,#f87171,#ef4444);box-shadow:0 10px 24px rgba(239,68,68,.45)}
+.store-bottom-nav.contact-open .store-nav-contact svg{opacity:0;transform:scale(.4)}
+.store-bottom-nav.contact-open .store-nav-contact .fab-plus{opacity:1;transform:rotate(0) scale(1)}
+
+
+/* Let the full center button receive taps; only the expanded chips are interactive above it */
+body .wa-fab{pointer-events:none!important}
+body .wa-fab.is-open .wa-fab-item.fab-chip{pointer-events:auto!important}
+.store-nav-contact{box-sizing:border-box;position:relative;z-index:3;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+.store-nav-contact>*{pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -1922,7 +1990,12 @@ function applyLang(){
   
   // Search
   const si = d.getElementById('searchInput');
-  if(si) si.placeholder = T('searchPlaceholder');
+    if(si) si.placeholder = T('searchPlaceholder');
+  const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',account:currentLang==='ar'?'حسابي':'Account'};
+  d.querySelectorAll('.store-bottom-nav [data-nav-label]').forEach(el=>{el.textContent=navLabels[el.dataset.navLabel]||el.textContent;el.closest('.store-nav-item')?.setAttribute('aria-label',navLabels[el.dataset.navLabel]||el.textContent);});
+  const contactNav=d.querySelector('.store-nav-contact');if(contactNav)contactNav.setAttribute('aria-label',currentLang==='ar'?'تواصل معنا على واتساب':'Contact us on WhatsApp');
+  d.querySelectorAll('.store-bottom-nav [data-social-label]').forEach(el=>{el.textContent=el.dataset.socialLabel==='group'?(currentLang==='ar'?'مجموعة المتجر':'Store group'):(currentLang==='ar'?'فيسبوك':'Facebook');});
+  const bottomNav=d.querySelector('.store-bottom-nav');if(bottomNav)bottomNav.setAttribute('aria-label',currentLang==='ar'?'التنقل الرئيسي':'Main navigation');
   
   // Steps
   const steps = d.querySelectorAll('.sec-t');
@@ -2223,6 +2296,12 @@ function renderAccountButton(){const b=document.getElementById('accountBtn');if(
 function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountEmail=accountPendingRegistration?.email||'';renderAccount();}
 function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';renderAccount();}
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';}
+
+function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
+function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
+function openAccountFromNav(){closeStoreSocial();openAccount();}
+function openAccountHistory(){closeStoreSocial();openAccount();if(!accountSession){setTimeout(()=>accountError(accountText('سجّل الدخول لعرض سجل حسابك.','Sign in to view your account history.')),60);return;}let tries=0;const findHistory=()=>{const cards=[...document.querySelectorAll('#accountContent .account-card')];const card=cards.find(x=>(x.querySelector('h3')?.textContent||'').includes(currentLang==='ar'?'سجل العمليات':'Activity log'));if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findHistory,180);};setTimeout(findHistory,180);}
+
 function accountRegistrationMarkup(ar){
   if(accountPendingRegistration){
     return '<p class="account-note">'+accountText('تم تأكيد البريد الإلكتروني. اختر اسم المستخدم ثم أكمل إنشاء الحساب.','Email confirmed. Choose a username to finish creating your account.')+'</p><form class="account-form" onsubmit="submitCustomerRegistration(event)"><input id="acUsername" autocomplete="username" minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}" value="'+accountEsc(accountPendingRegistration.username||'')+'" placeholder="Username (a-z, 0-9, _)" required><button class="primary" type="submit">'+accountText('إكمال إنشاء الحساب','Finish account setup')+'</button><div id="accountError" class="account-error"></div></form>';
@@ -2368,18 +2447,22 @@ restoreAccountSession();
 
 // WhatsApp FAB toggle
 function toggleWaMenu(){
-  const f=document.querySelector('.wa-fab');
+  const f=document.querySelector('.wa-fab');if(!f)return;
   const open=f.classList.toggle('is-open');
-  document.getElementById('waScrim').classList.toggle('on',open);
-  f.querySelector('.wa-fab-btn').setAttribute('aria-expanded',open);
+  document.getElementById('waScrim')?.classList.toggle('on',open);
+  f.querySelector('.wa-fab-btn')?.setAttribute('aria-expanded',open);
+  const nav=document.querySelector('.store-bottom-nav'),contact=document.querySelector('.store-nav-contact');
+  nav?.classList.toggle('contact-open',open);contact?.setAttribute('aria-expanded',String(open));
+  closeStoreSocial();
 }
 function closeWaMenu(){
-  const f=document.querySelector('.wa-fab');
-  f.classList.remove('is-open');
-  document.getElementById('waScrim').classList.remove('on');
+  const f=document.querySelector('.wa-fab');f?.classList.remove('is-open');
+  document.getElementById('waScrim')?.classList.remove('on');
+  document.querySelector('.store-bottom-nav')?.classList.remove('contact-open');
+  document.querySelector('.store-nav-contact')?.setAttribute('aria-expanded','false');
 }
 document.addEventListener('click',function(e){
-  if(!e.target.closest('.wa-fab')) closeWaMenu();
+  if(!e.target.closest('.wa-fab')&&!e.target.closest('.store-nav-contact')) closeWaMenu();
 });
 
 // Visit counter using localStorage
@@ -2390,5 +2473,16 @@ document.addEventListener('click',function(e){
   if(el) el.innerHTML='عدد زيارات الموقع: <span>'+count+'</span>';
 })();
 </script>
+<nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
+  <div class="store-nav-social-menu" id="storeSocialMenu">
+    <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>
+    <a href="https://www.facebook.com/share/1A8sCjPVkH/" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="facebook">فيسبوك</a>
+  </div>
+  <button class="store-nav-item" type="button" onclick="toggleStoreSocial()" aria-label="وسائل التواصل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg><span data-nav-label="social">التواصل</span></button>
+  <a class="store-nav-item" href="https://wa.me/201060121682?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6%20%D8%A7%D9%84%D8%AD%D8%A7%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer" aria-label="العروض"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span data-nav-label="offers">العروض</span></a>
+  <button class="store-nav-item store-nav-contact" type="button" onclick="toggleWaMenu()" aria-label="تواصل معنا" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 8.5c.4 2.4 2.6 4.6 5 5l1.2-1.2 2 1c-.2 1.4-1 2-2.2 2-3.2-.2-6.7-3.7-6.9-6.9 0-1.2.6-2 2-2.2l1 2-1.1 1.3Z"/></svg><span class="fab-plus" aria-hidden="true">+</span><span data-nav-label="contact">تواصل</span></button>
+  <button class="store-nav-item" type="button" onclick="openAccountHistory()" aria-label="سجل الحساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 9h16"/><path d="M8 13h3m-3 3h7"/></svg><span data-nav-label="history">السجل</span></button>
+  <button class="store-nav-item" type="button" onclick="openAccountFromNav()" aria-label="حسابي"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-nav-label="account">حسابي</span></button>
+</nav>
 </body>
 </html>
