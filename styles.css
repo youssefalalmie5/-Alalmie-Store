@@ -808,6 +808,9 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 #adminResults .account-inline input{background:var(--card);border:1px solid var(--border)}
 .oproof,.account-link{color:#b9a2ff}
 
+#dashboardBody .admin-header{display:flex;justify-content:space-between;align-items:center}
+#dashboardBody .admin-refresh{background:rgba(41,121,255,.12);border:1.5px solid rgba(41,121,255,.3);color:var(--bright);border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer;font-family:inherit;display:grid;place-items:center;transition:transform .2s}
+#dashboardBody .admin-refresh:active{transform:rotate(180deg)}
 #dashboardBody .admin-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 #dashboardBody .as-item{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px}
 #dashboardBody .as-n{font-size:24px;font-weight:800;color:var(--bright);line-height:1.1}

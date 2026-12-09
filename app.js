@@ -1893,7 +1893,7 @@ function showDashboardView(view){
   if(view==='admin'&&accountAdminData){
     const names={customers:ar?'العملاء':'Customers',orders:ar?'الطلبات':'Orders',subs:ar?'الاشتراكات':'Subscriptions',logs:ar?'السجل':'Activity',store:ar?'المتجر':'Store',tools:ar?'أدوات':'Tools'};
     const tabs=Object.keys(names).map(t=>'<button type="button" data-tab="'+t+'" onclick="setAdminTab(\''+t+'\')">'+names[t]+'</button>').join('');
-    root.innerHTML=adminStatsHtml(ar)+'<div class="account-card"><h3>'+(ar?'لوحة الإدارة':'Admin panel')+'</h3><div class="account-tabs" id="adminTabs">'+tabs+'</div><div id="adminSearchWrap"><input class="account-search" id="adminSearch" type="search" oninput="filterAdminData()" placeholder="'+(ar?'ابحث بالاسم أو البريد أو رقم الطلب':'Search by name, email or order ID')+'"></div></div><div id="adminResults"></div><div id="adminTools" hidden>'+adminToolsMarkup(ar)+'</div>';
+    root.innerHTML=adminStatsHtml(ar)+'<div class="account-card"><div class="admin-header"><h3>'+(ar?'لوحة الإدارة':'Admin panel')+'</h3><button type="button" class="admin-refresh" onclick="refreshAdmin()" title="'+(ar?'تحديث':'Refresh')+'">↻</button></div><div class="account-tabs" id="adminTabs">'+tabs+'</div><div id="adminSearchWrap"><input class="account-search" id="adminSearch" type="search" oninput="filterAdminData()" placeholder="'+(ar?'ابحث بالاسم أو البريد أو رقم الطلب':'Search by name, email or order ID')+'"></div></div><div id="adminResults"></div><div id="adminTools" hidden>'+adminToolsMarkup(ar)+'</div>';
     setAdminTab(adminTab);
     return;
   }
@@ -1938,6 +1938,7 @@ function adminToolsMarkup(ar){
   return '<div class="account-card"><h3>'+(ar?'إنشاء كود وصول':'Create access code')+'</h3><div class="account-form"><input id="newCodeTool" placeholder="'+(ar?'الأداة':'Tool')+'"><input id="newCodePlan" placeholder="'+(ar?'الخطة':'Plan')+'"><button class="primary" onclick="createCustomerCode()">'+(ar?'إنشاء كود':'Generate code')+'</button><div id="codeResult" class="account-note"></div></div></div>'
     +'<div class="account-card"><h3>'+(ar?'تفعيل اشتراك':'Add subscription')+'</h3><div class="account-form"><select class="account-select" id="subscriptionCustomer">'+opts+'</select><input id="subscriptionTool" placeholder="'+(ar?'الأداة':'Tool')+'"><input id="subscriptionPlan" placeholder="'+(ar?'الخطة':'Plan')+'"><input id="subscriptionEnds" type="date"><button class="primary" onclick="createCustomerSubscription()">'+(ar?'حفظ الاشتراك':'Save subscription')+'</button><div id="subscriptionResult" class="account-note"></div></div></div>';
 }
+async function refreshAdmin(){const btn=document.querySelector('.admin-refresh');if(btn){btn.disabled=true;btn.textContent='⏳';}try{await loadCustomerDashboard();toast(currentLang==='ar'?'تم التحديث ✓':'Refreshed ✓');}catch(e){toast(e.message);}finally{if(btn){btn.disabled=false;btn.textContent='↻';}}}
 function setAdminTab(t){
   adminTab=t;adminLimit=50;
   document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
@@ -1972,16 +1973,19 @@ function filterAdminData(){
     const all=accountAdminData.orders;
     const counts={};ORDER_FILTERS.forEach(([k])=>{counts[k]=k==='all'?all.length:k==='proof'?all.filter(isProof).length:all.filter(o=>o.status===k).length;});
     const chips=ORDER_FILTERS.map(([k,a,e])=>'<button type="button" class="ofilter'+(adminOrderFilter===k?' on':'')+'" onclick="setOrderFilter(\''+k+'\')">'+(ar?a:e)+' <small>'+counts[k]+'</small></button>').join('');
-    list=all.filter(o=>(adminOrderFilter==='all'||(adminOrderFilter==='proof'?isProof(o):o.status===adminOrderFilter))&&match([o.order_id,o.customer_id,o.tool,o.sender,o.status]));
+    const custMap={};(accountAdminData.customers||[]).forEach(c=>{custMap[c.user_id]=c.username;});
+    list=all.filter(o=>(adminOrderFilter==='all'||(adminOrderFilter==='proof'?isProof(o):o.status===adminOrderFilter))&&match([o.order_id,o.customer_id,custMap[o.customer_id],o.tool,o.sender,o.status]));
     const rows=list.slice(0,adminLimit).map(o=>{
       const st=o.status;
+      const custName=custMap[o.customer_id]||'';
       const badge=isProof(o)?'<span class="chip warn">'+(ar?'إثبات مرفوع · مراجعة':'Proof · review')+'</span>':'<span class="chip '+st+'">'+(ar?(ORDER_STATUS_AR[st]||st):st)+'</span>';
       const acts=(ORDER_NEXT[st]||[]).map(([to,a,e,tone])=>'<button type="button" class="oact '+tone+'" onclick="setOrderStatus(\''+accountEsc(o.order_id)+'\',\''+to+'\')">'+(ar?a:e)+'</button>').join('');
       const proof=o.proof_url?'<a class="oproof" href="'+accountEsc(o.proof_url)+'" target="_blank" rel="noopener">'+(ar?'عرض إثبات التحويل':'View transfer proof')+'</a>':'<span class="ord-noproof">'+(ar?'مفيش صورة تحويل مرفوعة':'No transfer proof uploaded')+'</span>';
       return '<div class="ord"><div class="ord-top"><b>'+accountEsc(o.tool)+' · '+accountEsc(o.plan)+'</b>'+badge+'</div>'
+        +(custName?'<div class="ord-meta">👤 '+accountEsc(custName)+'</div>':'')
         +'<div class="ord-meta">#'+accountEsc(String(o.order_id).toUpperCase())+' · '+money(o.price)+' · '+accountEsc(o.payment_method||'')+'</div>'
         +'<div class="ord-meta" dir="ltr">'+accountEsc(o.sender||'')+' · '+accountDate(o.created_at)+'</div>'
-        +'<div class="ord-meta" dir="ltr">'+(ar?'رقم العملية: ':'Ref: ')+accountEsc(o.transfer_ref||'—')+(o.transfer_ref&&all.filter(x=>x.transfer_ref&&String(x.transfer_ref).toLowerCase()===String(o.transfer_ref).toLowerCase()).length>1?' <span class="chip cancelled">'+(ar?'رقم مكرر':'Duplicate ref')+'</span>':'')+'</div>'
+        +(o.transfer_ref?'<div class="ord-meta" dir="ltr">'+(ar?'رقم العملية: ':'Ref: ')+accountEsc(o.transfer_ref)+(all.filter(x=>x.transfer_ref&&String(x.transfer_ref).toLowerCase()===String(o.transfer_ref).toLowerCase()).length>1?' <span class="chip cancelled">'+(ar?'رقم مكرر':'Duplicate ref')+'</span>':'')+'</div>':'')
         +(o.email_verified_at?'<div class="ord-meta"><span class="chip completed">'+(ar?'مؤكد بالإيميل':'Email confirmed')+'</span></div>':'')+(o.proof_hash&&all.filter(x=>x.proof_hash&&x.proof_hash===o.proof_hash).length>1?'<div class="ord-meta"><span class="chip cancelled">'+(ar?'نفس صورة التحويل في أكتر من طلب':'Same proof image in several orders')+'</span></div>':'')
         +proof+(acts?'<div class="ord-acts">'+acts+'</div>':'')+'</div>';
     }).join('')||empty(ar?'لا توجد طلبات في هذا الفلتر':'No orders in this filter');
