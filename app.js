@@ -516,7 +516,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
     }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
@@ -1682,13 +1682,17 @@ async function submitTrack(e){
   e.preventDefault();
   const ar=currentLang==='ar';
   const out=document.getElementById('trkResult');
-  const ref=(document.getElementById('trkRef').value||'').trim().toUpperCase();
+  const ref=(document.getElementById('trkRef').value||'').trim();
   if(ref.length<4){out.innerHTML='<p class="account-error">'+(ar?'اكتب رقم الطلب زي ما ظهر لك.':'Enter the order number as shown to you.')+'</p>';return;}
   out.innerHTML='<p class="account-note">'+(ar?'جاري البحث...':'Searching...')+'</p>';
   try{
     const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_by_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_order_id:ref})});
     if(!r.ok)throw new Error('track failed');
-    const data=await r.json();
+    let data=await r.json();
+    if((!data||(Array.isArray(data)&&!data.length))&&ref!==ref.toLowerCase()){
+      const r2=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_by_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_order_id:ref.toLowerCase()})});
+      if(r2.ok){const d2=await r2.json();if(d2&&(!Array.isArray(d2)||d2.length))data=d2;}
+    }
     out.innerHTML=trackResultHtml(Array.isArray(data)?data[0]:data,ar);
   }catch(err){out.innerHTML='<p class="account-error">'+(ar?'حصلت مشكلة في البحث، حاول تاني.':'Something went wrong, try again.')+'</p>';}
 }
