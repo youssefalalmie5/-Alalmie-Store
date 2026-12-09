@@ -519,16 +519,17 @@ function buildPanel(){
       payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
     }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
-      const sumRows=[[ar?'الأداة':'Tool',selectedTool.name],[ar?'المدة':'Duration',selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—'],[ar?'السعر':'Price',selectedPlan?priceLabel(selectedPlan):'—'],[ar?'طريقة الدفع':'Payment',selectedPay.name]];
-      const sumHtml=`<div class="order-sum">${sumRows.map(([k,v])=>`<div class="os-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
-      const amountLine=selectedPlan&&selectedPlan.price!=null?`<div class="amt-line">${ar?'المبلغ المطلوب:':'Amount to send:'} <b>${fmtEgp(selectedPlan.price)} ${ar?'ج.م':'EGP'}</b> <button type="button" class="amt-copy" onclick="event.stopPropagation();copyAmount(this)">${ar?'نسخ المبلغ':'Copy amount'}</button></div>`:'';
-      const refVal=(transferRef||'').replace(/"/g,'&quot;');
+      const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
+      const priceTxt=selectedPlan?priceLabel(selectedPlan):'—';
+      const amtNum=selectedPlan&&selectedPlan.price!=null?fmtEgp(selectedPlan.price):'';
       const phoneBlock=orderEmailBlock(ar);
-      const refBlock=`<input type="text" class="sender-input" value="${refVal}" placeholder="${ar?'رقم العملية (من رسالة التحويل)':'Transaction reference (from the transfer message)'}" oninput="transferRef=this.value" onclick="event.stopPropagation()" dir="ltr">`;
-      const proofHtml=`<label class="proof-btn" for="proofInput">📎 ${ar?'ارفع صورة التحويل (بيسرّع تأكيد طلبك)':'Upload transfer screenshot (speeds up confirmation)'}</label><input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
-      payBlock=`${sumHtml}<div class="pay-info">${info?info:(ar?'هنبعتلك بيانات الدفع على الواتساب بعد ما تأكد الطلب':'Payment details will be sent to you on WhatsApp')}${amountLine}</div>${proofHtml}
-        <button type="button" class="copy-btn cm" data-state="idle" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)"><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="cm-back" x="8.5" y="8.5" width="11" height="11" rx="2.6"/><rect class="cm-front" x="4.5" y="4.5" width="11" height="11" rx="2.6"/><path class="cm-tick" d="M6.5 12.4l3.6 3.6 7.4-8"/></svg><span class="cm-win"><span class="cm-roll"><span>${ar?'نسخ الرقم':'Copy number'}</span><span>${ar?'تم النسخ':'Copied'}</span></span></span></button>
-        ${refBlock}<input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto">${phoneBlock}
+      const senderPlaceholder=selectedPay.id==='vodafone_cash'?(ar?'رقم التليفون المحوّل منه':'Phone you sent from'):(ar?'اليوزرنيم المحوّل منه':'Username you sent from');
+      const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
+      const proofHtml=`<label class="upload-area" for="proofInput"><div class="upload-ic">📎</div><div class="upload-text"><b>${ar?'ارفع صورة التحويل':'Upload proof'}</b>${ar?'بيسرّع التأكيد':'Speeds up confirmation'}</div></label><input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
+      const infoLines=info?info.split('\n').map(l=>{const m=l.match(/^.+?[:：]\s*(.+)$/);return m?`<div class="info-row"><span class="info-label">${accountEsc(l.replace(m[1],'').replace(/[:：]\s*$/,''))}</span><span class="info-value">${accountEsc(m[1])}</span></div>`:`<div class="info-row"><span class="info-value">${accountEsc(l)}</span></div>`;}).join(''):'';
+      payBlock=`${chipsHtml}<div class="pay-card"><div class="pay-card-header"><span class="pay-method">📱 ${accountEsc(selectedPay.name)}</span>${amtNum?`<span class="pay-amount">${amtNum} ${ar?'ج.م':'EGP'}</span>`:''}</div><div class="pay-card-body">${infoLines}
+        <div class="btn-row"><button type="button" class="btn-action" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)">📋 ${ar?'نسخ الرقم':'Copy number'}</button>${amtNum?`<button type="button" class="btn-action" onclick="event.stopPropagation();copyAmount(this)">💰 ${ar?'نسخ المبلغ':'Copy amount'}</button>`:''}</div>
+        <div class="dual-row">${proofHtml}<div class="sender-card"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div></div></div></div>${phoneBlock}
         <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -598,11 +599,14 @@ async function sendOrderCode(){
   if(!accountSession&&!MAIL_RE.test(email))return toast(ar?'اكتب بريد إلكتروني صحيح':'Enter a valid email');
   try{
     const token=accountSession?await accountToken():null;
-    await accountFunction(accountSession?{action:'send_order_code'}:{action:'send_order_code',email},token);
+    const payload=accountSession?{action:'send_order_code'}:{action:'send_order_code',email};
+    const r=await fetch(STOREFRONT_API,{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){console.error('sendOrderCode error:',r.status,data);throw new Error(accountErrText(data.error||data.msg||data.message));}
     orderEmailSent=true;
     toast(ar?'اتبعت الكود على الإيميل ✓':'Code sent ✓');
     renderModal();
-  }catch(e){toast(e.message);}
+  }catch(e){console.error('sendOrderCode caught:',e);toast(e.message);}
 }
 async function verifyOrderCode(){
   const ar=currentLang==='ar';
@@ -1048,7 +1052,7 @@ function copyAmount(btn){
 function copyPay(id,btn){
   const txt=PAY_COPY[id]||'';
   const done=()=>{
-    if(btn){
+    if(btn&&btn.classList.contains('cm')){
       btn.dataset.state='copied';
       clearTimeout(btn._cmT);
       btn._cmT=setTimeout(()=>{btn.dataset.state='idle';},1800);
