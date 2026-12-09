@@ -581,17 +581,8 @@ function goBack(){
 function senderChanged(v){senderVal=v;}
 function maskEmail(e){const p=String(e||'').split('@');if(p.length<2)return '';return p[0].slice(0,2)+'***@'+p[1];}
 function orderEmailBlock(ar){
-  if(orderEmailVerified)return '<div class="pv-ok">✓ '+(ar?'تم تأكيد البريد':'Email confirmed')+'</div>';
-  const acc=!!accountSession;
-  const masked=acc?maskEmail(window.customerDashboard?.profile?.email||''):'';
-  const title=acc
-    ?(ar?'هنبعت كود التأكيد على بريد حسابك':'We will send the code to your account email')+(masked?' ('+accountEsc(masked)+')':'')
-    :(ar?'اكتب بريدك الإلكتروني عشان نبعت لك كود التأكيد':'Enter your email to receive a confirmation code');
-  let html='<div class="pv-box"><div class="account-muted">'+title+'</div>';
-  if(!acc)html+='<input type="email" class="sender-input" dir="ltr" autocomplete="email" value="'+accountEsc(orderEmail)+'" placeholder="name@gmail.com" oninput="orderEmail=this.value" onclick="event.stopPropagation()">';
-  html+='<button type="button" class="copy-btn" onclick="event.stopPropagation();sendOrderCode()">'+(orderEmailSent?(ar?'إعادة إرسال الكود':'Resend code'):(ar?'ابعت كود التأكيد':'Send confirmation code'))+'</button>';
-  if(orderEmailSent)html+='<div class="pv-row"><input type="text" inputmode="numeric" maxlength="8" class="sender-input" placeholder="'+(ar?'الكود (8 أرقام)':'Code (8 digits)')+'" value="'+accountEsc(orderCodeVal)+'" oninput="orderCodeVal=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="copy-btn" onclick="event.stopPropagation();verifyOrderCode()">'+(ar?'تأكيد':'Verify')+'</button></div>';
-  return html+'</div>';
+  // Email verification disabled — backend actions (send_order_code / verify_order_code) not deployed yet
+  return '';
 }
 async function sendOrderCode(){
   const ar=currentLang==='ar';
@@ -751,7 +742,8 @@ async function continueOrder(){
   if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
   if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
   if(transferRef.trim().length<4)return toast('اكتب رقم العملية من رسالة التحويل');
-  if(!orderEmailVerified)return toast('أكد بريدك بالكود الأول');
+  // Email verification skipped — backend action not yet deployed
+  // if(!orderEmailVerified)return toast('أكد بريدك بالكود الأول');
   if(sending)return;sending=true;
   const btn=document.querySelector('.inline-cta'),oldTxt=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='جاري تسجيل الطلب...';}
