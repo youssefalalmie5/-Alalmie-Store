@@ -278,7 +278,7 @@ body.intro-on .container>*:not(.header),body.intro-on .header p,body.intro-on .l
 .header .logo-svg,.header h1{will-change:transform}
 #intro.gone{opacity:0;pointer-events:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%}
-#introSkip{position:fixed;z-index:3000;bottom:30px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);color:#C084FC;font-family:inherit;font-size:12px;cursor:pointer}
+#introSkip{position:fixed;z-index:3000;bottom:100px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.4);color:#C084FC;font-family:inherit;font-size:12px;cursor:pointer}
 
 /* during the intro the tools stay hidden until they gather */
 .tools-grid.intro-hide .tool-card{opacity:0}
