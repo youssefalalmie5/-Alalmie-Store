@@ -1481,7 +1481,7 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault();
   deferredPrompt = e;
-  if(!localStorage.getItem('alalmie_install_dismissed')){
+  if(!isInstallDismissed()){
     document.getElementById('installBanner').style.display = 'flex';
   }
 });
@@ -1510,12 +1510,18 @@ function installApp(){
 
 function dismissInstall(){
   document.getElementById('installBanner').style.display = 'none';
-  localStorage.setItem('alalmie_install_dismissed', '1');
+  localStorage.setItem('alalmie_install_dismissed', Date.now().toString());
+}
+
+function isInstallDismissed(){
+  const ts = localStorage.getItem('alalmie_install_dismissed');
+  if(!ts) return false;
+  return (Date.now() - Number(ts)) < 86400000;
 }
 
 // Show install banner after 3 seconds for iOS/non-PWA
 setTimeout(function(){
-  if(!deferredPrompt && !localStorage.getItem('alalmie_install_dismissed') && !window.matchMedia('(display-mode: standalone)').matches){
+  if(!isInstallDismissed() && !window.matchMedia('(display-mode: standalone)').matches){
     document.getElementById('installBanner').style.display = 'flex';
   }
 }, 3000);
