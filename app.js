@@ -522,13 +522,11 @@ function buildPanel(){
       const sumRows=[[ar?'الأداة':'Tool',selectedTool.name],[ar?'المدة':'Duration',selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—'],[ar?'السعر':'Price',selectedPlan?priceLabel(selectedPlan):'—'],[ar?'طريقة الدفع':'Payment',selectedPay.name]];
       const sumHtml=`<div class="order-sum">${sumRows.map(([k,v])=>`<div class="os-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
       const amountLine=selectedPlan&&selectedPlan.price!=null?`<div class="amt-line">${ar?'المبلغ المطلوب:':'Amount to send:'} <b>${fmtEgp(selectedPlan.price)} ${ar?'ج.م':'EGP'}</b> <button type="button" class="amt-copy" onclick="event.stopPropagation();copyAmount(this)">${ar?'نسخ المبلغ':'Copy amount'}</button></div>`:'';
-      const refVal=(transferRef||'').replace(/"/g,'&quot;');
       const phoneBlock=orderEmailBlock(ar);
-      const refBlock=`<input type="text" class="sender-input" value="${refVal}" placeholder="${ar?'رقم العملية (من رسالة التحويل)':'Transaction reference (from the transfer message)'}" oninput="transferRef=this.value" onclick="event.stopPropagation()" dir="ltr">`;
       const proofHtml=`<label class="proof-btn" for="proofInput">📎 ${ar?'ارفع صورة التحويل (بيسرّع تأكيد طلبك)':'Upload transfer screenshot (speeds up confirmation)'}</label><input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
       payBlock=`${sumHtml}<div class="pay-info">${info?info:(ar?'هنبعتلك بيانات الدفع على الواتساب بعد ما تأكد الطلب':'Payment details will be sent to you on WhatsApp')}${amountLine}</div>${proofHtml}
         <button type="button" class="copy-btn cm" data-state="idle" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)"><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="cm-back" x="8.5" y="8.5" width="11" height="11" rx="2.6"/><rect class="cm-front" x="4.5" y="4.5" width="11" height="11" rx="2.6"/><path class="cm-tick" d="M6.5 12.4l3.6 3.6 7.4-8"/></svg><span class="cm-win"><span class="cm-roll"><span>${ar?'نسخ الرقم':'Copy number'}</span><span>${ar?'تم النسخ':'Copied'}</span></span></span></button>
-        ${refBlock}<input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto">${phoneBlock}
+        <input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto">${phoneBlock}
         <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -746,7 +744,6 @@ let transferRef='',proofHash='',orderEmail='',orderEmailSent=false,orderEmailVer
 async function continueOrder(){
   if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
   if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
-  if(transferRef.trim().length<4)return toast('اكتب رقم العملية من رسالة التحويل');
   if(!orderEmailVerified)return toast('أكد بريدك بالكود الأول');
   if(sending)return;sending=true;
   const btn=document.querySelector('.inline-cta'),oldTxt=btn?btn.textContent:'';
