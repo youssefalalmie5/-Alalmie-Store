@@ -750,6 +750,158 @@ body .wa-fab.is-open .wa-fab-item.fab-chip{pointer-events:auto!important}
 .trk-step span{width:12px;height:12px;border-radius:50%;background:#333;flex:none}
 .trk-step.done{color:#e8e8f0}
 .trk-step.done span{background:#25D366}
+.acc-nav{display:flex;gap:6px;align-items:center;margin:4px 0 12px}
+.acc-nav button{flex:1;background:#1b1b28;border:1px solid rgba(255,255,255,.12);color:#eee;border-radius:10px;padding:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.acc-nav button.on{background:#5133aa;border-color:#7c4dff;color:#fff}
+.acc-nav .acc-logout{flex:0 0 auto;color:#f87171;background:none;border-color:rgba(248,113,113,.3)}
+.acc-welcome{margin-bottom:12px}
+#adminTabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;padding-bottom:4px;scrollbar-width:none}
+#adminTabs button{flex:0 0 auto}
+.ofilters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.ofilter{flex:0 0 auto}
+#adminResults .account-card{padding:14px}
+#adminResults .account-row-detail{display:grid;grid-template-columns:1fr;gap:8px}
+#adminResults .account-row-meta{min-width:0;text-align:start}
+#adminResults .account-inline{display:grid;grid-template-columns:110px 1fr auto;gap:6px}
+#adminResults .account-inline input{min-width:0;padding:10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#0c0c14;color:#fff;font:inherit;font-size:13px}
+#adminResults .admin-action{padding:10px 14px;background:#5133aa;border-color:#7c4dff;font-weight:700}
+.ord-noproof{font-size:12px;color:#fbbf24}
+.order-done{display:grid;gap:10px;justify-items:center;text-align:center;padding:14px 8px}
+.od-ic{width:48px;height:48px;border-radius:50%;background:#1faa59;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.od-no{font-size:14px}
+.od-note{font-size:12px;color:var(--dim);margin:0}
+.order-done .copy-btn{width:100%;text-align:center;text-decoration:none;display:block;box-sizing:border-box}
+.offers-soon{text-align:center;display:grid;gap:8px;justify-items:center;padding:24px 14px}
+.offers-soon h3{margin:0}
+.os-ico{font-size:40px}
+.faq-item{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;margin-top:8px;background:#16161f}
+.faq-item summary{cursor:pointer;font-weight:700;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';float:inline-end;color:#bca6ff;font-size:18px;line-height:1}
+.faq-item[open] summary::after{content:'−'}
+.faq-item p{margin:8px 0 0;font-size:13px;color:#c9c8d2;line-height:1.7}
+.help-actions{display:grid;gap:10px;margin-top:14px}
+.help-actions a.primary{display:block;text-align:center;text-decoration:none;box-sizing:border-box;padding:14px;border-radius:12px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-weight:700}
+#adminResults .account-inline{grid-template-columns:1fr 1.4fr}
+#adminResults .adj-btns{display:flex;gap:8px}
+#adminResults .adj-btns button{flex:1;padding:10px;font-weight:700;border:0;color:#fff;border-radius:10px;cursor:pointer;font:inherit;font-size:13px}
+#adminResults .admin-action.add{background:#1faa59}
+#adminResults .admin-action.sub{background:#b91c1c}
+
+/* ---- Account & admin panel: aligned with the store theme ---- */
+#accountContent{color:var(--bright)}
+#accountContent .account-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:none}
+#accountContent .account-card h3{font-size:15px;font-weight:800;color:var(--bright);margin:0 0 12px}
+#accountContent .account-muted,#accountContent .account-note,#accountContent small{color:var(--dim)}
+#accountContent input,#accountContent select{background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--bright);padding:10px 12px;font:inherit;font-size:13px;outline:none;min-width:0}
+#accountContent input:focus,#accountContent select:focus{border-color:var(--purple)}
+#accountContent .account-row-detail{border-bottom:1px solid var(--border);padding:12px 0}
+#accountContent .account-row-detail:last-child{border-bottom:0}
+#accountContent .account-row{border-bottom:1px solid var(--border)}
+#accountContent .account-row:last-child{border-bottom:0}
+#accountContent .account-row span:first-child{color:var(--dim)}
+
+/* navigation inside the panel */
+.acc-nav button{background:var(--card);border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:9px 12px}
+.acc-nav button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.acc-nav .acc-logout{color:#ff7a7a;background:transparent;border-color:rgba(213,0,0,.35)}
+
+/* admin tabs */
+#adminTabs button{background:var(--card);border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+#adminTabs button.active{background:var(--purple);border-color:var(--purple);color:#fff}
+
+/* order filters */
+.ofilter{background:var(--card);border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:6px 12px;font-size:12px}
+.ofilter.on{background:rgba(124,77,255,.18);border-color:var(--purple);color:var(--bright)}
+.ofilter small{opacity:.8}
+
+/* order cards */
+.ord{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.ord-meta{color:var(--dim)}
+.oproof{color:#b9a2ff}
+.ord-noproof{color:var(--amber)}
+.chip{background:rgba(107,107,128,.2);color:var(--bright);border-radius:999px;padding:4px 10px}
+.chip.pending{background:rgba(255,171,0,.15);color:var(--amber)}
+.chip.warn{background:rgba(255,171,0,.2);color:var(--amber)}
+.chip.paid{background:rgba(41,121,255,.18);color:#8ab4ff}
+.chip.processing{background:rgba(124,77,255,.18);color:#b9a2ff}
+.chip.completed{background:rgba(0,200,83,.15);color:var(--green)}
+.chip.cancelled,.chip.refunded{background:rgba(213,0,0,.15);color:#ff7a7a}
+
+/* action buttons */
+.oact{border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;border:1px solid transparent}
+.oact.ok{background:var(--green);color:#04130a}
+.oact.danger{background:transparent;color:#ff7a7a;border-color:rgba(213,0,0,.45)}
+#accountContent .admin-action{background:var(--purple);border:0;color:#fff;border-radius:10px;font-weight:700}
+#adminResults .admin-action.add{background:var(--green);color:#04130a}
+#adminResults .admin-action.sub{background:transparent;color:#ff7a7a;border:1px solid rgba(213,0,0,.45)}
+#adminResults .account-inline input{background:var(--card);border:1px solid var(--border)}
+.oproof,.account-link{color:#b9a2ff}
+
+#dashboardBody .admin-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+#dashboardBody .as-item{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px}
+#dashboardBody .as-n{font-size:24px;font-weight:800;color:var(--bright);line-height:1.1}
+#dashboardBody .as-l{font-size:12px;color:var(--dim);margin-top:4px}
+#dashboardBody .as-item.warn{border-color:rgba(255,171,0,.35);background:rgba(255,171,0,.06)}
+#dashboardBody .as-item.warn .as-n{color:var(--amber)}
+#dashboardBody .account-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+#dashboardBody .account-card h3{font-size:15px;font-weight:800;color:var(--bright);margin:0 0 12px}
+#dashboardBody .account-muted,#dashboardBody .account-note{color:var(--dim)}
+#dashboardBody #adminTabs{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;margin:0 0 12px}
+#dashboardBody #adminTabs button{border:0;background:transparent;color:var(--dim);border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+#dashboardBody #adminTabs button.active{background:linear-gradient(135deg,#8b5cf6,#5133aa);color:#fff;box-shadow:0 4px 14px rgba(124,77,255,.35)}
+#dashboardBody .account-search{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--bright);font:inherit;font-size:14px;box-sizing:border-box;margin-bottom:12px}
+#dashboardBody .account-search:focus{outline:none;border-color:var(--purple)}
+#dashboardBody .ofilters{margin-bottom:10px}
+#dashboardBody .ofilter{background:var(--bg);border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+#dashboardBody .ofilter.on{background:rgba(124,77,255,.2);border-color:var(--purple);color:var(--bright)}
+#dashboardBody .ofilter small{opacity:.8;margin-inline-start:2px}
+#dashboardBody .ord{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:10px}
+#dashboardBody .ord-top b{font-size:14px}
+#dashboardBody .ord-meta{color:var(--dim);font-size:12px}
+#dashboardBody .chip{background:rgba(255,255,255,.06);color:var(--dim);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800}
+#dashboardBody .chip.warn{background:rgba(255,171,0,.15);color:var(--amber)}
+#dashboardBody .chip.paid{background:rgba(41,121,255,.15);color:#7fb0ff}
+#dashboardBody .chip.processing{background:rgba(124,77,255,.18);color:#b59bff}
+#dashboardBody .chip.completed{background:rgba(0,200,83,.15);color:var(--green)}
+#dashboardBody .chip.cancelled,#dashboardBody .chip.refunded{background:rgba(213,0,0,.15);color:#ff8a8a}
+#dashboardBody .oact{border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;border:0}
+#dashboardBody .oact.ok{background:var(--green);color:#04110a}
+#dashboardBody .oact.danger{background:rgba(213,0,0,.16);color:#ff8a8a;border:1px solid rgba(213,0,0,.5)}
+#dashboardBody .oproof{color:#b59bff;font-weight:700}
+#dashboardBody .ord-noproof{color:var(--amber)}
+#dashboardBody .account-row{border-bottom:1px solid var(--border);padding:12px 0}
+#dashboardBody .account-row:last-child{border-bottom:0}
+#dashboardBody .account-inline input{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--bright);padding:10px;font:inherit;font-size:13px}
+#dashboardBody .account-inline input:focus{outline:none;border-color:var(--purple)}
+#dashboardBody .adj-btns button{border-radius:10px;font-size:13px;font-weight:800;padding:10px}
+#dashboardBody .admin-action.add{background:var(--green);color:#04110a}
+#dashboardBody .admin-action.sub{background:rgba(213,0,0,.16);color:#ff8a8a;border:1px solid rgba(213,0,0,.5)}
+#dashboardBody .account-select,#dashboardBody select{background:var(--bg);border:1.5px solid var(--border);color:var(--bright);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px}
+#dashboardBody .account-action,#dashboardBody .account-form button:not(.primary){border-radius:10px}
+#accNav button{border-radius:12px}
+#accNav button.on{background:linear-gradient(135deg,#8b5cf6,#5133aa);border-color:transparent;color:#fff}
+#accNav .acc-logout{color:var(--red)}
+.sw{position:relative;display:inline-block;width:44px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#2a2a38;border-radius:999px;transition:background .2s;cursor:pointer}
+.sw span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked + span{background:var(--green)}
+.sw input:checked + span::after{transform:translateX(18px)}
+.sw input:focus-visible + span{outline:2px solid var(--purple);outline-offset:2px}
+#dashboardBody .st-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0}
+#dashboardBody .st-tool{background:var(--bg);border:1px solid var(--border);border-radius:14px;margin-top:10px;padding:12px 14px}
+#dashboardBody .st-tool summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-weight:800;list-style:none}
+#dashboardBody .st-tool summary::-webkit-details-marker{display:none}
+#dashboardBody .st-tool-body{display:grid;gap:8px;margin-top:10px}
+#dashboardBody .st-tool-body .st-row select{flex:1;min-width:140px;background:var(--card);border:1.5px solid var(--border);color:var(--bright);border-radius:10px;padding:9px;font:inherit;font-size:13px}
+#dashboardBody .st-plan{display:grid;grid-template-columns:1fr 90px 70px auto;gap:6px;align-items:center;border-top:1px solid var(--border);padding-top:8px}
+#dashboardBody .st-plan input[type=number]{background:var(--card);border:1.5px solid var(--border);border-radius:10px;color:var(--bright);padding:8px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;min-width:0}
+#dashboardBody .st-plan-name{font-size:13px;font-weight:700}
+#dashboardBody .pv-ok{color:var(--green);font-weight:800;font-size:13px;margin-top:8px}
+#dashboardBody .pv-box{margin-top:8px;display:grid;gap:8px}
+#dashboardBody .pv-row{display:flex;gap:8px}
+#dashboardBody .pv-row input{flex:1}
 </style>
 </head>
 <body>
@@ -871,6 +1023,22 @@ body .wa-fab.is-open .wa-fab-item.fab-chip{pointer-events:auto!important}
     <button class="account-close" type="button" onclick="closeAccount()" aria-label="close">&times;</button>
     <h2 class="account-title" id="accountTitle">حسابي</h2>
     <div id="accountContent"></div>
+  </section>
+</div>
+
+<div class="account-overlay" id="offersOverlay" onclick="if(event.target===this)closeOffers()">
+  <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="offersTitle">
+    <button class="account-close" type="button" onclick="closeOffers()" aria-label="close">&times;</button>
+    <h2 class="account-title" id="offersTitle">العروض</h2>
+    <div id="offersContent"></div>
+  </section>
+</div>
+
+<div class="account-overlay" id="helpOverlay" onclick="if(event.target===this)closeHelp()">
+  <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="account-close" type="button" onclick="closeHelp()" aria-label="close">&times;</button>
+    <h2 class="account-title" id="helpTitle">مساعدة</h2>
+    <div id="helpContent"></div>
   </section>
 </div>
 
@@ -1386,15 +1554,20 @@ function buildPanel(){
     payBlock+=`<div class="sel-confirm">${selectedPay?ringHtml("event.stopPropagation();ringThen(this,'confirmPayStep')",ar?'تأكيد طريقة الدفع':'Confirm payment','','&#10003;'):''}</div>`;
   }
   if(stage==='details'){
-    if(!pendingOrderId){
+    if(orderSuccess){
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
+    }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
       const sumRows=[[ar?'الأداة':'Tool',selectedTool.name],[ar?'المدة':'Duration',selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—'],[ar?'السعر':'Price',selectedPlan?priceLabel(selectedPlan):'—'],[ar?'طريقة الدفع':'Payment',selectedPay.name]];
       const sumHtml=`<div class="order-sum">${sumRows.map(([k,v])=>`<div class="os-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
       const amountLine=selectedPlan&&selectedPlan.price!=null?`<div class="amt-line">${ar?'المبلغ المطلوب:':'Amount to send:'} <b>${fmtEgp(selectedPlan.price)} ${ar?'ج.م':'EGP'}</b> <button type="button" class="amt-copy" onclick="event.stopPropagation();copyAmount(this)">${ar?'نسخ المبلغ':'Copy amount'}</button></div>`:'';
-      const proofHtml=`<label class="proof-btn" for="proofInput">📎 ${ar?'ارفع صورة التحويل (بيسرّع تأكيد طلبك)':'Upload transfer screenshot (speeds up confirmation)'}</label><input type="file" id="proofInput" accept="image/*" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
+      const refVal=(transferRef||'').replace(/"/g,'&quot;');
+      const phoneBlock=orderEmailBlock(ar);
+      const refBlock=`<input type="text" class="sender-input" value="${refVal}" placeholder="${ar?'رقم العملية (من رسالة التحويل)':'Transaction reference (from the transfer message)'}" oninput="transferRef=this.value" onclick="event.stopPropagation()" dir="ltr">`;
+      const proofHtml=`<label class="proof-btn" for="proofInput">📎 ${ar?'ارفع صورة التحويل (بيسرّع تأكيد طلبك)':'Upload transfer screenshot (speeds up confirmation)'}</label><input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
       payBlock=`${sumHtml}<div class="pay-info">${info?info:(ar?'هنبعتلك بيانات الدفع على الواتساب بعد ما تأكد الطلب':'Payment details will be sent to you on WhatsApp')}${amountLine}</div>${proofHtml}
         <button type="button" class="copy-btn cm" data-state="idle" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)"><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="cm-back" x="8.5" y="8.5" width="11" height="11" rx="2.6"/><rect class="cm-front" x="4.5" y="4.5" width="11" height="11" rx="2.6"/><path class="cm-tick" d="M6.5 12.4l3.6 3.6 7.4-8"/></svg><span class="cm-win"><span class="cm-roll"><span>${ar?'نسخ الرقم':'Copy number'}</span><span>${ar?'تم النسخ':'Copied'}</span></span></span></button>
-        <input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderVal=this.value" onclick="event.stopPropagation()" dir="auto">
+        ${refBlock}<input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto">${phoneBlock}
         <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -1443,7 +1616,49 @@ window.addEventListener('popstate',function(){
 function goBack(){
   if(tmDepth>1){ history.back(); } else goBackStage();
 }
-function goBackStage(){
+function senderChanged(v){senderVal=v;}
+function maskEmail(e){const p=String(e||'').split('@');if(p.length<2)return '';return p[0].slice(0,2)+'***@'+p[1];}
+function orderEmailBlock(ar){
+  if(orderEmailVerified)return '<div class="pv-ok">✓ '+(ar?'تم تأكيد البريد':'Email confirmed')+'</div>';
+  const acc=!!accountSession;
+  const masked=acc?maskEmail(window.customerDashboard?.profile?.email||''):'';
+  const title=acc
+    ?(ar?'هنبعت كود التأكيد على بريد حسابك':'We will send the code to your account email')+(masked?' ('+accountEsc(masked)+')':'')
+    :(ar?'اكتب بريدك الإلكتروني عشان نبعت لك كود التأكيد':'Enter your email to receive a confirmation code');
+  let html='<div class="pv-box"><div class="account-muted">'+title+'</div>';
+  if(!acc)html+='<input type="email" class="sender-input" dir="ltr" autocomplete="email" value="'+accountEsc(orderEmail)+'" placeholder="name@gmail.com" oninput="orderEmail=this.value" onclick="event.stopPropagation()">';
+  html+='<button type="button" class="copy-btn" onclick="event.stopPropagation();sendOrderCode()">'+(orderEmailSent?(ar?'إعادة إرسال الكود':'Resend code'):(ar?'ابعت كود التأكيد':'Send confirmation code'))+'</button>';
+  if(orderEmailSent)html+='<div class="pv-row"><input type="text" inputmode="numeric" maxlength="8" class="sender-input" placeholder="'+(ar?'الكود (8 أرقام)':'Code (8 digits)')+'" value="'+accountEsc(orderCodeVal)+'" oninput="orderCodeVal=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="copy-btn" onclick="event.stopPropagation();verifyOrderCode()">'+(ar?'تأكيد':'Verify')+'</button></div>';
+  return html+'</div>';
+}
+async function sendOrderCode(){
+  const ar=currentLang==='ar';
+  const email=(orderEmail||'').trim().toLowerCase();
+  if(!accountSession&&!MAIL_RE.test(email))return toast(ar?'اكتب بريد إلكتروني صحيح':'Enter a valid email');
+  try{
+    const token=accountSession?await accountToken():null;
+    await accountFunction(accountSession?{action:'send_order_code'}:{action:'send_order_code',email},token);
+    orderEmailSent=true;
+    toast(ar?'اتبعت الكود على الإيميل ✓':'Code sent ✓');
+    renderModal();
+  }catch(e){toast(e.message);}
+}
+async function verifyOrderCode(){
+  const ar=currentLang==='ar';
+  const code=(orderCodeVal||'').trim();
+  if(!/^\d{8}$/.test(code))return toast(ar?'اكتب الكود (8 أرقام)':'Enter the 8-digit code');
+  try{
+    const token=accountSession?await accountToken():null;
+    const payload={action:'verify_order_code',code};
+    if(!accountSession)payload.email=(orderEmail||'').trim().toLowerCase();
+    const d=await accountFunction(payload,token);
+    orderEmailToken=d.order_token||'';
+    orderEmailVerified=true;orderEmailSent=false;
+    toast(ar?'تم تأكيد البريد ✓':'Email confirmed ✓');
+    renderModal();
+  }catch(e){toast(e.message);}
+}
+function goBackStage(){orderSuccess=null;
   if(stage==='details'){ stage='pay'; resetOrderState(); clearProof(); slideDir=-1; }
   else if(stage==='pay'){ stage='plan'; slideDir=-1; }
   clearRingMem(); renderModal();
@@ -1479,11 +1694,17 @@ function newId(){
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});
 }
 
-function onProofPick(inp){
+const PROOF_TYPES=['image/jpeg','image/png','image/webp'];
+async function onProofPick(inp){
+  const ar=currentLang==='ar';
   const f=inp.files&&inp.files[0];
   if(!f)return;
-  if(!f.type.startsWith('image/'))return toast('اختار صورة بس');
-  if(f.size>10*1024*1024)return toast('الصورة كبيرة، اختار صورة أصغر');
+  if(!PROOF_TYPES.includes(f.type))return toast(ar?'الصيغ المسموحة: JPG أو PNG أو WEBP':'Allowed formats: JPG, PNG or WEBP');
+  if(f.size>5*1024*1024)return toast(ar?'الصورة لازم تكون أقل من 5 ميجا':'Image must be under 5 MB');
+  try{const bmp=await createImageBitmap(f);bmp.close();}
+  catch(e){inp.value='';return toast(ar?'الملف ده مش صورة صالحة':'This file is not a valid image');}
+  try{const dig=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());proofHash=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+  catch(e){proofHash='';}
   clearProof();
   proofFile=f;proofUrl=URL.createObjectURL(f);
   const img=document.getElementById('proofImg'),box=document.getElementById('proofPrev');
@@ -1492,7 +1713,7 @@ function onProofPick(inp){
 }
 function clearProof(updateUi){
   if(proofUrl)URL.revokeObjectURL(proofUrl);
-  proofFile=null;proofUrl='';
+  proofFile=null;proofUrl='';proofHash='';
   if(updateUi){
     const box=document.getElementById('proofPrev'),inp=document.getElementById('proofInput');
     if(box)box.classList.remove('on');
@@ -1559,13 +1780,16 @@ function shakeField(){
   try{el.focus({preventScroll:true});}catch(e){}
   clearTimeout(el._shT); el._shT=setTimeout(()=>el.classList.remove('shake'),1400);
 }
+let orderSuccess=null;
+let transferRef='',proofHash='',orderEmail='',orderEmailSent=false,orderEmailVerified=false,orderEmailToken='',orderCodeVal='';
 async function continueOrder(){
   if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
   if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
+  if(transferRef.trim().length<4)return toast('اكتب رقم العملية من رسالة التحويل');
+  if(!orderEmailVerified)return toast('أكد بريدك بالكود الأول');
   if(sending)return;sending=true;
   const btn=document.querySelector('.inline-cta'),oldTxt=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='جاري تسجيل الطلب...';}
-  const tab=window.open('about:blank','_blank');
   try{
     let proof='';if(proofFile){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
     const saved=await saveStoreOrder(proof);
@@ -1583,10 +1807,12 @@ ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
 ✅ *أنا حولت وعايز أكمل الطلب*`;
-    const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),snd=playSuccess();
-    await snd;if(tab&&!tab.closed)tab.location.href=link;else window.location.href=link;
-    toast('تم تسجيل طلبك رقم '+String(saved.order.order_id).slice(0,8).toUpperCase()+' ✓');closeTool();
-  }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
+    const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
+    playSuccess();
+    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link};
+    renderModal();
+    toast('تم تسجيل طلبك رقم '+orderSuccess.ref+' ✓');
+  }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
   finally{sending=false;if(btn){btn.disabled=false;btn.textContent=oldTxt;}}
 }
 
@@ -1800,13 +2026,13 @@ function closeTool(){
   tm.classList.add('closing');
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{tm.style.display='none';tm.classList.remove('closing');box.classList.remove('close-zoom');filterTools();},320);
-  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';
+  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';
   document.body.style.overflow='';
 }
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
   document.getElementById('summaryBox').style.display='none';
@@ -1945,7 +2171,8 @@ function swEnd(){
 }
 document.addEventListener('pointerup',swEnd);
 document.addEventListener('pointercancel',swEnd);
-async function completeOrder(){
+async function completeOrder(){return continueOrder();}
+async function legacyCompleteOrder(){
   const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
   const price=selectedPlan&&selectedPlan.price!=null?priceLabel(selectedPlan):'غير محدد';
   if(!selectedTool||!dur||!selectedPay)return toast('اختار كل الخيارات الأول');
@@ -2051,7 +2278,7 @@ function applyLang(){
   // Search
   const si = d.getElementById('searchInput');
     if(si) si.placeholder = T('searchPlaceholder');
-  const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',account:currentLang==='ar'?'حسابي':'Account'};
+  const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',help:currentLang==='ar'?'مساعدة':'Help'};
   d.querySelectorAll('.store-bottom-nav [data-nav-label]').forEach(el=>{el.textContent=navLabels[el.dataset.navLabel]||el.textContent;el.closest('.store-nav-item')?.setAttribute('aria-label',navLabels[el.dataset.navLabel]||el.textContent);});
   const contactNav=d.querySelector('.store-nav-contact');if(contactNav)contactNav.setAttribute('aria-label',currentLang==='ar'?'تواصل معنا على واتساب':'Contact us on WhatsApp');
   d.querySelectorAll('.store-bottom-nav [data-social-label]').forEach(el=>{el.textContent=el.dataset.socialLabel==='group'?(currentLang==='ar'?'مجموعة المتجر':'Store group'):(currentLang==='ar'?'فيسبوك':'Facebook');});
@@ -2346,7 +2573,7 @@ try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pendin
 let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'',accountAdminData=null;
 async function saveStoreOrder(proofUrl=''){
   const token=accountSession?await accountToken():null;
-  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl},token);
+  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null)},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2360,7 +2587,59 @@ function closeAccount(){document.getElementById('accountOverlay').classList.remo
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
 function openAccountFromNav(){closeStoreSocial();openAccount();}
-function openAccountHistory(){closeStoreSocial();openAccount();if(!accountSession){setTimeout(()=>accountError(accountText('سجّل الدخول لعرض سجل حسابك.','Sign in to view your account history.')),60);return;}let tries=0;const findHistory=()=>{const cards=[...document.querySelectorAll('#accountContent .account-card')];const card=cards.find(x=>(x.querySelector('h3')?.textContent||'').includes(currentLang==='ar'?'سجل العمليات':'Activity log'));if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findHistory,180);};setTimeout(findHistory,180);}
+const OFFERS=[];
+const HELP_FAQ={
+  ar:[
+    ['إزاي أدفع؟','اختار الأداة والمدة وطريقة الدفع، وحوّل المبلغ اللي بيظهر في الشاشة على الرقم المكتوب. بعدين اكتب الرقم أو اليوزر نيم اللي حولت منه، وارفع صورة التحويل لو عندك عشان الطلب يتأكد أسرع.'],
+    ['امتى يتأكد طلبي؟','الطلب بيتراجع بعد ما نستلم التحويل. لو رفعت صورة التحويل بيكون أسرع. تقدر تتابع حالته من "تتبع الطلب" برقم الطلب اللي ظهر لك بعد الدفع.'],
+    ['رفعت صورة بس الطلب لسه قيد الانتظار؟','ده طبيعي لحد ما الطلب يتراجع. لو مضى وقت طويل بدون تغيير، تواصل معانا على واتساب وابعت رقم الطلب.'],
+    ['هيوصلني الكود إزاي؟','الكود بيظهر في حسابك تحت "أكواد مشترياتي" بعد ما الطلب يتجهز. لو مش مسجل حساب، تواصل معانا على واتساب برقم الطلب.'],
+    ['إزاي أتابع طلبي وأنا مش مسجل؟','من زرار "السجل" أو من شاشة "تتبع الطلب"، اكتب رقم الطلب اللي ظهر لك بعد الدفع.'],
+    ['نسيت كلمة المرور؟','من شاشة تسجيل الدخول اضغط "نسيت كلمة المرور؟"، وهنبعتلك كود على الإيميل تغيّر بيه كلمة المرور.'],
+    ['عايز أسترجع فلوسي؟','تواصل معانا على واتساب برقم الطلب، وهنراجع حالة الطلب ونرد عليك.']
+  ],
+  en:[
+    ['How do I pay?','Choose the tool, duration and payment method, transfer the amount shown on screen to the number listed, then enter the number or username you paid from. Upload the transfer screenshot if you have it so your order is confirmed faster.'],
+    ['When will my order be confirmed?','Orders are reviewed after we receive your transfer. Uploading the screenshot speeds this up. Track your order with the order number shown after payment.'],
+    ['I uploaded a screenshot but the order is still pending?','That is normal until the order is reviewed. If it takes too long, contact us on WhatsApp with your order number.'],
+    ['How do I receive my code?','The code appears in My account under "My access codes" once the order is ready. Without an account, contact us on WhatsApp with your order number.'],
+    ['How do I track my order without an account?','Use the History button or Track order, and enter the order number shown after payment.'],
+    ['Forgot my password?','On the sign-in screen tap "Forgot password?" and we will send a code to your email to reset it.'],
+    ['I want a refund?','Contact us on WhatsApp with your order number and we will review the order and reply.']
+  ]
+};
+function openHelp(){
+  const ar=currentLang==='ar';
+  const title=document.getElementById('helpTitle');if(title)title.textContent=ar?'مساعدة':'Help';
+  const items=(ar?HELP_FAQ.ar:HELP_FAQ.en).map(([q,a])=>'<details class="faq-item"><summary>'+accountEsc(q)+'</summary><p>'+accountEsc(a)+'</p></details>').join('');
+  const waLabel=ar?'كلمنا على واتساب':'Chat with us on WhatsApp';
+  const accLabel=ar?'حسابي / تسجيل الدخول':'My account / Sign in';
+  document.getElementById('helpContent').innerHTML=
+    '<p class="account-note">'+(ar?'اختار سؤالك، ولو مالقيتش إجابته كلمنا.':'Pick your question, or message us if you do not find an answer.')+'</p>'+items+
+    '<div class="help-actions"><a class="primary" href="https://wa.me/'+WA_NUMBER+'" target="_blank" rel="noopener noreferrer">'+waLabel+'</a><button type="button" class="account-secondary" onclick="closeHelp();openAccountFromNav()">'+accLabel+'</button></div>';
+  document.getElementById('helpOverlay').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
+function openOffers(){
+  const ar=currentLang==='ar';
+  const title=document.getElementById('offersTitle');if(title)title.textContent=ar?'العروض':'Offers';
+  const root=document.getElementById('offersContent');
+  root.innerHTML=OFFERS.length
+    ?OFFERS.map(o=>'<div class="account-card"><h3>'+accountEsc(ar?o.title_ar:o.title_en)+'</h3><p class="account-note">'+accountEsc(ar?o.desc_ar:o.desc_en)+'</p></div>').join('')
+    :'<div class="account-card offers-soon"><div class="os-ico">🎁</div><h3>'+(ar?'العروض قريباً':'Offers coming soon')+'</h3><p class="account-note">'+(ar?'بنجهز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers and discounts. Check back here soon.')+'</p></div>';
+  document.getElementById('offersOverlay').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeOffers(){document.getElementById('offersOverlay').classList.remove('on');document.body.style.overflow='';}
+function openAccountHistory(){
+  closeStoreSocial();
+  openAccount();
+  if(!accountSession){accountMode='track';renderAccount();return;}
+  let tries=0;
+  const findOrders=()=>{const cards=[...document.querySelectorAll('#accountContent .account-card')];const card=cards.find(x=>(x.querySelector('h3')?.textContent||'').includes(currentLang==='ar'?'طلباتي':'My orders'));if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findOrders,180);};
+  setTimeout(findOrders,180);
+}
 
 let accountDraft=null,accountCooldownTimer=null,accountCooldownUntil=0;
 const USER_RE=/^[a-z0-9_]{3,32}$/,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -2426,29 +2705,32 @@ function recoveryMarkup(ar){
 }
 const TRACK_STEPS=[['pending','قيد الانتظار','Waiting'],['paid','مدفوع','Paid'],['processing','قيد التنفيذ','In progress'],['completed','مكتمل','Completed']];
 function trackMarkup(ar){
-  return '<div class="acc-home"><p class="account-note">'+(ar?'اكتب أول 8 حروف من رقم الطلب ورقم الهاتف اللي حولت منه.':'Enter the first 8 characters of your order number and the phone you paid from.')+'</p>'
-    +'<form class="account-form" onsubmit="submitTrack(event)"><input id="trkOrder" maxlength="8" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="'+(ar?'رقم الطلب، مثال: 1A2B3C4D':'Order number, e.g. 1A2B3C4D')+'" required>'
-    +'<input id="trkPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" required>'
+  return '<div class="acc-home"><p class="account-note">'+(ar?'اكتب رقم الطلب اللي ظهر لك بعد الدفع، وهتشوف تفاصيل طلبك وحالته.':'Enter the order number shown to you after paying to see your order details and status.')+'</p>'
+    +'<form class="account-form" onsubmit="submitTrack(event)"><input id="trkRef" maxlength="40" dir="ltr" autocomplete="off" placeholder="'+(ar?'رقم الطلب، مثال: ORD-6E01':'Order number, e.g. ORD-6E01')+'" required>'
     +'<button class="primary" type="submit">'+(ar?'تتبع الطلب':'Track order')+'</button><div id="trkResult"></div></form></div>';
 }
 function trackResultHtml(o,ar){
-  if(!o)return '<p class="account-error">'+(ar?'ما لقيناش طلب بالبيانات دي. اتأكد من الرقم والهاتف.':'No order matches these details. Check the number and phone.')+'</p>';
-  if(o.status==='cancelled'||o.status==='refunded')return '<div class="trk-card"><b>'+(o.status==='cancelled'?(ar?'الطلب ملغي':'Order cancelled'):(ar?'تم استرداد الطلب':'Order refunded'))+'</b></div>';
+  if(!o)return '<p class="account-error">'+(ar?'ما لقيناش طلب برقم الطلب ده. اتأكد من الرقم.':'No order found with this number. Check it.')+'</p>';
+  const money=Number(o.price||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP');
+  const date=o.created_at?new Date(o.created_at).toLocaleDateString(ar?'ar-EG':'en-US'):'';
+  const rows=[[ar?'الأداة':'Tool',o.tool],[ar?'المدة':'Duration',o.plan],[ar?'السعر':'Price',money],[ar?'طريقة الدفع':'Payment',o.payment_method],[ar?'البريد المستخدم':'Email used',o.email_masked],[ar?'تاريخ الطلب':'Order date',date],[ar?'صورة التحويل':'Transfer proof',o.has_proof?(ar?'مرفوعة':'Uploaded'):(ar?'مش مرفوعة':'Not uploaded')]]
+    .map(([k,v])=>'<div class="os-row"><span>'+accountEsc(k)+'</span><b>'+accountEsc(v||'—')+'</b></div>').join('');
+  const details='<div class="order-sum">'+rows+'</div>';
+  if(o.status==='cancelled'||o.status==='refunded')return '<div class="trk-card"><b>'+(o.status==='cancelled'?(ar?'الطلب ملغي':'Order cancelled'):(ar?'تم استرداد الطلب':'Order refunded'))+'</b>'+details+'</div>';
   const idx=TRACK_STEPS.findIndex(s=>s[0]===o.status);
   const steps=TRACK_STEPS.map((s,i)=>'<div class="trk-step'+(i<=idx?' done':'')+'"><span></span>'+(ar?s[1]:s[2])+'</div>').join('');
-  const note=o.status==='pending'&&o.proof_url?'<p class="account-note">'+(ar?'استلمنا صورة التحويل وجاري المراجعة.':'We received your transfer proof and are reviewing it.')+'</p>':'';
-  return '<div class="trk-card"><b>'+accountEsc(o.tool||'')+' · '+accountEsc(o.plan||'')+'</b><div class="trk-steps">'+steps+'</div>'+note+'</div>';
+  const note=o.status==='pending'&&o.has_proof?'<p class="account-note">'+(ar?'استلمنا صورة التحويل وجاري المراجعة.':'We received your transfer proof and are reviewing it.')+'</p>':'';
+  return '<div class="trk-card">'+steps+note+details+'</div>';
 }
 async function submitTrack(e){
   e.preventDefault();
   const ar=currentLang==='ar';
   const out=document.getElementById('trkResult');
-  const order=(document.getElementById('trkOrder').value||'').trim().toLowerCase();
-  const phone=(document.getElementById('trkPhone').value||'').replace(/[\s-]/g,'');
-  if(!/^[a-f0-9]{8}$/.test(order)||!/^01[0-9]{9}$/.test(phone)){out.innerHTML='<p class="account-error">'+(ar?'رقم الطلب لازم يكون 8 حروف أو أرقام، والهاتف 11 رقم.':'Order number must be 8 characters and the phone 11 digits.')+'</p>';return;}
+  const ref=(document.getElementById('trkRef').value||'').trim().toUpperCase();
+  if(ref.length<4){out.innerHTML='<p class="account-error">'+(ar?'اكتب رقم الطلب زي ما ظهر لك.':'Enter the order number as shown to you.')+'</p>';return;}
   out.innerHTML='<p class="account-note">'+(ar?'جاري البحث...':'Searching...')+'</p>';
   try{
-    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_guest_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_prefix:order,p_phone:phone})});
+    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_by_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_order_id:ref})});
     if(!r.ok)throw new Error('track failed');
     const data=await r.json();
     out.innerHTML=trackResultHtml(Array.isArray(data)?data[0]:data,ar);
@@ -2600,11 +2882,11 @@ async function loadCustomerDashboard(){
     orders:await accountRest('orders?select=*&order=created_at.desc&limit=500',token),
     subs:await accountRest('customer_subscriptions?select=*&order=created_at.desc&limit=500',token),
     codes:await accountRest('customer_access_codes?select=*&order=created_at.desc&limit=200',token),
-    logs:await accountRest('customer_activity_logs?select=*&order=created_at.desc&limit=500',token)
+    logs:await accountRest('customer_activity_logs?select=*&order=created_at.desc&limit=500',token),storeTools:accountRest('store_tools?select=*',token).catch(()=>[]),storeCats:accountRest('store_categories?select=*',token).catch(()=>[]),storePlans:accountRest('store_plans?select=*',token).catch(()=>[])
   }:null;
   const ar=currentLang==='ar';
   const content=document.getElementById('accountContent');
-  content.innerHTML='<div class="account-card"><h3>'+accountText('مرحبًا','Welcome')+', '+accountEsc(me?.username||accountSession.username)+'</h3><div class="account-row"><span>'+accountText('اسم المستخدم','Username')+'</span><span>'+accountEsc(me?.username||accountSession.username)+'</span></div><div class="account-row"><span>'+accountText('البريد الإلكتروني','Email')+'</span><span dir="ltr">'+accountEsc(me?.email||'—')+'</span></div><div class="account-row"><span>'+accountText('الرصيد','Balance')+'</span><b>'+Number(me?.balance||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP')+'</b></div></div><div class="account-actions"><button class="primary" onclick="showDashboardView(&#39;customer&#39;)">'+accountText('حسابي','My account')+'</button>'+(accountAdminData?'<button onclick="showDashboardView(&#39;admin&#39;)">'+accountText('لوحة الإدارة','Admin panel')+'</button>':'')+'<button onclick="signOutAccount()">'+accountText('تسجيل الخروج','Sign out')+'</button></div><div id="dashboardBody"></div>';
+  content.innerHTML='<div class="acc-nav" id="accNav">'+(accountAdminData?'<button type="button" data-view="admin" onclick="showDashboardView(&#39;admin&#39;)">'+accountText('لوحة الإدارة','Admin panel')+'</button>':'')+'<button type="button" data-view="customer" onclick="showDashboardView(&#39;customer&#39;)">'+accountText('حسابي','My account')+'</button>'+'<button type="button" class="acc-logout" onclick="signOutAccount()">'+accountText('تسجيل الخروج','Sign out')+'</button></div>'+'<div class="account-card acc-welcome"><h3>'+accountText('مرحبًا','Welcome')+', '+accountEsc(me?.username||accountSession.username)+'</h3><div class="account-row"><span>'+accountText('اسم المستخدم','Username')+'</span><span>'+accountEsc(me?.username||accountSession.username)+'</span></div><div class="account-row"><span>'+accountText('البريد الإلكتروني','Email')+'</span><span dir="ltr">'+accountEsc(me?.email||'—')+'</span></div><div class="account-row"><span>'+accountText('الرصيد','Balance')+'</span><b>'+Number(me?.balance||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP')+'</b></div></div><div id="dashboardBody"></div>';
   window.customerDashboard={profile:me,orders,subs,logs,ledger,codes};
   showDashboardView(accountAdminData?'admin':'customer');
 }
@@ -2649,12 +2931,13 @@ let adminTab='orders',adminLimit=50;
 const ORDER_STATUS_AR={pending:'قيد الانتظار',paid:'مدفوع',processing:'قيد التنفيذ',completed:'مكتمل',cancelled:'ملغي',refunded:'مسترد'};
 const SUB_STATUS_AR={active:'نشط',expired:'منتهي',cancelled:'ملغي'};
 function showDashboardView(view){
+  document.querySelectorAll('#accNav button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   const root=document.getElementById('dashboardBody');if(!root)return;
   const d=window.customerDashboard||{},ar=currentLang==='ar';
   if(view==='admin'&&accountAdminData){
-    const names={customers:ar?'العملاء':'Customers',orders:ar?'الطلبات':'Orders',subs:ar?'الاشتراكات':'Subscriptions',logs:ar?'السجل':'Activity',tools:ar?'أدوات':'Tools'};
+    const names={customers:ar?'العملاء':'Customers',orders:ar?'الطلبات':'Orders',subs:ar?'الاشتراكات':'Subscriptions',logs:ar?'السجل':'Activity',store:ar?'المتجر':'Store',tools:ar?'أدوات':'Tools'};
     const tabs=Object.keys(names).map(t=>'<button type="button" data-tab="'+t+'" onclick="setAdminTab(\''+t+'\')">'+names[t]+'</button>').join('');
-    root.innerHTML='<div class="account-card"><h3>'+(ar?'لوحة الإدارة':'Admin panel')+'</h3><div class="account-tabs" id="adminTabs">'+tabs+'</div><div id="adminSearchWrap"><input class="account-search" id="adminSearch" type="search" oninput="filterAdminData()" placeholder="'+(ar?'ابحث بالاسم أو البريد أو رقم الطلب':'Search by name, email or order ID')+'"></div></div><div id="adminResults"></div><div id="adminTools" hidden>'+adminToolsMarkup(ar)+'</div>';
+    root.innerHTML=adminStatsHtml(ar)+'<div class="account-card"><h3>'+(ar?'لوحة الإدارة':'Admin panel')+'</h3><div class="account-tabs" id="adminTabs">'+tabs+'</div><div id="adminSearchWrap"><input class="account-search" id="adminSearch" type="search" oninput="filterAdminData()" placeholder="'+(ar?'ابحث بالاسم أو البريد أو رقم الطلب':'Search by name, email or order ID')+'"></div></div><div id="adminResults"></div><div id="adminTools" hidden>'+adminToolsMarkup(ar)+'</div>';
     setAdminTab(adminTab);
     return;
   }
@@ -2665,9 +2948,34 @@ function showDashboardView(view){
     '<div class="account-card"><h3>'+accountText('اشتراكاتي','My subscriptions')+'</h3>'+((d.subs||[]).map(s=>customerSubscriptionMarkup(s,ar)).join('')||'<p class="account-muted">'+accountText('لا توجد اشتراكات','No subscriptions')+'</p>')+'</div>'+
     '<div class="account-card"><h3>'+accountText('أكواد مشترياتي','My access codes')+'</h3>'+((d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||'<p class="account-muted">'+accountText('لا توجد أكواد مرتبطة بهذا الحساب','No codes are linked to this account')+'</p>')+'</div>'+
     '<div class="account-card"><h3>'+accountText('سجل الرصيد','Balance history')+'</h3>'+((d.ledger||[]).map(x=>'<div class="account-row"><span>'+accountEsc(x.entry_type)+' · '+accountEsc(x.note)+'</span><span>'+Number(x.amount||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP')+' · '+accountDate(x.created_at)+'</span></div>').join('')||'<p class="account-muted">'+accountText('لا توجد حركات','No balance activity')+'</p>')+'</div>'+
-    '<div class="account-card"><h3>'+accountText('سجل العمليات','Activity log')+'</h3>'+((d.logs||[]).map(x=>'<div class="account-row"><span>'+accountEsc(x.event_type)+' · '+accountDate(x.created_at)+'</span><span>'+accountEsc(x.details?.order_id||'')+'</span></div>').join('')||'<p class="account-muted">'+accountText('لا توجد عمليات بعد','No activity yet')+'</p>')+'</div>'+
     '<div class="account-card"><h3>'+accountText('إعدادات الحساب','Account settings')+'</h3><button class="account-action" onclick="beginPasswordRecovery()">'+accountText('تغيير كلمة المرور','Change password')+'</button></div>'+
     '<div class="account-card"><h3>'+accountText('الدعم','Support')+'</h3><p class="account-note">'+accountText('تواصل مع المتجر بخصوص طلبك أو اشتراكك.','Contact the store about your order or subscription.')+'</p><a class="account-link" href="'+accountEsc(supportUrl)+'" target="_blank" rel="noopener noreferrer">'+accountText('تواصل عبر واتساب','Contact on WhatsApp')+'</a></div>';
+}
+function adminStatsHtml(ar){
+  const o=accountAdminData.orders||[];
+  const proof=o.filter(x=>x.status==='pending'&&x.proof_url).length;
+  const pend=o.filter(x=>x.status==='pending').length;
+  const proc=o.filter(x=>x.status==='processing').length;
+  const cust=(accountAdminData.customers||[]).length;
+  const item=(n,l,c)=>'<div class="as-item'+(c?' '+c:'')+'"><div class="as-n">'+n+'</div><div class="as-l">'+l+'</div></div>';
+  return '<div class="admin-stats">'+item(proof,ar?'إثبات مرفوع للمراجعة':'Proof to review','warn')+item(pend,ar?'قيد الانتظار':'Pending')+item(proc,ar?'قيد التنفيذ':'In progress')+item(cust,ar?'عميل':'Customers')+'</div>';
+}
+async function storeUpdate(action,payload){
+  const ar=currentLang==='ar';
+  try{
+    await accountFunction(Object.assign({action},payload),await accountToken());
+    toast(ar?'تم الحفظ ✓':'Saved ✓');
+    await loadCustomerDashboard();
+  }catch(e){toast(e.message);}
+}
+function storeChange(el){
+  const kind=el.dataset.store,id=el.dataset.id,field=el.dataset.field;
+  let val;
+  if(el.type==='checkbox')val=el.checked;
+  else if(el.type==='number')val=el.value===''?0:Number(el.value);
+  else val=el.value;
+  const action={category:'admin_store_update_category',tool:'admin_store_update_tool',plan:'admin_store_update_plan'}[kind];
+  if(action)storeUpdate(action,{id,[field]:val});
 }
 function adminToolsMarkup(ar){
   const opts=(accountAdminData.customers||[]).map(c=>'<option value="'+accountEsc(c.user_id)+'">'+accountEsc(c.username)+' · '+accountEsc(c.email||c.whatsapp)+'</option>').join('');
@@ -2699,7 +3007,7 @@ function filterAdminData(){
 
   if(adminTab==='customers'){
     list=accountAdminData.customers.filter(c=>match([c.username,c.email,c.whatsapp,c.user_id]));
-    body=list.slice(0,adminLimit).map(c=>{const id=accountEsc(c.user_id);return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(c.username)+'</strong><br><small class="account-muted" dir="ltr">'+accountEsc(c.email||c.whatsapp||'')+'</small></div><div class="account-row-meta"><div>'+money(c.balance)+'</div><div class="account-inline"><input id="adj-'+id+'" type="number" step="0.01" placeholder="±" aria-label="'+(ar?'المبلغ':'Amount')+'"><input id="adjnote-'+id+'" placeholder="'+(ar?'سبب التعديل':'Reason')+'"><button class="admin-action" type="button" data-customer-id="'+id+'" onclick="adjustCustomerBalance(this.dataset.customerId)">'+(ar?'تعديل':'Adjust')+'</button></div></div></div>';}).join('')||empty(ar?'لا يوجد عملاء مطابقين':'No matching customers');
+    body=list.slice(0,adminLimit).map(c=>{const id=accountEsc(c.user_id);return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(c.username)+'</strong><br><small class="account-muted" dir="ltr">'+accountEsc(c.email||c.whatsapp||'')+'</small></div><div class="account-row-meta"><div>'+money(c.balance)+'</div><div class="account-inline"><input id="adj-'+id+'" type="number" step="0.01" placeholder="±" aria-label="'+(ar?'المبلغ':'Amount')+'"><input id="adjnote-'+id+'" placeholder="'+(ar?'سبب التعديل':'Reason')+'"></div><div class="adj-btns"><button class="admin-action add" type="button" data-customer-id="'+id+'" onclick="adjustCustomerBalance(this.dataset.customerId,1)">'+(ar?'+ إضافة رصيد':'+ Add balance')+'</button><button class="admin-action sub" type="button" data-customer-id="'+id+'" onclick="adjustCustomerBalance(this.dataset.customerId,-1)">'+(ar?'− خصم':'− Deduct')+'</button></div></div></div>';}).join('')||empty(ar?'لا يوجد عملاء مطابقين':'No matching customers');
     root.innerHTML=card(ar?'العملاء':'Customers',list.length,body+more(list.length));
     return;
   }
@@ -2713,12 +3021,38 @@ function filterAdminData(){
       const st=o.status;
       const badge=isProof(o)?'<span class="chip warn">'+(ar?'إثبات مرفوع · مراجعة':'Proof · review')+'</span>':'<span class="chip '+st+'">'+(ar?(ORDER_STATUS_AR[st]||st):st)+'</span>';
       const acts=(ORDER_NEXT[st]||[]).map(([to,a,e,tone])=>'<button type="button" class="oact '+tone+'" onclick="setOrderStatus(\''+accountEsc(o.order_id)+'\',\''+to+'\')">'+(ar?a:e)+'</button>').join('');
-      const proof=o.proof_url?'<a class="oproof" href="'+accountEsc(o.proof_url)+'" target="_blank" rel="noopener">'+(ar?'عرض إثبات التحويل':'View transfer proof')+'</a>':'';
+      const proof=o.proof_url?'<a class="oproof" href="'+accountEsc(o.proof_url)+'" target="_blank" rel="noopener">'+(ar?'عرض إثبات التحويل':'View transfer proof')+'</a>':'<span class="ord-noproof">'+(ar?'مفيش صورة تحويل مرفوعة':'No transfer proof uploaded')+'</span>';
       return '<div class="ord"><div class="ord-top"><b>'+accountEsc(o.tool)+' · '+accountEsc(o.plan)+'</b>'+badge+'</div>'
-        +'<div class="ord-meta">#'+accountEsc(String(o.order_id).slice(0,8).toUpperCase())+' · '+money(o.price)+' · '+accountEsc(o.payment_method||'')+'</div>'
-        +'<div class="ord-meta" dir="ltr">'+accountEsc(o.sender||'')+' · '+accountDate(o.created_at)+'</div>'+proof+(acts?'<div class="ord-acts">'+acts+'</div>':'')+'</div>';
+        +'<div class="ord-meta">#'+accountEsc(String(o.order_id).toUpperCase())+' · '+money(o.price)+' · '+accountEsc(o.payment_method||'')+'</div>'
+        +'<div class="ord-meta" dir="ltr">'+accountEsc(o.sender||'')+' · '+accountDate(o.created_at)+'</div>'
+        +'<div class="ord-meta" dir="ltr">'+(ar?'رقم العملية: ':'Ref: ')+accountEsc(o.transfer_ref||'—')+(o.transfer_ref&&all.filter(x=>x.transfer_ref&&String(x.transfer_ref).toLowerCase()===String(o.transfer_ref).toLowerCase()).length>1?' <span class="chip cancelled">'+(ar?'رقم مكرر':'Duplicate ref')+'</span>':'')+'</div>'
+        +(o.email_verified_at?'<div class="ord-meta"><span class="chip completed">'+(ar?'مؤكد بالإيميل':'Email confirmed')+'</span></div>':'')+(o.proof_hash&&all.filter(x=>x.proof_hash&&x.proof_hash===o.proof_hash).length>1?'<div class="ord-meta"><span class="chip cancelled">'+(ar?'نفس صورة التحويل في أكتر من طلب':'Same proof image in several orders')+'</span></div>':'')
+        +proof+(acts?'<div class="ord-acts">'+acts+'</div>':'')+'</div>';
     }).join('')||empty(ar?'لا توجد طلبات في هذا الفلتر':'No orders in this filter');
     root.innerHTML=card(ar?'الطلبات':'Orders',list.length,'<div class="ofilters">'+chips+'</div>'+rows+more(list.length));
+    return;
+  }
+  if(adminTab==='store'){
+    const tools=accountAdminData.storeTools||[],cats=accountAdminData.storeCats||[],plans=accountAdminData.storePlans||[];
+    const catName=c=>ar?(c.name_ar||c.name_en):(c.name_en||c.name_ar);
+    const catOpts=sel=>cats.map(c=>'<option value="'+accountEsc(c.id)+'"'+(String(c.id)===String(sel)?' selected':'')+'>'+accountEsc(catName(c))+'</option>').join('');
+    const catCard=card(ar?'الأقسام':'Categories',cats.length,
+      cats.map(c=>'<div class="account-row st-row"><strong>'+accountEsc(catName(c))+'</strong><label class="sw"><input type="checkbox"'+(c.active!==false?' checked':'')+' data-store="category" data-id="'+accountEsc(c.id)+'" data-field="active" onchange="storeChange(this)"><span></span></label></div>').join('')||empty(ar?'لا توجد أقسام':'No categories'));
+    const list=tools.filter(t=>match([t.name]));
+    const rows=list.slice(0,adminLimit).map(t=>{
+      const tp=plans.filter(p=>String(p.tool_id)===String(t.id));
+      const planRows=tp.map(p=>'<div class="st-plan"><div class="st-plan-name">'+accountEsc(ar?(p.duration_ar||p.short_ar||''):(p.duration_en||p.short_en||''))+'</div>'
+        +'<input type="number" min="0" step="0.5" value="'+(p.price??'')+'" aria-label="'+(ar?'السعر':'Price')+'" data-store="plan" data-id="'+accountEsc(p.id)+'" data-field="price" onchange="storeChange(this)">'
+        +'<input type="number" min="0" step="0.5" value="'+(p.usd??'')+'" placeholder="$" aria-label="USD" data-store="plan" data-id="'+accountEsc(p.id)+'" data-field="usd" onchange="storeChange(this)">'
+        +'<label class="sw"><input type="checkbox"'+(p.active!==false?' checked':'')+' data-store="plan" data-id="'+accountEsc(p.id)+'" data-field="active" onchange="storeChange(this)"><span></span></label></div>').join('')
+        ||'<p class="account-muted">'+(ar?'مفيش خطط لهذه الأداة':'No plans for this tool')+'</p>';
+      const on=t.active!==false;
+      return '<details class="st-tool"><summary><span>'+accountEsc(t.name)+'</span><span class="chip '+(on?'completed':'cancelled')+'">'+(on?(ar?'ظاهرة':'Visible'):(ar?'مخفية':'Hidden'))+'</span></summary>'
+        +'<div class="st-tool-body"><div class="st-row"><span class="account-muted">'+(ar?'القسم':'Category')+'</span><select data-store="tool" data-id="'+accountEsc(t.id)+'" data-field="category_id" onchange="storeChange(this)">'+catOpts(t.category_id)+'</select>'
+        +'<label class="sw"><input type="checkbox"'+(on?' checked':'')+' data-store="tool" data-id="'+accountEsc(t.id)+'" data-field="active" onchange="storeChange(this)"><span></span></label></div>'+planRows+'</div></details>';
+    }).join('');
+    const toolCard=card(ar?'الأدوات':'Tools',list.length,(rows||empty(ar?'لا توجد أدوات مطابقة':'No matching tools'))+more(list.length));
+    root.innerHTML=catCard+toolCard;
     return;
   }
   if(adminTab==='subs'){
@@ -2734,13 +3068,22 @@ function filterAdminData(){
 
 async function updateOrderStatus(el){try{await accountFunction({action:'admin_update_order',order_id:el.dataset.order,status:el.value},await accountToken());toast(accountText('تم تحديث الطلب','Order updated'));}catch(e){toast(e.message);}}
 async function setCustomerCodeStatus(el){try{await accountFunction({action:'admin_set_code',code:el.dataset.code,status:el.value},await accountToken());toast(accountText('تم تحديث الكود','Code updated'));}catch(e){toast(e.message);}}
-async function adjustCustomerBalance(id){
-  const amount=Number(document.getElementById('adj-'+id)?.value);
+async function adjustCustomerBalance(id, sign=1){
+  const ar=currentLang==='ar';
+  const raw=Math.abs(Number(document.getElementById('adj-'+id)?.value));
   const note=(document.getElementById('adjnote-'+id)?.value||'').trim();
-  if(!amount||!Number.isFinite(amount))return toast(accountText('أدخل مبلغًا صحيحًا','Enter a valid amount'));
-  if(!note)return toast(accountText('اكتب سبب التعديل أولًا','Enter a reason first'));
-  if(!confirm(accountText('تعديل الرصيد بمقدار '+amount+' ج.م؟\nالسبب: '+note,'Adjust balance by '+amount+' EGP?\nReason: '+note)))return;
-  try{await accountFunction({action:'admin_adjust_balance',customer_id:id,amount,note},await accountToken());toast(accountText('تم تحديث الرصيد','Balance updated'));await loadCustomerDashboard();}catch(e){toast(e.message);}
+  if(!raw||!Number.isFinite(raw))return toast(ar?'اكتب مبلغ صحيح أكبر من صفر':'Enter an amount greater than zero');
+  if(!note)return toast(ar?'اكتب سبب التعديل أولًا':'Enter a reason first');
+  const amount=raw*sign;
+  const shown=(sign>0?'+':'−')+raw.toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP');
+  if(!confirm((ar?'تأكيد تعديل الرصيد: ':'Confirm balance change: ')+shown+'\n'+(ar?'السبب: ':'Reason: ')+note))return;
+  try{
+    await accountFunction({action:'admin_adjust_balance',customer_id:id,amount,note},await accountToken());
+    toast(ar?'تم تحديث الرصيد':'Balance updated');
+    document.getElementById('adj-'+id).value='';
+    document.getElementById('adjnote-'+id).value='';
+    await loadCustomerDashboard();
+  }catch(e){toast(e.message);}
 }
 async function createCustomerCode(){const tool=document.getElementById('newCodeTool').value.trim(),plan=document.getElementById('newCodePlan').value.trim(),result=document.getElementById('codeResult');try{const d=await accountFunction({action:'admin_create_code',tool,plan},await accountToken());result.textContent=accountText('الكود: ','Code: ')+d.code;await loadCustomerDashboard();}catch(e){result.textContent=e.message;}}
 async function createCustomerSubscription(){const result=document.getElementById('subscriptionResult');try{const customer_id=document.getElementById('subscriptionCustomer').value,tool=document.getElementById('subscriptionTool').value.trim(),plan=document.getElementById('subscriptionPlan').value.trim(),ends=document.getElementById('subscriptionEnds').value;await accountFunction({action:'admin_set_subscription',customer_id,tool,plan,status:'active',starts_at:new Date().toISOString(),ends_at:ends?new Date(ends+'T23:59:59').toISOString():null},await accountToken());result.textContent=accountText('تم حفظ الاشتراك','Subscription saved');await loadCustomerDashboard();}catch(e){result.textContent=e.message;}}
@@ -2785,8 +3128,8 @@ document.addEventListener('click',function(e){
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>
     <a href="https://www.facebook.com/share/1A8sCjPVkH/" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="facebook">فيسبوك</a>
   </div>
-  <button class="store-nav-item" type="button" onclick="toggleStoreSocial()" aria-label="وسائل التواصل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg><span data-nav-label="social">التواصل</span></button>
-  <a class="store-nav-item" href="https://wa.me/201060121682?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6%20%D8%A7%D9%84%D8%AD%D8%A7%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer" aria-label="العروض"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span data-nav-label="offers">العروض</span></a>
+  <button class="store-nav-item" type="button" onclick="openHelp()" aria-label="مساعدة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.4"/><path d="M12 17h.01"/></svg><span data-nav-label="help">مساعدة</span></button>
+  <button class="store-nav-item" type="button" onclick="openOffers()" aria-label="العروض"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span data-nav-label="offers">العروض</span></button>
   <button class="store-nav-item store-nav-contact" type="button" onclick="toggleWaMenu()" aria-label="تواصل معنا" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.5 8.5c.4 2.4 2.6 4.6 5 5l1.2-1.2 2 1c-.2 1.4-1 2-2.2 2-3.2-.2-6.7-3.7-6.9-6.9 0-1.2.6-2 2-2.2l1 2-1.1 1.3Z"/></svg><span class="fab-plus" aria-hidden="true">+</span><span data-nav-label="contact">تواصل</span></button>
   <button class="store-nav-item" type="button" onclick="openAccountHistory()" aria-label="سجل الحساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 9h16"/><path d="M8 13h3m-3 3h7"/></svg><span data-nav-label="history">السجل</span></button>
   <button class="store-nav-item" type="button" onclick="openAccountFromNav()" aria-label="حسابي"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-nav-label="account">حسابي</span></button>
