@@ -293,7 +293,7 @@ const ORDER_STATUS_AR={pending:'قيد الانتظار',paid:'مدفوع',proce
 const SUB_STATUS_AR={active:'نشط',expired:'منتهي',cancelled:'ملغي'};
 const ORDER_FILTERS=[['all','الكل'],['proof','إثبات مرفوع'],['pending','قيد الانتظار'],['paid','مدفوع'],['processing','قيد التنفيذ'],['completed','مكتمل'],['cancelled','ملغي']];
 const ORDER_NEXT={pending:[['paid','قبول الدفع','ok'],['cancelled','إلغاء','danger']],paid:[['processing','بدء التنفيذ','ok'],['refunded','استرداد','danger']],processing:[['completed','تم التسليم','ok']],completed:[],cancelled:[],refunded:[]};
-const TABS=[['orders','📦','الطلبات'],['customers','👥','العملاء'],['subs','🔑','الاشتراكات'],['store','🏪','المتجر'],['logs','📋','السجل'],['tools','⚙️','أدوات']];
+const TABS=[['orders','📦','الطلبات'],['customers','👥','العملاء'],['subs','🔑','الاشتراكات'],['store','🏪','المتجر'],['logs','📋','سجل الطلبات'],['tools','⚙️','أدوات']];
 
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 function money(v){return Number(v||0).toLocaleString('ar-EG')+' ج.م';}
@@ -516,12 +516,22 @@ function renderStore(root,q,match){
 }
 async function storeUpdate(action,payload){try{const token=await getToken();await apiCall(Object.assign({action},payload),token);toast('تم ✓');await loadData();renderTab();}catch(e){toast(e.message);}}
 
-/* ── Logs ── */
+/* ── Logs (all orders history) ── */
 function renderLogs(root,q,match){
-  const list=(adminData.logs||[]).filter(x=>match([x.event_type,x.customer_id,x.details?.order_id]));
+  const all=adminData.orders||[];
   const custMap={};(adminData.customers||[]).forEach(c=>{custMap[c.user_id]=c.username;});
-  const rows=list.slice(0,listLimit).map(x=>'<div class="row"><div><b>'+esc(x.event_type)+'</b><br><span class="row-dim">'+(custMap[x.customer_id]?esc(custMap[x.customer_id])+' · ':'')+'<small>'+fmtDate(x.created_at)+'</small></span></div><span class="row-dim">'+esc(x.details?.order_id||'')+'</span></div>').join('');
-  root.innerHTML='<div class="card"><div class="card-h">📋 السجل <small>'+list.length+'</small></div>'+(rows||'<div class="empty">لا توجد عمليات</div>')+(list.length>listLimit?'<button class="show-more" onclick="showMore()">المزيد</button>':'')+'</div>';
+  const list=all.filter(o=>match([o.order_id,o.tool,o.plan,o.sender,o.status,custMap[o.customer_id],o.payment_method]));
+  const rows=list.slice(0,listLimit).map(o=>{
+    const st=o.status,custName=custMap[o.customer_id]||'';
+    return '<div class="ord"><div class="ord-top"><b>'+esc(o.tool)+' · '+esc(o.plan)+'</b><span class="badge '+st+'">'+(ORDER_STATUS_AR[st]||st)+'</span></div>'
+      +(custName?'<div class="ord-meta">👤 '+esc(custName)+'</div>':'')
+      +'<div class="ord-meta">#'+esc(String(o.order_id).toUpperCase())+' · '+money(o.price)+' · '+esc(o.payment_method||'')+'</div>'
+      +'<div class="ord-meta" dir="ltr">'+esc(o.sender||'')+' · '+fmtDate(o.created_at)+'</div>'
+      +(o.transfer_ref?'<div class="ord-meta" dir="ltr">Ref: '+esc(o.transfer_ref)+'</div>':'')
+      +(o.proof_url?'<div class="ord-meta"><a href="'+esc(o.proof_url)+'" target="_blank" rel="noopener">عرض الإثبات</a></div>':'')
+      +'</div>';
+  }).join('');
+  root.innerHTML='<div class="card"><div class="card-h">📋 سجل الطلبات <small>'+list.length+'</small></div>'+(rows||'<div class="empty">لا توجد طلبات</div>')+(list.length>listLimit?'<button class="show-more" onclick="showMore()">المزيد</button>':'')+'</div>';
 }
 
 /* ── Tools ── */
