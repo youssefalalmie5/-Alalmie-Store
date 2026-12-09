@@ -1876,7 +1876,6 @@ function showDashboardView(view){
     '<div class="account-card"><h3>'+accountText('إعدادات الحساب','Account settings')+'</h3><button class="account-action" onclick="beginPasswordRecovery()">'+accountText('تغيير كلمة المرور','Change password')+'</button></div>'+
     '<div class="account-card"><h3>'+accountText('الدعم','Support')+'</h3><p class="account-note">'+accountText('تواصل مع المتجر بخصوص طلبك أو اشتراكك.','Contact the store about your order or subscription.')+'</p><a class="account-link" href="'+accountEsc(supportUrl)+'" target="_blank" rel="noopener noreferrer">'+accountText('تواصل عبر واتساب','Contact on WhatsApp')+'</a></div>';
 }
-}
 function beginPasswordRecovery(){const p=window.customerDashboard?.profile;accountEmail=p?.email||'';accountMode='recovery';accountOtpReady=false;accountSession=null;clearAccountSavedSession();renderAccountButton();renderAccount();const em=document.getElementById('acEmail');if(em)em.value=accountEmail;}
 function signOutAccount(close=true){if(accountSession?.access_token)fetch(ACCOUNT_SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}}).catch(()=>{});accountSession=null;clearAccountSavedSession();renderAccountButton();if(close)closeAccount();else if(document.getElementById('accountOverlay')?.classList.contains('on'))renderAccount();}
 function accountRememberMe(){return localStorage.getItem('alalmie_remember_account')==='1';}
