@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -700,6 +700,56 @@ body .wa-fab.is-open .wa-fab-item.fab-chip{pointer-events:auto!important}
 .store-nav-contact{box-sizing:border-box;position:relative;z-index:3;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
 .store-nav-contact>*{pointer-events:none}
 
+.account-tabs.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#0a0a12;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin:12px 0}
+.account-tabs.seg button{border:0;background:none;border-radius:9px;padding:9px 6px;color:#999;font-size:13px;font-weight:600}
+.account-tabs.seg button.active{background:#5133aa;color:#fff}
+.field-err{display:block;min-height:14px;font-size:11px;color:#ff9a9a}
+.account-success{color:#7ee7a6;font-size:12px;min-height:18px}
+.pw-wrap{position:relative}
+.pw-wrap input{width:100%;padding-inline-end:44px}
+.pw-eye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:16px;cursor:pointer;padding:8px;color:#aaa}
+.pw-meter{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.pw-meter span{display:block;height:100%;width:0;background:#f87171;transition:width .25s,background .25s}
+.pw-meter span[data-level="2"]{background:#fbbf24}
+.pw-meter span[data-level="3"]{background:#4ade80}
+.pw-meter span[data-level="4"]{background:#22c55e}
+.account-link-btn{background:none;border:0;color:#bca6ff;font-size:12px;cursor:pointer;padding:4px;justify-self:center}
+.account-secondary{width:100%;background:#1a1a26;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px;font-weight:700;cursor:pointer}
+.account-back{justify-self:start;background:none;border:0;color:#bca6ff;font-size:13px;cursor:pointer;padding:0;margin-bottom:4px}
+.acc-home{display:grid;gap:12px;margin-top:8px}
+.acc-home .account-note{margin:0}
+.account-panel .primary,.account-panel .account-actions button.primary{background:linear-gradient(135deg,#8b5cf6,#5133aa);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(124,77,255,.35);cursor:pointer;width:100%}
+.account-panel .primary:hover{filter:brightness(1.08)}
+.account-panel .primary:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+.order-sum{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;display:grid;gap:6px;font-size:13px}
+.order-sum .os-row{display:flex;justify-content:space-between;gap:10px}
+.order-sum .os-row span{color:var(--dim)}
+.amt-line{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.amt-copy{background:rgba(124,77,255,.15);border:1px solid var(--purple);color:var(--bright);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.ofilters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ofilter{background:#1a1a26;border:1px solid rgba(255,255,255,.1);color:#bbb;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}
+.ofilter.on{background:#5133aa;color:#fff;border-color:#7c4dff}
+.ofilter small{opacity:.7}
+.ord{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-top:8px;display:grid;gap:6px}
+.ord-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ord-meta{font-size:12px;color:#9a9ab0}
+.ord-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.oact{border:0;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#fff}
+.oact.ok{background:#1faa59}
+.oact.danger{background:#b91c1c}
+.chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#2a2a3a;color:#ddd;white-space:nowrap}
+.chip.warn{background:#92400e;color:#fde68a}
+.chip.paid{background:#1e40af;color:#bfdbfe}
+.chip.processing{background:#6d28d9;color:#ddd6fe}
+.chip.completed{background:#166534;color:#bbf7d0}
+.chip.cancelled,.chip.refunded{background:#7f1d1d;color:#fecaca}
+.oproof{font-size:12px;color:#bca6ff}
+.trk-card{margin-top:12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;display:grid;gap:10px}
+.trk-steps{display:grid;gap:8px}
+.trk-step{display:flex;align-items:center;gap:8px;font-size:13px;color:#777}
+.trk-step span{width:12px;height:12px;border-radius:50%;background:#333;flex:none}
+.trk-step.done{color:#e8e8f0}
+.trk-step.done span{background:#25D366}
 </style>
 </head>
 <body>
@@ -1338,7 +1388,11 @@ function buildPanel(){
   if(stage==='details'){
     if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
-      payBlock=`<div class="pay-info">${info?info:(ar?'هنبعتلك بيانات الدفع على الواتساب بعد ما تأكد الطلب':'Payment details will be sent to you on WhatsApp')}</div>
+      const sumRows=[[ar?'الأداة':'Tool',selectedTool.name],[ar?'المدة':'Duration',selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—'],[ar?'السعر':'Price',selectedPlan?priceLabel(selectedPlan):'—'],[ar?'طريقة الدفع':'Payment',selectedPay.name]];
+      const sumHtml=`<div class="order-sum">${sumRows.map(([k,v])=>`<div class="os-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+      const amountLine=selectedPlan&&selectedPlan.price!=null?`<div class="amt-line">${ar?'المبلغ المطلوب:':'Amount to send:'} <b>${fmtEgp(selectedPlan.price)} ${ar?'ج.م':'EGP'}</b> <button type="button" class="amt-copy" onclick="event.stopPropagation();copyAmount(this)">${ar?'نسخ المبلغ':'Copy amount'}</button></div>`:'';
+      const proofHtml=`<label class="proof-btn" for="proofInput">📎 ${ar?'ارفع صورة التحويل (بيسرّع تأكيد طلبك)':'Upload transfer screenshot (speeds up confirmation)'}</label><input type="file" id="proofInput" accept="image/*" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
+      payBlock=`${sumHtml}<div class="pay-info">${info?info:(ar?'هنبعتلك بيانات الدفع على الواتساب بعد ما تأكد الطلب':'Payment details will be sent to you on WhatsApp')}${amountLine}</div>${proofHtml}
         <button type="button" class="copy-btn cm" data-state="idle" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)"><svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="cm-back" x="8.5" y="8.5" width="11" height="11" rx="2.6"/><rect class="cm-front" x="4.5" y="4.5" width="11" height="11" rx="2.6"/><path class="cm-tick" d="M6.5 12.4l3.6 3.6 7.4-8"/></svg><span class="cm-win"><span class="cm-roll"><span>${ar?'نسخ الرقم':'Copy number'}</span><span>${ar?'تم النسخ':'Copied'}</span></span></span></button>
         <input type="text" class="sender-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?(ar?'اكتب رقم التليفون اللي حولت منه':'Enter the phone number you sent from'):(ar?'اكتب اسم اليوزر نيم اللي حولت منه':'Enter the username you sent from')}" oninput="senderVal=this.value" onclick="event.stopPropagation()" dir="auto">
         <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
@@ -1531,7 +1585,7 @@ ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 ✅ *أنا حولت وعايز أكمل الطلب*`;
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),snd=playSuccess();
     await snd;if(tab&&!tab.closed)tab.location.href=link;else window.location.href=link;
-    toast('تم تسجيل الطلب وتحويلك للواتساب ✓');closeTool();
+    toast('تم تسجيل طلبك رقم '+String(saved.order.order_id).slice(0,8).toUpperCase()+' ✓');closeTool();
   }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
   finally{sending=false;if(btn){btn.disabled=false;btn.textContent=oldTxt;}}
 }
@@ -1798,6 +1852,12 @@ function renderPayments(){
   ).join('');
 }
 
+function copyAmount(btn){
+  const v=String(selectedPlan?.price??'');if(!v)return;
+  const done=()=>{const o=btn.textContent;btn.textContent=currentLang==='ar'?'تم النسخ ✓':'Copied ✓';setTimeout(()=>{btn.textContent=o;},1600);};
+  const fallback=()=>{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(done).catch(fallback);else fallback();
+}
 function copyPay(id,btn){
   const txt=PAY_COPY[id]||'';
   const done=()=>{
@@ -2283,7 +2343,7 @@ const ACCOUNT_SB_KEY='sb_publishable_VgARueC39cf49KljvmP0GA_IvJpy46x';
 const STOREFRONT_API=ACCOUNT_SB_URL+'/functions/v1/storefront-api';
 let accountPendingRegistration=null;
 try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pending_email_registration')||'null');}catch{}
-let accountMode=accountPendingRegistration?'register':'login',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'',accountAdminData=null;
+let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'',accountAdminData=null;
 async function saveStoreOrder(proofUrl=''){
   const token=accountSession?await accountToken():null;
   return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl},token);
@@ -2291,10 +2351,10 @@ async function saveStoreOrder(proofUrl=''){
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
-function accountError(message){const el=document.getElementById('accountError');if(el)el.textContent=message||'';}
+function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
-function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountEmail=accountPendingRegistration?.email||'';renderAccount();}
-function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';renderAccount();}
+function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
+function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';if(!accountSession&&!accountPendingRegistration&&!accountOtpReady)accountMode='home';renderAccount();}
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';}
 
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
@@ -2302,36 +2362,221 @@ function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classLis
 function openAccountFromNav(){closeStoreSocial();openAccount();}
 function openAccountHistory(){closeStoreSocial();openAccount();if(!accountSession){setTimeout(()=>accountError(accountText('سجّل الدخول لعرض سجل حسابك.','Sign in to view your account history.')),60);return;}let tries=0;const findHistory=()=>{const cards=[...document.querySelectorAll('#accountContent .account-card')];const card=cards.find(x=>(x.querySelector('h3')?.textContent||'').includes(currentLang==='ar'?'سجل العمليات':'Activity log'));if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findHistory,180);};setTimeout(findHistory,180);}
 
-function accountRegistrationMarkup(ar){
+let accountDraft=null,accountCooldownTimer=null,accountCooldownUntil=0;
+const USER_RE=/^[a-z0-9_]{3,32}$/,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function accountNotice(msg,ok){const el=document.getElementById('accountError');if(!el)return;el.textContent=msg||'';el.className=ok?'account-success':'account-error';}
+function pwField(id,ph,ac,ar,extra){return '<div class="pw-wrap"><input id="'+id+'" type="password" autocomplete="'+ac+'" placeholder="'+ph+'" required'+(extra?' '+extra:'')+'><button type="button" class="pw-eye" aria-label="'+(ar?'إظهار كلمة المرور':'Show password')+'" onclick="togglePw(\''+id+'\',this)">👁</button></div>';}
+function togglePw(id,btn){const el=document.getElementById(id);if(!el)return;const show=el.type==='password';el.type=show?'text':'password';const ar=currentLang==='ar';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?(ar?'إخفاء كلمة المرور':'Hide password'):(ar?'إظهار كلمة المرور':'Show password'));}
+function pwStrength(v){let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;return s;}
+function pwMeterHtml(){return '<div class="pw-meter" aria-hidden="true"><span id="pwBar"></span></div><small class="field-err" id="pwHint"></small>';}
+function updatePwMeter(el){const bar=document.getElementById('pwBar'),hint=document.getElementById('pwHint');if(!bar)return;const ar=currentLang==='ar';const s=pwStrength(el.value);const labels=ar?['ضعيفة جدًا','ضعيفة','متوسطة','قوية','قوية جدًا']:['Very weak','Weak','Fair','Strong','Very strong'];bar.style.width=(el.value?Math.max(20,s*25):0)+'%';bar.dataset.level=String(s);if(hint)hint.textContent=el.value?labels[s]+(el.value.length<8?(ar?' — 8 أحرف على الأقل':' — at least 8 characters'):''):'';}
+function fieldErr(id,msg){const el=document.getElementById('err-'+id);if(el)el.textContent=msg||'';}
+function chkUsername(el){el.value=el.value.toLowerCase().replace(/\s/g,'');const ar=currentLang==='ar';fieldErr('username',!el.value||USER_RE.test(el.value)?'':(ar?'من 3 إلى 32 حرفًا: إنجليزي صغير وأرقام و _ فقط':'3–32 characters: lowercase letters, numbers and _ only'));}
+function chkEmail(el){const v=el.value.trim();const ar=currentLang==='ar';fieldErr('email',!v||MAIL_RE.test(v)?'':(ar?'اكتب بريدًا إلكترونيًا صحيحًا':'Enter a valid email address'));}
+function accountResendLabel(left){const ar=currentLang==='ar';if(left>0)return ar?'إعادة الإرسال بعد '+left+' ث':'Resend in '+left+'s';return ar?'إعادة إرسال الرمز':'Resend code';}
+function resendBtnHtml(onclick){const left=Math.max(0,Math.ceil((accountCooldownUntil-Date.now())/1000));return '<button type="button" id="acResend" class="account-action"'+(left?' disabled':'')+' onclick="'+onclick+'">'+accountResendLabel(left)+'</button>';}
+function tickCooldown(){const left=Math.ceil((accountCooldownUntil-Date.now())/1000);if(left<=0&&accountCooldownTimer){clearInterval(accountCooldownTimer);accountCooldownTimer=null;}const b=document.getElementById('acResend');if(b){b.disabled=left>0;b.textContent=accountResendLabel(Math.max(0,left));}}
+function startCooldown(sec){accountCooldownUntil=Date.now()+sec*1000;if(!accountCooldownTimer)accountCooldownTimer=setInterval(tickCooldown,1000);tickCooldown();}
+function resetCooldown(){accountCooldownUntil=0;tickCooldown();}
+
+function loginMarkup(ar){
+  return '<form class="account-form" onsubmit="submitAccountLogin(event)">'
+    +'<input id="acUsername" autocomplete="username" placeholder="'+(ar?'اسم المستخدم أو البريد الإلكتروني':'Username or email')+'" required>'
+    +pwField('acPassword',ar?'كلمة المرور':'Password','current-password',ar)
+    +'<label class="account-remember"><input id="acRemember" type="checkbox"> '+(ar?'تذكرني':'Remember me')+'</label>'
+    +'<p class="account-note">'+(ar?'فعّل "تذكرني" على جهازك الشخصي فقط.':'Only use "Remember me" on your personal device.')+'</p>'
+    +'<button class="primary" type="submit">'+(ar?'تسجيل الدخول':'Sign in')+'</button>'
+    +'<button type="button" class="account-link-btn" onclick="showAccountMode(\'recovery\')">'+(ar?'نسيت كلمة المرور؟':'Forgot password?')+'</button>'
+    +'<button type="button" class="account-link-btn" onclick="showAccountMode(\'register\')">'+(ar?'ليس لديك حساب؟ أنشئ حسابًا':'No account? Create one')+'</button>'
+    +'<div id="accountError" class="account-error"></div></form>';
+}
+function registerMarkup(ar){
   if(accountPendingRegistration){
-    return '<p class="account-note">'+accountText('تم تأكيد البريد الإلكتروني. اختر اسم المستخدم ثم أكمل إنشاء الحساب.','Email confirmed. Choose a username to finish creating your account.')+'</p><form class="account-form" onsubmit="submitCustomerRegistration(event)"><input id="acUsername" autocomplete="username" minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}" value="'+accountEsc(accountPendingRegistration.username||'')+'" placeholder="Username (a-z, 0-9, _)" required><button class="primary" type="submit">'+accountText('إكمال إنشاء الحساب','Finish account setup')+'</button><div id="accountError" class="account-error"></div></form>';
+    return '<p class="account-note">'+(ar?'تم تأكيد بريدك. اختر اسم المستخدم لإكمال الحساب.':'Email confirmed. Choose a username to finish.')+'</p>'
+      +'<form class="account-form" onsubmit="submitRegister(event)"><input id="acUsername" autocomplete="username" maxlength="32" placeholder="'+(ar?'اسم المستخدم (a-z, 0-9, _)':'Username (a-z, 0-9, _)')+'" value="'+accountEsc(accountPendingRegistration.username||'')+'" oninput="chkUsername(this)" required><small class="field-err" id="err-username"></small>'
+      +'<button class="primary" type="submit">'+(ar?'إكمال إنشاء الحساب':'Finish account setup')+'</button><div id="accountError" class="account-error"></div></form>';
   }
-  return '<p class="account-note">'+accountText('أنشئ حسابًا اختياريًا لمتابعة طلباتك.','Create an optional account to track your orders.')+'</p><form class="account-form" onsubmit="submitCustomerRegistration(event)"><input id="acUsername" autocomplete="username" minlength="3" maxlength="32" pattern="[a-z0-9_]{3,32}" placeholder="Username (a-z, 0-9, _) " required><input id="acEmail" type="email" autocomplete="email" placeholder="name@gmail.com" value="'+accountEsc(accountEmail)+'" required><input id="acPassword" type="password" autocomplete="new-password" minlength="8" placeholder="'+accountText('كلمة المرور (٨ أحرف على الأقل)','Password (at least 8 characters)')+'" required>'+(accountOtpReady?'<input id="acCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="'+accountText('رمز البريد المكون من ٨ أرقام','8-digit email code')+'" required>':'')+'<button type="button" onclick="requestAccountOtp()">'+(accountOtpReady?accountText('إعادة إرسال الرمز','Resend code'):accountText('إرسال رمز التحقق إلى البريد','Send email verification code'))+'</button><button class="primary" type="submit">'+accountText('تأكيد وإنشاء الحساب','Verify and create account')+'</button><div id="accountError" class="account-error"></div></form><p class="account-note">'+accountText('أدخل بريدك الإلكتروني؛ سنرسل إليه رمزًا صالحًا لمدة قصيرة.','Enter your email address. We will send a short-lived verification code.')+'</p>';
+  if(accountOtpReady&&accountDraft){
+    return '<p class="account-note">'+(ar?'أرسلنا رمزًا من 8 أرقام إلى ':'We sent an 8-digit code to ')+'<b dir="ltr">'+accountEsc(accountDraft.email)+'</b></p>'
+      +'<form class="account-form" onsubmit="submitRegister(event)"><input id="acCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="'+(ar?'الرمز (8 أرقام)':'Code (8 digits)')+'" oninput="if(this.value.length===8)this.form.requestSubmit()" required>'
+      +resendBtnHtml('resendSignupCode()')
+      +'<button type="button" class="account-link-btn" onclick="resetRegister()">'+(ar?'تغيير البريد':'Change email')+'</button>'
+      +'<button class="primary" type="submit">'+(ar?'تأكيد وإنشاء الحساب':'Verify and create account')+'</button><div id="accountError" class="account-error"></div></form>';
+  }
+  return '<p class="account-note">'+(ar?'أنشئ حسابك لمتابعة طلباتك. هنرسل كود تأكيد على بريدك.':'Create an account to track your orders. We will email you a code.')+'</p>'
+    +'<form class="account-form" onsubmit="submitRegister(event)">'
+    +'<input id="acEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com" value="'+accountEsc(accountEmail)+'" oninput="chkEmail(this)" required><small class="field-err" id="err-email"></small>'
+    +'<input id="acUsername" autocomplete="username" maxlength="32" placeholder="'+(ar?'اسم المستخدم (a-z, 0-9, _)':'Username (a-z, 0-9, _)')+'" oninput="chkUsername(this)" required><small class="field-err" id="err-username"></small>'
+    +pwField('acPassword',ar?'كلمة المرور (8 أحرف على الأقل)':'Password (8+ characters)','new-password',ar,'minlength="8" oninput="updatePwMeter(this)"')+pwMeterHtml()
+    +'<button class="primary" type="submit">'+(ar?'إرسال رمز التحقق':'Send verification code')+'</button><div id="accountError" class="account-error"></div></form>';
+    +'<button type="button" class="account-link-btn" onclick="showAccountMode(\'login\')">'+(ar?'عندي حساب بالفعل':'I already have an account')+'</button>'
 }
-function accountRecoveryMarkup(ar){
-  return '<p class="account-note">'+accountText('استعد الحساب بإرسال رمز إلى بريدك الإلكتروني.','Recover your account with a code sent to your email.')+'</p><form class="account-form" onsubmit="submitPasswordRecovery(event)"><input id="acEmail" type="email" autocomplete="email" placeholder="name@gmail.com" value="'+accountEsc(accountEmail)+'" required>'+(accountOtpReady?'<input id="acCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="'+accountText('رمز البريد المكون من ٨ أرقام','8-digit email code')+'" required><input id="acNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="'+accountText('كلمة مرور جديدة','New password')+'" required>':'')+'<button type="button" onclick="requestAccountOtp()">'+(accountOtpReady?accountText('إعادة إرسال الرمز','Resend code'):accountText('إرسال رمز الاستعادة','Send recovery code'))+'</button>'+(accountOtpReady?'<button class="primary" type="submit">'+accountText('تغيير كلمة المرور','Reset password')+'</button>':'')+'<div id="accountError" class="account-error"></div></form>';
+function recoveryMarkup(ar){
+  if(accountOtpReady){
+    return '<p class="account-note">'+(ar?'أدخل الرمز المرسل إلى ':'Enter the code sent to ')+'<b dir="ltr">'+accountEsc(accountEmail)+'</b> '+(ar?'واختر كلمة مرور جديدة.':'and choose a new password.')+'</p>'
+      +'<form class="account-form" onsubmit="submitPasswordRecovery(event)"><input id="acCode" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="'+(ar?'الرمز (8 أرقام)':'Code (8 digits)')+'" required>'
+      +pwField('acNewPassword',ar?'كلمة مرور جديدة (8 أحرف على الأقل)':'New password (8+ characters)','new-password',ar,'minlength="8" oninput="updatePwMeter(this)"')+pwMeterHtml()
+      +'<button class="primary" type="submit">'+(ar?'تغيير كلمة المرور':'Reset password')+'</button>'
+      +resendBtnHtml('resendRecoveryCode()')
+      +'<button type="button" class="account-link-btn" onclick="resetRecovery()">'+(ar?'تغيير البريد':'Change email')+'</button><div id="accountError" class="account-error"></div></form>';
+  }
+  return '<p class="account-note">'+(ar?'أدخل بريدك وهنرسل لك رمزًا لاستعادة حسابك.':'Enter your email and we will send you a recovery code.')+'</p>'
+    +'<form class="account-form" onsubmit="submitRecoveryRequest(event)"><input id="acEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com" value="'+accountEsc(accountEmail)+'" oninput="chkEmail(this)" required><small class="field-err" id="err-email"></small>'
+    +'<button class="primary" type="submit">'+(ar?'إرسال رمز الاستعادة':'Send recovery code')+'</button><div id="accountError" class="account-error"></div></form>';
 }
+const TRACK_STEPS=[['pending','قيد الانتظار','Waiting'],['paid','مدفوع','Paid'],['processing','قيد التنفيذ','In progress'],['completed','مكتمل','Completed']];
+function trackMarkup(ar){
+  return '<div class="acc-home"><p class="account-note">'+(ar?'اكتب أول 8 حروف من رقم الطلب ورقم الهاتف اللي حولت منه.':'Enter the first 8 characters of your order number and the phone you paid from.')+'</p>'
+    +'<form class="account-form" onsubmit="submitTrack(event)"><input id="trkOrder" maxlength="8" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="'+(ar?'رقم الطلب، مثال: 1A2B3C4D':'Order number, e.g. 1A2B3C4D')+'" required>'
+    +'<input id="trkPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" required>'
+    +'<button class="primary" type="submit">'+(ar?'تتبع الطلب':'Track order')+'</button><div id="trkResult"></div></form></div>';
+}
+function trackResultHtml(o,ar){
+  if(!o)return '<p class="account-error">'+(ar?'ما لقيناش طلب بالبيانات دي. اتأكد من الرقم والهاتف.':'No order matches these details. Check the number and phone.')+'</p>';
+  if(o.status==='cancelled'||o.status==='refunded')return '<div class="trk-card"><b>'+(o.status==='cancelled'?(ar?'الطلب ملغي':'Order cancelled'):(ar?'تم استرداد الطلب':'Order refunded'))+'</b></div>';
+  const idx=TRACK_STEPS.findIndex(s=>s[0]===o.status);
+  const steps=TRACK_STEPS.map((s,i)=>'<div class="trk-step'+(i<=idx?' done':'')+'"><span></span>'+(ar?s[1]:s[2])+'</div>').join('');
+  const note=o.status==='pending'&&o.proof_url?'<p class="account-note">'+(ar?'استلمنا صورة التحويل وجاري المراجعة.':'We received your transfer proof and are reviewing it.')+'</p>':'';
+  return '<div class="trk-card"><b>'+accountEsc(o.tool||'')+' · '+accountEsc(o.plan||'')+'</b><div class="trk-steps">'+steps+'</div>'+note+'</div>';
+}
+async function submitTrack(e){
+  e.preventDefault();
+  const ar=currentLang==='ar';
+  const out=document.getElementById('trkResult');
+  const order=(document.getElementById('trkOrder').value||'').trim().toLowerCase();
+  const phone=(document.getElementById('trkPhone').value||'').replace(/[\s-]/g,'');
+  if(!/^[a-f0-9]{8}$/.test(order)||!/^01[0-9]{9}$/.test(phone)){out.innerHTML='<p class="account-error">'+(ar?'رقم الطلب لازم يكون 8 حروف أو أرقام، والهاتف 11 رقم.':'Order number must be 8 characters and the phone 11 digits.')+'</p>';return;}
+  out.innerHTML='<p class="account-note">'+(ar?'جاري البحث...':'Searching...')+'</p>';
+  try{
+    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_guest_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_prefix:order,p_phone:phone})});
+    if(!r.ok)throw new Error('track failed');
+    const data=await r.json();
+    out.innerHTML=trackResultHtml(Array.isArray(data)?data[0]:data,ar);
+  }catch(err){out.innerHTML='<p class="account-error">'+(ar?'حصلت مشكلة في البحث، حاول تاني.':'Something went wrong, try again.')+'</p>';}
+}
+let adminOrderFilter='all';
+const ORDER_FILTERS=[['all','الكل','All'],['proof','إثبات مرفوع','Proof uploaded'],['pending','قيد الانتظار','Pending'],['paid','مدفوع','Paid'],['processing','قيد التنفيذ','Processing'],['completed','مكتمل','Completed'],['cancelled','ملغي','Cancelled']];
+const ORDER_NEXT={pending:[['paid','قبول الدفع','Approve payment','ok'],['cancelled','إلغاء','Cancel','danger']],paid:[['processing','بدء التنفيذ','Start','ok'],['refunded','استرداد','Refund','danger']],processing:[['completed','تم التسليم','Delivered','ok']],completed:[],cancelled:[],refunded:[]};
+function setOrderFilter(k){adminOrderFilter=k;adminLimit=50;filterAdminData();}
+async function setOrderStatus(id,status){
+  const ar=currentLang==='ar';
+  if(status==='cancelled'||status==='refunded'){
+    const q=status==='cancelled'?(ar?'تأكيد إلغاء الطلب؟':'Cancel this order?'):(ar?'تأكيد استرداد الطلب؟':'Refund this order?');
+    if(!confirm(q))return;
+  }
+  try{
+    await accountFunction({action:'admin_update_order',order_id:id,status},await accountToken());
+    const o=accountAdminData.orders.find(x=>x.order_id===id);if(o)o.status=status;
+    toast(ar?'تم تحديث الطلب':'Order updated');
+    filterAdminData();
+  }catch(e){toast(e.message);}
+}
+function accountScreenTitle(ar){const m={track:['تتبع الطلب','Track order'],home:['حسابي','My account'],login:['تسجيل الدخول','Sign in'],register:['إنشاء حساب','Create account'],recovery:['استعادة الحساب','Recover account']};const v=accountSession?['حسابي','My account']:(m[accountMode]||m.home);return ar?v[0]:v[1];}
+function homeMarkup(ar){return '<div class="acc-home"><p class="account-note">'+(ar?'سجّل دخولك لمتابعة طلباتك واشتراكاتك وأكوادك.':'Sign in to follow your orders, subscriptions and codes.')+'</p>'
+  +'<button class="primary" type="button" onclick="showAccountMode(\'login\')">'+(ar?'تسجيل الدخول':'Sign in')+'</button>'
+  +'<button class="account-secondary" type="button" onclick="showAccountMode(\'register\')">'+(ar?'إنشاء حساب جديد':'Create new account')+'</button>'
+  +'<button class="account-secondary" type="button" onclick="showAccountMode(\'track\')">'+(ar?'تتبع طلبي (ضيف)':'Track my order (guest)')+'</button>'
+  +'<button class="account-link-btn" type="button" onclick="showAccountMode(\'recovery\')">'+(ar?'نسيت كلمة المرور؟':'Forgot password?')+'</button></div>';}
 function renderAccount(){
-  renderAccountButton();const root=document.getElementById('accountContent');if(!root)return;
+  renderAccountButton();
+  const ar=currentLang==='ar';
+  const tt=document.getElementById('accountTitle');if(tt)tt.textContent=accountScreenTitle(ar);
+  const root=document.getElementById('accountContent');if(!root)return;
   if(!accountSession){
-    const ar=currentLang==='ar';let form='';
-    if(accountMode==='register')form=accountRegistrationMarkup(ar);
-    else if(accountMode==='recovery')form=accountRecoveryMarkup(ar);
-    else form=`<form class="account-form" onsubmit="submitAccountLogin(event)"><input id="acUsername" autocomplete="username" placeholder="Username" required><input id="acPassword" type="password" autocomplete="current-password" placeholder="${ar?'كلمة المرور':'Password'}" required><label class="account-remember"><input id="acRemember" type="checkbox">${ar?'تذكرني':'Remember me'}</label><button class="primary" type="submit">${ar?'تسجيل الدخول':'Sign in'}</button><div id="accountError" class="account-error"></div></form>`;
-    root.innerHTML=`<div class="account-tabs"><button class="${accountMode==='login'?'active':''}" onclick="showAccountMode('login')">${ar?'دخول':'Sign in'}</button><button class="${accountMode==='register'?'active':''}" onclick="showAccountMode('register')">${ar?'إنشاء حساب':'Create account'}</button><button class="${accountMode==='recovery'?'active':''}" onclick="beginPasswordRecovery()">${ar?'استعادة الحساب':'Recover account'}</button></div>${form}`;return;
+    const back=accountMode==='home'?'':'<button type="button" class="account-back" onclick="showAccountMode(\'home\')">'+(ar?'رجوع ›':'‹ Back')+'</button>';
+    const form=accountMode==='register'?registerMarkup(ar):accountMode==='recovery'?recoveryMarkup(ar):accountMode==='login'?loginMarkup(ar):accountMode==='track'?trackMarkup(ar):homeMarkup(ar);
+    root.innerHTML=back+form;
+    tickCooldown();
+    return;
   }
   root.innerHTML=`<p class="account-note">${accountText('جارٍ تحميل بيانات الحساب...','Loading account...')}</p>`;
-  loadCustomerDashboard().catch(e=>{root.innerHTML=`<p class="account-error">${accountEsc(e.message||accountText('تعذر تحميل البيانات','Could not load account'))}</p><button onclick="signOutAccount()">${accountText('تسجيل الخروج','Sign out')}</button>`;});
+  loadCustomerDashboard().catch(()=>{root.innerHTML=`<p class="account-error">${accountText('تعذر تحميل بيانات حسابك. تحقق من الاتصال وحاول مرة أخرى.','We could not load your account. Check your connection and try again.')}</p><div class="account-actions"><button class="primary" onclick="renderAccount()">${accountText('إعادة المحاولة','Retry')}</button><button onclick="signOutAccount()">${accountText('تسجيل الخروج','Sign out')}</button></div>`;});
 }
+
 async function accountFunction(payload,token){const r=await fetch(STOREFRONT_API,{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(accountErrText(data.error));return data;}
 function accountAuthError(data){const code=String(data?.code||data?.error_code||data?.error||'');const message=String(data?.msg||data?.message||data?.error_description||'');if(/rate.?limit|too many|over_.*rate/i.test(code+' '+message))return accountText('تم تجاوز عدد الرسائل المسموح. انتظر قليلًا ثم حاول.','Email rate limit reached. Wait a little and try again.');if(/email_exists|already registered|already exists/i.test(code+' '+message))return accountText('هذا البريد مسجل بالفعل. سجّل الدخول أو استخدم استعادة الحساب.','This email is already registered. Sign in or recover your account.');if(/signup_disabled/i.test(code+' '+message))return accountText('إنشاء الحسابات متوقف مؤقتًا.','Signups are temporarily disabled.');return message||accountText('تعذر إرسال أو تأكيد الرمز. حاول مرة أخرى.','Could not send or verify the code. Please try again.');}
 async function accountAuthRequest(path,payload,token,method='POST'){const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/'+path,{method,headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload||{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(accountAuthError(data));if(path==='signup'&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)throw new Error(accountAuthError({code:'email_exists'}));return data;}
-async function requestAccountOtp(){const email=(document.getElementById('acEmail')?.value||'').trim().toLowerCase();const username=(document.getElementById('acUsername')?.value||'').trim().toLowerCase();const password=document.getElementById('acPassword')?.value||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return accountError(accountErrText('invalid_phone'));if(accountMode==='register'&&!accountPendingRegistration&&(!/^[a-z0-9_]{3,32}$/.test(username)||password.length<8))return accountError(accountErrText('invalid_registration'));accountEmail=email;accountError('');try{if(accountMode==='recovery'){await accountAuthRequest('recover',{email});}else if(!accountPendingRegistration){if(accountOtpReady)await accountAuthRequest('resend',{type:'signup',email});else await accountAuthRequest('signup',{email,password,data:{username,account_type:'store_customer'}});}accountOtpReady=true;renderAccount();const u=document.getElementById('acUsername'),em=document.getElementById('acEmail'),pw=document.getElementById('acPassword');if(u)u.value=username;if(em)em.value=email;if(pw)pw.value=password;accountError(accountText('أرسلنا رمز التحقق إلى بريدك الإلكتروني. افحص الوارد والرسائل غير المرغوب فيها.','A verification code was sent to your email. Check your inbox and spam folder.'));}catch(e){accountError(e.message);}}
-async function finishCustomerRegistration(username){const pending=accountPendingRegistration;if(!pending?.access_token)throw new Error(accountText('أكد البريد أولًا.','Verify your email first.'));await accountFunction({action:'complete_registration',username},pending.access_token);accountSession={access_token:pending.access_token,refresh_token:pending.refresh_token,user_id:pending.user_id,username};saveAccountSession(accountSession,false);sessionStorage.removeItem('alalmie_pending_email_registration');accountPendingRegistration=null;accountMode='login';accountOtpReady=false;renderAccountButton();renderAccount();}
-async function submitCustomerRegistration(e){e.preventDefault();accountError('');const username=(document.getElementById('acUsername')?.value||'').trim().toLowerCase();if(!/^[a-z0-9_]{3,32}$/.test(username))return accountError(accountErrText('invalid_username'));try{if(accountPendingRegistration){await finishCustomerRegistration(username);return;}if(!accountOtpReady)return accountError(accountText('أرسل رمز التحقق أولًا.','Send the verification code first.'));const email=(document.getElementById('acEmail')?.value||'').trim().toLowerCase();const token=(document.getElementById('acCode')?.value||'').trim();const verified=await accountAuthRequest('verify',{type:'email',email,token});if(!verified.access_token||!verified.user?.id)throw new Error(accountText('تعذر تأكيد البريد. تأكد من الرمز وحاول مجددًا.','Could not verify email. Check the code and try again.'));accountPendingRegistration={email,username,user_id:verified.user.id,access_token:verified.access_token,refresh_token:verified.refresh_token};sessionStorage.setItem('alalmie_pending_email_registration',JSON.stringify(accountPendingRegistration));await finishCustomerRegistration(username);}catch(e){accountError(e.message);}}
-async function doAccountLogin(username,password,remember){const r=await fetch(ACCOUNT_SB_URL+'/functions/v1/username-login',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({username:username.toLowerCase(),password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(accountErrText(data.error));const userResponse=await fetch(ACCOUNT_SB_URL+'/auth/v1/user',{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+data.access_token}});const user=await userResponse.json();if(!userResponse.ok)throw new Error(accountText('تعذر فتح جلسة الحساب.','Could not open the account session.'));accountSession={access_token:data.access_token,refresh_token:data.refresh_token,user_id:user.id,username:username.toLowerCase()};saveAccountSession(accountSession,remember);renderAccountButton();renderAccount();}
-async function submitAccountLogin(e){e.preventDefault();accountError('');try{await doAccountLogin(document.getElementById('acUsername').value.trim(),document.getElementById('acPassword').value,!!document.getElementById('acRemember')?.checked);}catch(err){accountError(err.message);}}
-async function submitPasswordRecovery(e){e.preventDefault();accountError('');if(!accountOtpReady)return accountError(accountText('أرسل رمز الاستعادة أولًا.','Send the recovery code first.'));const email=(document.getElementById('acEmail')?.value||'').trim().toLowerCase();const code=(document.getElementById('acCode')?.value||'').trim();const newPassword=document.getElementById('acNewPassword')?.value||'';try{const verified=await accountAuthRequest('verify',{type:'recovery',email,token:code});if(!verified.access_token)throw new Error(accountText('الكود غير صحيح أو منتهي الصلاحية.','The code is invalid or expired.'));await accountAuthRequest('user',{password:newPassword},verified.access_token,'PATCH');try{await accountFunction({action:'log_password_change'},verified.access_token);}catch{}try{await accountAuthRequest('logout',{},verified.access_token);}catch{}showAccountMode('login');accountError(accountText('تم تغيير كلمة المرور. سجّل الدخول الآن.','Password updated. Sign in now.'));}catch(err){accountError(err.message);}}
+async function finishCustomerRegistration(username){const pending=accountPendingRegistration;if(!pending?.access_token)throw new Error(accountText('أكد البريد أولًا.','Verify your email first.'));await accountFunction({action:'complete_registration',username},pending.access_token);accountSession={access_token:pending.access_token,refresh_token:pending.refresh_token,user_id:pending.user_id,username};saveAccountSession(accountSession,false);sessionStorage.removeItem('alalmie_pending_email_registration');accountPendingRegistration=null;accountDraft=null;accountMode='login';accountOtpReady=false;resetCooldown();renderAccountButton();renderAccount();}
+async function submitRegister(e){
+  e.preventDefault();accountError('');
+  try{
+    if(accountPendingRegistration){
+      const username=(document.getElementById('acUsername')?.value||'').trim().toLowerCase();
+      if(!USER_RE.test(username))return accountError(accountErrText('invalid_username'));
+      return await finishCustomerRegistration(username);
+    }
+    if(!accountOtpReady){
+      const email=(document.getElementById('acEmail')?.value||'').trim().toLowerCase();
+      const username=(document.getElementById('acUsername')?.value||'').trim().toLowerCase();
+      const password=document.getElementById('acPassword')?.value||'';
+      if(!MAIL_RE.test(email))return accountError(accountErrText('invalid_phone'));
+      if(!USER_RE.test(username)||password.length<8)return accountError(accountErrText('invalid_registration'));
+      await accountAuthRequest('signup',{email,password,data:{username,account_type:'store_customer'}});
+      accountEmail=email;accountDraft={email,username};accountOtpReady=true;
+      startCooldown(60);renderAccount();
+      accountNotice(accountText('أرسلنا رمز التحقق إلى بريدك. افحص الوارد والرسائل غير المرغوب فيها.','A verification code was sent to your email. Check your inbox and spam folder.'),true);
+      return;
+    }
+    const token=(document.getElementById('acCode')?.value||'').trim();
+    const verified=await accountAuthRequest('verify',{type:'email',email:accountDraft.email,token});
+    if(!verified.access_token||!verified.user?.id)throw new Error(accountText('تعذر تأكيد البريد. تأكد من الرمز وحاول مجددًا.','Could not verify email. Check the code and try again.'));
+    accountPendingRegistration={email:accountDraft.email,username:accountDraft.username,user_id:verified.user.id,access_token:verified.access_token,refresh_token:verified.refresh_token};
+    sessionStorage.setItem('alalmie_pending_email_registration',JSON.stringify(accountPendingRegistration));
+    await finishCustomerRegistration(accountPendingRegistration.username);
+  }catch(err){accountError(err.message);}
+}
+async function resendSignupCode(){accountError('');try{await accountAuthRequest('resend',{type:'signup',email:accountDraft.email});startCooldown(60);accountNotice(accountText('أعدنا إرسال الرمز.','Code sent again.'),true);}catch(err){accountError(err.message);}}
+function resetRegister(){accountOtpReady=false;accountDraft=null;resetCooldown();renderAccount();}
+async function doAccountLogin(login,password,remember){
+  const isEmail=login.includes('@');
+  let data;
+  if(isEmail){
+    const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:login.toLowerCase(),password})});
+    data=await r.json().catch(()=>({}));
+    if(!r.ok){const txt=JSON.stringify(data);throw new Error(/confirm/i.test(txt)?accountText('أكد بريدك الإلكتروني أولًا.','Please confirm your email first.'):accountText('البريد أو كلمة المرور غير صحيحة.','Email or password is incorrect.'));}
+  }else{
+    const r=await fetch(ACCOUNT_SB_URL+'/functions/v1/username-login',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({username:login.toLowerCase(),password})});
+    data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(accountErrText(data.error));
+  }
+  const userResponse=await fetch(ACCOUNT_SB_URL+'/auth/v1/user',{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+data.access_token}});
+  const user=await userResponse.json();
+  if(!userResponse.ok)throw new Error(accountText('تعذر فتح جلسة الحساب.','Could not open the account session.'));
+  const username=isEmail?(user.user_metadata?.username||login.split('@')[0]):login.toLowerCase();
+  accountSession={access_token:data.access_token,refresh_token:data.refresh_token,user_id:user.id,username};
+  saveAccountSession(accountSession,remember);
+  renderAccountButton();renderAccount();
+}
+async function submitAccountLogin(e){
+  e.preventDefault();accountError('');
+  const btn=e.target.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+  try{await doAccountLogin(document.getElementById('acUsername').value.trim(),document.getElementById('acPassword').value,!!document.getElementById('acRemember')?.checked);}
+  catch(err){accountError(err.message);if(btn)btn.disabled=false;}
+}
+async function submitRecoveryRequest(e){
+  e.preventDefault();accountError('');
+  const email=(document.getElementById('acEmail')?.value||'').trim().toLowerCase();
+  if(!MAIL_RE.test(email))return accountError(accountErrText('invalid_phone'));
+  try{await accountAuthRequest('recover',{email});accountEmail=email;accountOtpReady=true;startCooldown(60);renderAccount();accountNotice(accountText('إذا كان البريد مسجلًا لدينا، أرسلنا إليه رمزًا.','If this email is registered, we sent it a code.'),true);}
+  catch(err){accountError(err.message);}
+}
+async function resendRecoveryCode(){accountError('');try{await accountAuthRequest('recover',{email:accountEmail});startCooldown(60);accountNotice(accountText('أعدنا إرسال الرمز.','Code sent again.'),true);}catch(err){accountError(err.message);}}
+function resetRecovery(){accountOtpReady=false;resetCooldown();renderAccount();}
+async function submitPasswordRecovery(e){
+  e.preventDefault();accountError('');
+  const code=(document.getElementById('acCode')?.value||'').trim();
+  const newPassword=document.getElementById('acNewPassword')?.value||'';
+  if(newPassword.length<8)return accountError(accountText('كلمة المرور 8 أحرف على الأقل.','Password must be at least 8 characters.'));
+  try{
+    const verified=await accountAuthRequest('verify',{type:'recovery',email:accountEmail,token:code});
+    if(!verified.access_token)throw new Error(accountText('الكود غير صحيح أو منتهي الصلاحية.','The code is invalid or expired.'));
+    await accountAuthRequest('user',{password:newPassword},verified.access_token,'PATCH');
+    try{await accountFunction({action:'log_password_change'},verified.access_token);}catch{}
+    try{await accountAuthRequest('logout',{},verified.access_token);}catch{}
+    showAccountMode('login');
+    accountNotice(accountText('تم تغيير كلمة المرور. سجّل الدخول الآن.','Password updated. Sign in now.'),true);
+  }catch(err){accountError(err.message);}
+}
 async function accountToken(){if(!accountSession)return null;const check=await fetch(ACCOUNT_SB_URL+'/auth/v1/user',{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}});if(check.ok)return accountSession.access_token;if(!accountSession.refresh_token)return null;const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:accountSession.refresh_token})});const d=await r.json().catch(()=>({}));if(!r.ok){await signOutAccount(false);return null;}accountSession={...accountSession,access_token:d.access_token,refresh_token:d.refresh_token||accountSession.refresh_token};saveAccountSession(accountSession,accountRememberMe());return accountSession.access_token;}
 async function accountRest(path,token){const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/'+path,{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+token}});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error('HTTP '+r.status);return d;}
 function accountDate(v){try{return new Date(v).toLocaleString(currentLang==='ar'?'ar-EG':'en-US',{dateStyle:'medium',timeStyle:'short'});}catch{return '';}}
@@ -2400,7 +2645,19 @@ function customerCodeMarkup(code,ar){
   const labels={available:accountText('متاح','Available'),used:accountText('مستخدم','Used'),reserved:accountText('محجوز','Reserved'),disabled:accountText('موقوف','Disabled')};
   return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(code.tool||'—')+' · '+accountEsc(code.plan||'—')+'</strong><br><code class="account-code">'+accountEsc(code.code||'')+'</code><br><small class="account-muted">'+(labels[code.status]||accountEsc(code.status||''))+(code.used_at?' · '+accountDate(code.used_at):'')+'</small></div><button class="account-copy" type="button" data-code="'+accountEsc(code.code||'')+'" onclick="copyCustomerCode(this)">'+accountText('نسخ الكود','Copy code')+'</button></div>';
 }
-function showDashboardView(view){const root=document.getElementById('dashboardBody');if(!root)return;const d=window.customerDashboard||{},ar=currentLang==='ar';if(view==='admin'&&accountAdminData){root.innerHTML=`<div class="account-card"><h3>${ar?'لوحة الإدارة':'Admin panel'}</h3><input class="account-search" id="adminSearch" oninput="filterAdminData()" placeholder="${ar?'ابحث باسم المستخدم أو البريد الإلكتروني أو رقم الطلب أو Customer ID':'Search username, email, order ID, or Customer ID'}"></div><div id="adminResults"></div><div class="account-card"><h3>${ar?'إنشاء كود وصول':'Create access code'}</h3><div class="account-form"><input id="newCodeTool" placeholder="Tool"><input id="newCodePlan" placeholder="Plan"><button class="primary" onclick="createCustomerCode()">${ar?'إنشاء كود':'Generate code'}</button><div id="codeResult" class="account-note"></div></div></div><div class="account-card"><h3>${ar?'تفعيل اشتراك':'Add subscription'}</h3><div class="account-form"><select class="account-select" id="subscriptionCustomer">${accountAdminData.customers.map(c=>`<option value="${accountEsc(c.user_id)}">${accountEsc(c.username)} · ${accountEsc(c.email||c.whatsapp)}</option>`).join('')}</select><input id="subscriptionTool" placeholder="Tool"><input id="subscriptionPlan" placeholder="Plan"><input id="subscriptionEnds" type="date"><button class="primary" onclick="createCustomerSubscription()">${ar?'حفظ الاشتراك':'Save subscription'}</button><div id="subscriptionResult" class="account-note"></div></div></div><div class="account-card"><h3>${ar?'أحدث الأكواد':'Latest codes'}</h3><div id="codesList"></div></div>`;filterAdminData();document.getElementById('codesList').innerHTML=accountAdminData.codes.slice(0,30).map(c=>`<div class="account-row"><span>${accountEsc(c.code)} · ${accountEsc(c.tool)} ${accountEsc(c.plan)}</span><select class="account-select" data-code="${accountEsc(c.code)}" onchange="setCustomerCodeStatus(this)">${['available','used','reserved','disabled'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||`<p class="account-muted">${ar?'لا توجد أكواد':'No codes'}</p>`;return;}
+let adminTab='orders',adminLimit=50;
+const ORDER_STATUS_AR={pending:'قيد الانتظار',paid:'مدفوع',processing:'قيد التنفيذ',completed:'مكتمل',cancelled:'ملغي',refunded:'مسترد'};
+const SUB_STATUS_AR={active:'نشط',expired:'منتهي',cancelled:'ملغي'};
+function showDashboardView(view){
+  const root=document.getElementById('dashboardBody');if(!root)return;
+  const d=window.customerDashboard||{},ar=currentLang==='ar';
+  if(view==='admin'&&accountAdminData){
+    const names={customers:ar?'العملاء':'Customers',orders:ar?'الطلبات':'Orders',subs:ar?'الاشتراكات':'Subscriptions',logs:ar?'السجل':'Activity',tools:ar?'أدوات':'Tools'};
+    const tabs=Object.keys(names).map(t=>'<button type="button" data-tab="'+t+'" onclick="setAdminTab(\''+t+'\')">'+names[t]+'</button>').join('');
+    root.innerHTML='<div class="account-card"><h3>'+(ar?'لوحة الإدارة':'Admin panel')+'</h3><div class="account-tabs" id="adminTabs">'+tabs+'</div><div id="adminSearchWrap"><input class="account-search" id="adminSearch" type="search" oninput="filterAdminData()" placeholder="'+(ar?'ابحث بالاسم أو البريد أو رقم الطلب':'Search by name, email or order ID')+'"></div></div><div id="adminResults"></div><div id="adminTools" hidden>'+adminToolsMarkup(ar)+'</div>';
+    setAdminTab(adminTab);
+    return;
+  }
   const supportMessage=accountText('مرحبًا، أحتاج مساعدة في حسابي. اسم المستخدم: ','Hello, I need help with my account. Username: ')+accountSession.username;
   const supportUrl=customerSupportUrl(supportMessage);
   root.innerHTML=
@@ -2412,29 +2669,79 @@ function showDashboardView(view){const root=document.getElementById('dashboardBo
     '<div class="account-card"><h3>'+accountText('إعدادات الحساب','Account settings')+'</h3><button class="account-action" onclick="beginPasswordRecovery()">'+accountText('تغيير كلمة المرور','Change password')+'</button></div>'+
     '<div class="account-card"><h3>'+accountText('الدعم','Support')+'</h3><p class="account-note">'+accountText('تواصل مع المتجر بخصوص طلبك أو اشتراكك.','Contact the store about your order or subscription.')+'</p><a class="account-link" href="'+accountEsc(supportUrl)+'" target="_blank" rel="noopener noreferrer">'+accountText('تواصل عبر واتساب','Contact on WhatsApp')+'</a></div>';
 }
+function adminToolsMarkup(ar){
+  const opts=(accountAdminData.customers||[]).map(c=>'<option value="'+accountEsc(c.user_id)+'">'+accountEsc(c.username)+' · '+accountEsc(c.email||c.whatsapp)+'</option>').join('');
+  return '<div class="account-card"><h3>'+(ar?'إنشاء كود وصول':'Create access code')+'</h3><div class="account-form"><input id="newCodeTool" placeholder="'+(ar?'الأداة':'Tool')+'"><input id="newCodePlan" placeholder="'+(ar?'الخطة':'Plan')+'"><button class="primary" onclick="createCustomerCode()">'+(ar?'إنشاء كود':'Generate code')+'</button><div id="codeResult" class="account-note"></div></div></div>'
+    +'<div class="account-card"><h3>'+(ar?'تفعيل اشتراك':'Add subscription')+'</h3><div class="account-form"><select class="account-select" id="subscriptionCustomer">'+opts+'</select><input id="subscriptionTool" placeholder="'+(ar?'الأداة':'Tool')+'"><input id="subscriptionPlan" placeholder="'+(ar?'الخطة':'Plan')+'"><input id="subscriptionEnds" type="date"><button class="primary" onclick="createCustomerSubscription()">'+(ar?'حفظ الاشتراك':'Save subscription')+'</button><div id="subscriptionResult" class="account-note"></div></div></div>';
+}
+function setAdminTab(t){
+  adminTab=t;adminLimit=50;
+  document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  const isTools=t==='tools';
+  const tools=document.getElementById('adminTools'),res=document.getElementById('adminResults'),sw=document.getElementById('adminSearchWrap');
+  if(tools)tools.hidden=!isTools;
+  if(res)res.hidden=isTools;
+  if(sw)sw.hidden=isTools;
+  if(!isTools)filterAdminData();
+}
+function adminShowMore(){adminLimit+=50;filterAdminData();}
 function filterAdminData(){
   const root=document.getElementById('adminResults');
-  if(!root||!accountAdminData)return;
+  if(!root||!accountAdminData||adminTab==='tools')return;
+  const ar=currentLang==='ar';
   const q=(document.getElementById('adminSearch')?.value||'').trim().toLowerCase();
-  const customers=accountAdminData.customers.filter(c=>!q||[c.username,c.email,c.whatsapp,c.user_id].some(v=>String(v||'').toLowerCase().includes(q)));
-  const orders=accountAdminData.orders.filter(o=>!q||[o.order_id,o.customer_id,o.tool,o.status].some(v=>String(v||'').toLowerCase().includes(q)));
-  const customerRows=customers.slice(0,100).map(c=>{
-    const id=accountEsc(c.user_id);
-    return '<div class="account-row"><span>'+accountEsc(c.username)+' · '+accountEsc(c.email||c.whatsapp)+'<br><small class="account-muted">'+id+'</small></span><span>'+Number(c.balance||0).toLocaleString()+' '+(currentLang==='ar'?'ج.م':'EGP')+'<div class="account-inline"><input id="adj-'+id+'" type="number" step="0.01" placeholder="± EGP"><button class="admin-action" data-customer-id="'+id+'" onclick="adjustCustomerBalance(this.dataset.customerId)">'+(currentLang==='ar'?'تعديل':'Adjust')+'</button></div></span></div>';
-  }).join('')||'<p class="account-muted">'+(currentLang==='ar'?'لا يوجد عملاء':'No customers')+'</p>';
-  const ordersRows=orders.slice(0,150).map(o=>{
-    const statuses=['pending','paid','processing','completed','cancelled','refunded'];
-    const choices=statuses.map(s=>'<option'+(o.status===s?' selected':'')+'>'+s+'</option>').join('');
-    const proof=o.proof_url?'<br><a href="'+accountEsc(o.proof_url)+'" target="_blank" rel="noopener">'+(currentLang==='ar'?'عرض إثبات الدفع':'View payment proof')+'</a>':'';
-    return '<div class="account-row"><span>'+accountEsc(o.order_id)+' · '+accountEsc(o.tool)+' / '+accountEsc(o.plan)+'<br><small class="account-muted">'+accountEsc(o.customer_id||'guest')+' · '+accountEsc(o.payment_method)+' · '+accountDate(o.created_at)+'</small>'+proof+'</span><span><select class="account-select" onchange="updateOrderStatus(this)" data-order="'+accountEsc(o.order_id)+'">'+choices+'</select><small class="account-muted">'+Number(o.price||0).toLocaleString()+' EGP</small></span></div>';
-  }).join('')||'<p class="account-muted">'+(currentLang==='ar'?'لا توجد طلبات':'No orders')+'</p>';
-  const subscriptionRows=accountAdminData.subs.slice(0,100).map(x=>'<div class="account-row"><span>'+accountEsc(x.tool)+' · '+accountEsc(x.plan)+'<br><small class="account-muted">'+accountEsc(x.customer_id)+'</small></span><span>'+accountEsc(x.status)+' · '+(x.ends_at?accountDate(x.ends_at):'')+'</span></div>').join('');
-  const adminLogs=accountAdminData.logs.slice(0,100).map(x=>'<div class="account-row"><span>'+accountEsc(x.event_type)+' · '+accountEsc(x.customer_id)+'<br><small class="account-muted">'+accountDate(x.created_at)+'</small></span><span>'+accountEsc(x.details?.order_id||'')+'</span></div>').join('')||'<p class="account-muted">'+(currentLang==='ar'?'لا توجد عمليات':'No activity')+'</p>';
-  root.innerHTML='<div class="account-card"><h3>'+(currentLang==='ar'?'العملاء':'Customers')+' ('+customers.length+')</h3>'+customerRows+'</div><div class="account-card"><h3>'+(currentLang==='ar'?'الطلبات / المدفوعات':'Orders / payments')+' ('+orders.length+')</h3>'+ordersRows+'</div><div class="account-card"><h3>'+(currentLang==='ar'?'الاشتراكات':'Subscriptions')+' ('+accountAdminData.subs.length+')</h3>'+subscriptionRows+'</div><div class="account-card"><h3>'+(currentLang==='ar'?'سجل العمليات':'Activity logs')+'</h3>'+adminLogs+'</div>';
+  const match=vals=>!q||vals.some(v=>String(v??'').toLowerCase().includes(q));
+  const money=v=>Number(v||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP');
+  const empty=t=>'<p class="account-muted">'+t+'</p>';
+  const more=total=>total>adminLimit?'<button class="account-action" type="button" onclick="adminShowMore()">'+(ar?'عرض المزيد ('+(total-adminLimit)+' متبقي)':'Show more ('+(total-adminLimit)+' left)')+'</button>':'';
+  const card=(title,total,body)=>'<div class="account-card"><h3>'+title+' ('+total+')</h3>'+body+'</div>';
+  let list,body;
+
+  if(adminTab==='customers'){
+    list=accountAdminData.customers.filter(c=>match([c.username,c.email,c.whatsapp,c.user_id]));
+    body=list.slice(0,adminLimit).map(c=>{const id=accountEsc(c.user_id);return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(c.username)+'</strong><br><small class="account-muted" dir="ltr">'+accountEsc(c.email||c.whatsapp||'')+'</small></div><div class="account-row-meta"><div>'+money(c.balance)+'</div><div class="account-inline"><input id="adj-'+id+'" type="number" step="0.01" placeholder="±" aria-label="'+(ar?'المبلغ':'Amount')+'"><input id="adjnote-'+id+'" placeholder="'+(ar?'سبب التعديل':'Reason')+'"><button class="admin-action" type="button" data-customer-id="'+id+'" onclick="adjustCustomerBalance(this.dataset.customerId)">'+(ar?'تعديل':'Adjust')+'</button></div></div></div>';}).join('')||empty(ar?'لا يوجد عملاء مطابقين':'No matching customers');
+    root.innerHTML=card(ar?'العملاء':'Customers',list.length,body+more(list.length));
+    return;
+  }
+  if(adminTab==='orders'){
+    const isProof=o=>o.status==='pending'&&!!o.proof_url;
+    const all=accountAdminData.orders;
+    const counts={};ORDER_FILTERS.forEach(([k])=>{counts[k]=k==='all'?all.length:k==='proof'?all.filter(isProof).length:all.filter(o=>o.status===k).length;});
+    const chips=ORDER_FILTERS.map(([k,a,e])=>'<button type="button" class="ofilter'+(adminOrderFilter===k?' on':'')+'" onclick="setOrderFilter(\''+k+'\')">'+(ar?a:e)+' <small>'+counts[k]+'</small></button>').join('');
+    list=all.filter(o=>(adminOrderFilter==='all'||(adminOrderFilter==='proof'?isProof(o):o.status===adminOrderFilter))&&match([o.order_id,o.customer_id,o.tool,o.sender,o.status]));
+    const rows=list.slice(0,adminLimit).map(o=>{
+      const st=o.status;
+      const badge=isProof(o)?'<span class="chip warn">'+(ar?'إثبات مرفوع · مراجعة':'Proof · review')+'</span>':'<span class="chip '+st+'">'+(ar?(ORDER_STATUS_AR[st]||st):st)+'</span>';
+      const acts=(ORDER_NEXT[st]||[]).map(([to,a,e,tone])=>'<button type="button" class="oact '+tone+'" onclick="setOrderStatus(\''+accountEsc(o.order_id)+'\',\''+to+'\')">'+(ar?a:e)+'</button>').join('');
+      const proof=o.proof_url?'<a class="oproof" href="'+accountEsc(o.proof_url)+'" target="_blank" rel="noopener">'+(ar?'عرض إثبات التحويل':'View transfer proof')+'</a>':'';
+      return '<div class="ord"><div class="ord-top"><b>'+accountEsc(o.tool)+' · '+accountEsc(o.plan)+'</b>'+badge+'</div>'
+        +'<div class="ord-meta">#'+accountEsc(String(o.order_id).slice(0,8).toUpperCase())+' · '+money(o.price)+' · '+accountEsc(o.payment_method||'')+'</div>'
+        +'<div class="ord-meta" dir="ltr">'+accountEsc(o.sender||'')+' · '+accountDate(o.created_at)+'</div>'+proof+(acts?'<div class="ord-acts">'+acts+'</div>':'')+'</div>';
+    }).join('')||empty(ar?'لا توجد طلبات في هذا الفلتر':'No orders in this filter');
+    root.innerHTML=card(ar?'الطلبات':'Orders',list.length,'<div class="ofilters">'+chips+'</div>'+rows+more(list.length));
+    return;
+  }
+  if(adminTab==='subs'){
+    list=accountAdminData.subs.filter(x=>match([x.tool,x.plan,x.customer_id,x.status]));
+    body=list.slice(0,adminLimit).map(x=>'<div class="account-row account-row-detail"><div><strong>'+accountEsc(x.tool)+' · '+accountEsc(x.plan)+'</strong><br><small class="account-muted">'+accountEsc(x.customer_id)+'</small></div><div class="account-row-meta">'+accountEsc(ar?(SUB_STATUS_AR[x.status]||x.status):x.status)+(x.ends_at?'<br><small class="account-muted">'+(ar?'ينتهي ':'Ends ')+accountDate(x.ends_at)+'</small>':'')+'</div></div>').join('')||empty(ar?'لا توجد اشتراكات مطابقة':'No matching subscriptions');
+    root.innerHTML=card(ar?'الاشتراكات':'Subscriptions',list.length,body+more(list.length));
+    return;
+  }
+  list=accountAdminData.logs.filter(x=>match([x.event_type,x.customer_id,x.details?.order_id]));
+  body=list.slice(0,adminLimit).map(x=>'<div class="account-row"><span>'+accountEsc(x.event_type)+' · '+accountEsc(x.customer_id)+'<br><small class="account-muted">'+accountDate(x.created_at)+'</small></span><span>'+accountEsc(x.details?.order_id||'')+'</span></div>').join('')||empty(ar?'لا توجد عمليات مطابقة':'No matching activity');
+  root.innerHTML=card(ar?'سجل العمليات':'Activity logs',list.length,body+more(list.length));
 }
+
 async function updateOrderStatus(el){try{await accountFunction({action:'admin_update_order',order_id:el.dataset.order,status:el.value},await accountToken());toast(accountText('تم تحديث الطلب','Order updated'));}catch(e){toast(e.message);}}
 async function setCustomerCodeStatus(el){try{await accountFunction({action:'admin_set_code',code:el.dataset.code,status:el.value},await accountToken());toast(accountText('تم تحديث الكود','Code updated'));}catch(e){toast(e.message);}}
-async function adjustCustomerBalance(id){const input=document.getElementById('adj-'+id),amount=Number(input?.value);if(!amount)return;try{await accountFunction({action:'admin_adjust_balance',customer_id:id,amount,note:'Admin balance adjustment'},await accountToken());toast(accountText('تم تحديث الرصيد','Balance updated'));await loadCustomerDashboard();}catch(e){toast(e.message);}}
+async function adjustCustomerBalance(id){
+  const amount=Number(document.getElementById('adj-'+id)?.value);
+  const note=(document.getElementById('adjnote-'+id)?.value||'').trim();
+  if(!amount||!Number.isFinite(amount))return toast(accountText('أدخل مبلغًا صحيحًا','Enter a valid amount'));
+  if(!note)return toast(accountText('اكتب سبب التعديل أولًا','Enter a reason first'));
+  if(!confirm(accountText('تعديل الرصيد بمقدار '+amount+' ج.م؟\nالسبب: '+note,'Adjust balance by '+amount+' EGP?\nReason: '+note)))return;
+  try{await accountFunction({action:'admin_adjust_balance',customer_id:id,amount,note},await accountToken());toast(accountText('تم تحديث الرصيد','Balance updated'));await loadCustomerDashboard();}catch(e){toast(e.message);}
+}
 async function createCustomerCode(){const tool=document.getElementById('newCodeTool').value.trim(),plan=document.getElementById('newCodePlan').value.trim(),result=document.getElementById('codeResult');try{const d=await accountFunction({action:'admin_create_code',tool,plan},await accountToken());result.textContent=accountText('الكود: ','Code: ')+d.code;await loadCustomerDashboard();}catch(e){result.textContent=e.message;}}
 async function createCustomerSubscription(){const result=document.getElementById('subscriptionResult');try{const customer_id=document.getElementById('subscriptionCustomer').value,tool=document.getElementById('subscriptionTool').value.trim(),plan=document.getElementById('subscriptionPlan').value.trim(),ends=document.getElementById('subscriptionEnds').value;await accountFunction({action:'admin_set_subscription',customer_id,tool,plan,status:'active',starts_at:new Date().toISOString(),ends_at:ends?new Date(ends+'T23:59:59').toISOString():null},await accountToken());result.textContent=accountText('تم حفظ الاشتراك','Subscription saved');await loadCustomerDashboard();}catch(e){result.textContent=e.message;}}
 function beginPasswordRecovery(){const p=window.customerDashboard?.profile;accountEmail=p?.email||'';accountMode='recovery';accountOtpReady=false;accountSession=null;accountAdminData=null;clearAccountSavedSession();renderAccountButton();renderAccount();const em=document.getElementById('acEmail');if(em)em.value=accountEmail;}
