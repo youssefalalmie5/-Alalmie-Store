@@ -526,8 +526,8 @@ function buildPanel(){
           <div class="ev-field"><label class="field-label">${ar?'البريد الإلكتروني':'Email'}</label><input type="email" class="field-input" value="${accountEsc(otpEmail)}" placeholder="example@gmail.com" oninput="otpEmailChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="email" autocomplete="email"></div>
           <button type="button" class="ev-btn${otpSending?' ev-loading':''}" onclick="event.stopPropagation();sendOrderOtp()" ${otpSending?'disabled':''}>${otpSending?(ar?'جاري الإرسال...':'Sending...'):(ar?'ابعتلي الكود':'Send code')}</button>`;
       }else{
-        evBody=`<div class="ev-desc">${ar?'تم إرسال كود مكون من 6 أرقام على':'A 6-digit code was sent to'} <b dir="ltr">${accountEsc(otpEmail)}</b></div>
-          <div class="ev-field"><label class="field-label">${ar?'كود التأكيد':'Verification code'}</label><input type="text" class="field-input ev-code-input" value="${accountEsc(otpCodeInput)}" placeholder="000000" oninput="otpCodeChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+        evBody=`<div class="ev-desc">${ar?'تم إرسال كود مكون من 8 أرقام على':'An 8-digit code was sent to'} <b dir="ltr">${accountEsc(otpEmail)}</b></div>
+          <div class="ev-field"><label class="field-label">${ar?'كود التأكيد':'Verification code'}</label><input type="text" class="field-input ev-code-input" value="${accountEsc(otpCodeInput)}" placeholder="00000000" oninput="otpCodeChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
           <button type="button" class="ev-btn ev-btn-confirm${otpVerifying?' ev-loading':''}" onclick="event.stopPropagation();verifyOrderOtp()" ${otpVerifying?'disabled':''}>${otpVerifying?(ar?'جاري التحقق...':'Verifying...'):(ar?'تأكيد الكود':'Verify code')}</button>
           <button type="button" class="ev-resend" onclick="event.stopPropagation();otpSent=false;renderModal()">${ar?'تغيير الإيميل أو إعادة إرسال':'Change email or resend'}</button>`;
       }
@@ -755,7 +755,6 @@ function shakeField(){
 let orderSuccess=null;
 let transferRef='',proofHash='',orderEmail='',orderEmailSent=false,orderEmailVerified=false,orderEmailToken='',orderCodeVal='';
 let emailVerifyMode=false,otpEmail='',otpSent=false,otpCodeInput='',otpSending=false,otpVerifying=false;
-const OTP_API=SB_URL+'/functions/v1/order-email-otp';
 function resetOtpState(){emailVerifyMode=false;otpEmail='';otpSent=false;otpCodeInput='';otpSending=false;otpVerifying=false;}
 function otpEmailChanged(v){otpEmail=v;}
 function otpCodeChanged(v){otpCodeInput=v;}
@@ -767,12 +766,11 @@ async function sendOrderOtp(){
   if(otpSending)return;
   otpSending=true;renderModal();
   try{
-    const r=await fetch(OTP_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({action:'send',email:em})});
+    const token=accountSession?await accountToken():null;
+    const payload=accountSession?{action:'send_order_code'}:{action:'send_order_code',email:em};
+    const r=await fetch(STOREFRONT_API,{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok){
-      const msgs={wait_before_resending:ar?'استنى دقيقة قبل ما تطلب كود تاني':'Wait a minute before requesting another code',hourly_limit:ar?'وصلت الحد الأقصى — جرب بعد شوية':'Limit reached — try again later',invalid_email:ar?'البريد الإلكتروني مش صحيح':'Invalid email'};
-      throw new Error(msgs[d.error]||(ar?'مشكلة في إرسال الكود':'Could not send the code'));
-    }
+    if(!r.ok)throw new Error(accountErrText(d.error||d.msg||d.message));
     otpSent=true;
     toast(ar?'تم إرسال الكود على الإيميل ✓':'Code sent to your email ✓');
   }catch(e){toast(e.message);}
@@ -783,16 +781,15 @@ async function verifyOrderOtp(){
   const ar=currentLang==='ar';
   const em=(otpEmail||'').trim().toLowerCase();
   const c=(otpCodeInput||'').trim();
-  if(!c||c.length<6)return toast(ar?'اكتب الكود المكون من 6 أرقام':'Enter the 6-digit code');
+  if(!/^\d{8}$/.test(c))return toast(ar?'اكتب الكود (8 أرقام)':'Enter the 8-digit code');
   if(otpVerifying)return;
   otpVerifying=true;renderModal();
   try{
-    const r=await fetch(OTP_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({action:'verify',email:em,code:c})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok){
-      const msgs={invalid_or_expired_code:ar?'الكود غلط أو انتهت صلاحيته':'Invalid or expired code',too_many_attempts:ar?'محاولات كتير — اطلب كود جديد':'Too many attempts — request a new code',missing_fields:ar?'اكتب الإيميل والكود':'Enter email and code'};
-      throw new Error(msgs[d.error]||(ar?'مشكلة في التحقق':'Verification failed'));
-    }
+    const token=accountSession?await accountToken():null;
+    const payload={action:'verify_order_code',code:c};
+    if(!accountSession)payload.email=em;
+    const d=await accountFunction(payload,token);
+    orderEmailToken=d.order_token||'';
     await saveOrderAfterOtp();
   }catch(e){toast(e.message);otpVerifying=false;renderModal();}
 }
@@ -800,6 +797,7 @@ async function verifyOrderOtp(){
 async function saveOrderAfterOtp(){
   const ar=currentLang==='ar';
   if(sending)return;sending=true;
+  orderEmail=otpEmail.trim().toLowerCase();
   try{
     let proof='';if(proofFile){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
     const saved=await saveStoreOrder(proof);
@@ -812,7 +810,7 @@ _______________
 💰 *السعر:* ${fmtEgp(selectedPlan.price)} ج.م${selectedPlan.usd!=null?' | '+selectedPlan.usd+' دولار':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
-📧 *الإيميل:* ${otpEmail.trim()}
+📧 *الإيميل:* ${otpEmail.trim().toLowerCase()}
 ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
