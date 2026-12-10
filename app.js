@@ -982,6 +982,7 @@ function closeTool(){
   tm.classList.add('closing');
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{tm.style.display='none';tm.classList.remove('closing');box.classList.remove('close-zoom');filterTools();},320);
+  {const sb=document.getElementById('summaryBox');if(sb)sb.style.display='none';}
   selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';
   document.body.style.overflow='';
 }
@@ -1070,17 +1071,12 @@ function selectPay(id){
 }
 
 function checkReady(){
-  const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
-  const price=selectedPlan?selectedPlan.price:null;
-  if(selectedTool&&dur&&selectedPay){
-    document.getElementById('sumTool').textContent=selectedTool.name;
-    document.getElementById('sumDur').textContent=dur;
-    document.getElementById('sumPrice').textContent=selectedPlan&&selectedPlan.price!=null?priceLabel(selectedPlan):'سيتم التحديد';
-    document.getElementById('sumPay').textContent=selectedPay.icon+' '+selectedPay.name;
-    document.getElementById('summaryBox').style.display='';
-  }else{
-    document.getElementById('summaryBox').style.display='none';
-  }
+  // The order flow now lives entirely inside the tool modal (plan -> pay -> details + swipe).
+  // The old page-level summary box is legacy: showing it caused a stale summary to stay on the
+  // page after the modal closed (state reset to null) and its swipe then failed with
+  // "اختار كل الخيارات الأول". Keep it hidden always.
+  const box=document.getElementById('summaryBox');
+  if(box) box.style.display='none';
 }
 
 // swipe-to-confirm: drag the knob to the end to send the order
