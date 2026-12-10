@@ -367,7 +367,8 @@ function confirmPayStep(){ if(!selectedPay)return; if(stage==='pay')pushTm(); st
 // ---- phone Back button: steps back through the popup (details -> pay -> plan -> close) ----
 let tmDepth=0,tmSilent=false,tmFromPop=false;
 function pushTm(){ try{ history.pushState({tm:1},''); tmDepth++; }catch(e){} }
-window.addEventListener('popstate',function(){
+window.addEventListener('popstate',function(e){
+  if(layerPop(e))return; // menus / screens / account steps handled first
   if(tmSilent){ tmSilent=false; tmDepth=0; return; }
   if(!selectedTool){ tmDepth=0; return; }
   tmDepth=Math.max(0,tmDepth-1);
@@ -1732,4 +1733,111 @@ document.addEventListener('click',function(e){
   localStorage.setItem('alalmie_visits',count);
   const el=document.getElementById('visitCounter');
   if(el) el.innerHTML='عدد زيارات الموقع: <span>'+count+'</span>';
+})();
+
+
+// ===================== phone Back button for every screen =====================
+// Each menu / screen that opens adds a history entry that remembers which screens are open
+// (state.L) and the account step (state.m). Back = go to the previous entry = close what is no
+// longer listed / restore the previous account step. On the home screen, the first Back shows
+// "press Back again to exit" and only the second one leaves the site.
+const LAYERS=[
+  {name:'search', isOpen:()=>document.getElementById('searchWrap')?.classList.contains('open'), close:()=>_origLayer.closeSearch(false)},
+  {name:'social', isOpen:()=>document.getElementById('storeSocialMenu')?.classList.contains('open'), close:()=>_origLayer.closeStoreSocial()},
+  {name:'wa', isOpen:()=>document.querySelector('.wa-fab')?.classList.contains('is-open'), close:()=>_origLayer.closeWaMenu()},
+  {name:'help', isOpen:()=>document.getElementById('helpOverlay')?.classList.contains('on'), close:()=>_origLayer.closeHelp()},
+  {name:'offers', isOpen:()=>document.getElementById('offersOverlay')?.classList.contains('on'), close:()=>_origLayer.closeOffers()},
+  {name:'account', isOpen:()=>document.getElementById('accountOverlay')?.classList.contains('on'), close:()=>_origLayer.closeAccount()}
+];
+const _origLayer={};
+let _layerFromPop=false,_ignorePop=0,_navBusy=null,_navBusyRes=null,_guardOn=false,_exitArmed=false;
+function _stateLayers(){return (history.state&&history.state.L)||[];}
+function _navPush(state){
+  const go=()=>{try{history.pushState(state,'');}catch(e){}};
+  if(_navBusy)_navBusy.then(go);else go();
+}
+function _navBack(n){
+  n=n||1;
+  _ignorePop++;
+  _navBusy=new Promise(r=>{_navBusyRes=r;});
+  setTimeout(()=>{if(_navBusyRes){_ignorePop=Math.max(0,_ignorePop-1);_navBusyRes();_navBusyRes=null;_navBusy=null;}},700); // safety
+  history.go(-n);
+}
+function _layerOpened(name){
+  if(_layerFromPop)return;
+  const L=_stateLayers();
+  if(L.includes(name))return;
+  _navPush({L:L.concat(name),m:accountMode,ad:0});
+}
+function _layerClosed(name){
+  if(_layerFromPop)return;
+  const L=_stateLayers();
+  if(!L.includes(name))return;
+  if(L[L.length-1]===name){
+    // also drop the account steps that were pushed on top of the account screen
+    _navBack(name==='account'?((history.state&&history.state.ad)||0)+1:1);
+  }else{
+    try{history.replaceState(Object.assign({},history.state,{L:L.filter(x=>x!==name)}),'');}catch(e){}
+  }
+}
+function layerPop(e){
+  if(_ignorePop>0){
+    _ignorePop--;
+    if(_navBusyRes){_navBusyRes();_navBusyRes=null;_navBusy=null;}
+    // a close + Back can land on an older account step: sync the step quietly
+    return true;
+  }
+  if(tmSilent)return false;                         // the tool popup is rewinding its own steps
+  const st=e.state||{};
+  const want=st.L||[];
+  let did=false;
+  _layerFromPop=true;
+  try{
+    LAYERS.slice().reverse().forEach(l=>{if(l.isOpen()&&!want.includes(l.name)){l.close();did=true;}});
+    if(want.includes('account')&&st.m&&st.m!==accountMode&&document.getElementById('accountOverlay')?.classList.contains('on')){
+      _origLayer.showAccountMode(st.m);did=true;
+    }
+  }finally{_layerFromPop=false;}
+  if(did)return true;
+  if(st.tm||selectedTool)return false;            // the tool popup has its own steps
+  if(st.g)return true;                              // landed on the guard: nothing to do
+  // landed below the guard on the home screen -> warn once, next Back leaves
+  _guardOn=false;_exitArmed=true;
+  toast(currentLang==='ar'?'اضغط رجوع مرة تانية للخروج':'Press Back again to exit');
+  setTimeout(()=>{_exitArmed=false;},2500);
+  return true;
+}
+// the guard entry is added after the first touch (browsers ignore entries added without one)
+function _armGuard(){
+  if(_guardOn||_exitArmed)return;
+  if(history.state&&(history.state.L||history.state.tm||history.state.g)){_guardOn=true;return;}
+  try{history.pushState({g:1},'');_guardOn=true;}catch(e){}
+}
+document.addEventListener('pointerdown',_armGuard,true);
+
+(function wrapLayers(){
+  const wrapOpen=(fn,name,check)=>{const o=window[fn];if(typeof o!=='function')return;_origLayer[fn]=o;
+    window[fn]=function(){_armGuard();const r=o.apply(this,arguments);if(!check||check())_layerOpened(name);return r;};};
+  const wrapClose=(fn,name)=>{const o=window[fn];if(typeof o!=='function')return;_origLayer[fn]=o;
+    window[fn]=function(){const was=LAYERS.find(l=>l.name===name).isOpen();const r=o.apply(this,arguments);if(was)_layerClosed(name);return r;};};
+  const wrapToggle=(fn,name)=>{const o=window[fn];if(typeof o!=='function')return;_origLayer[fn]=o;
+    window[fn]=function(){_armGuard();const L=LAYERS.find(l=>l.name===name);const was=L.isOpen();const r=o.apply(this,arguments);const now=L.isOpen();
+      if(!was&&now)_layerOpened(name);else if(was&&!now)_layerClosed(name);return r;};};
+  wrapOpen('openSearch','search');           wrapClose('closeSearch','search');
+  wrapToggle('toggleStoreSocial','social');  wrapClose('closeStoreSocial','social');
+  wrapToggle('toggleWaMenu','wa');           wrapClose('closeWaMenu','wa');
+  wrapOpen('openHelp','help');               wrapClose('closeHelp','help');
+  wrapOpen('openOffers','offers');           wrapClose('closeOffers','offers');
+  wrapOpen('openAccount','account');         wrapClose('closeAccount','account');
+  // account steps (home -> sign in -> register / track ...)
+  const sam=window.showAccountMode;_origLayer.showAccountMode=sam;
+  window.showAccountMode=function(mode){
+    const open=document.getElementById('accountOverlay')?.classList.contains('on');
+    const prev=accountMode;
+    const r=sam.apply(this,arguments);
+    if(open&&!_layerFromPop&&mode!==prev&&_stateLayers().includes('account')){
+      _navPush(Object.assign({},history.state,{m:accountMode,ad:((history.state&&history.state.ad)||0)+1}));
+    }
+    return r;
+  };
 })();
