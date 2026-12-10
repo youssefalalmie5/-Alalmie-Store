@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة الأدوات">
+<title>إدارة الأدوات — العالمي Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0a0f;--card:#14141d;--card2:#1c1c28;--line:rgba(255,255,255,.09);--text:#f2f2f7;--dim:#9a9ab0;--main:#a855f7;--blue:#3b82f6;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+input,select,textarea{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--main)}
+input[dir=ltr]{text-align:left}
+label.f{display:block;font-size:12px;color:var(--dim);margin:12px 0 5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;font-weight:700;background:var(--card2);border:1.5px solid var(--line)}
+.btn.main{background:var(--main);border-color:var(--main);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.btn.bad{color:var(--bad);border-color:rgba(239,68,68,.35)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.muted{color:var(--dim);font-size:13px}
+
+/* auth screens */
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.auth-box h1{font-size:20px;text-align:center}
+.auth-box .sub{text-align:center;color:var(--dim);font-size:13px;margin:4px 0 8px}
+.auth-ic{font-size:40px;text-align:center}
+.code-in{font-size:26px;letter-spacing:8px;text-align:center!important;direction:ltr}
+.qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto;display:grid;place-items:center}
+.qr img{width:100%;height:100%}
+.secret{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--card2);border-radius:10px;padding:8px;word-break:break-all;user-select:all}
+ol.steps{padding-right:18px;color:var(--dim);font-size:13px;margin-top:8px}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 0 10px}
+.hdr-row{display:flex;align-items:center;gap:8px}
+.hdr h1{font-size:17px;flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+.stats{display:flex;gap:6px;margin-top:10px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--dim)}
+.stat.on b{color:var(--ok)}.stat.off b{color:var(--bad)}
+.tools-bar{display:flex;gap:8px;margin-top:10px}
+.tools-bar input{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:7px 13px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);font-size:12px;font-weight:600;color:var(--dim)}
+.chip.on{border-color:var(--main);color:#fff;background:rgba(168,85,247,.15)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 0 100px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 10px 12px;text-align:center;cursor:pointer;transition:opacity .2s,border-color .2s}
+.card.off{opacity:.45}
+.card.off .badge{background:rgba(239,68,68,.15);color:var(--bad)}
+.card .logo{width:64px;height:64px;border-radius:14px;object-fit:contain;margin:4px auto 8px;display:block}
+.card .logo-t{width:64px;height:64px;border-radius:14px;margin:4px auto 8px;display:grid;place-items:center;font-weight:800;color:#fff}
+.card .nm{font-weight:700;font-size:13px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.card .pr{font-size:12px;color:var(--ok);margin-top:2px}
+.card .pr.wa{color:var(--dim)}
+.card .meta{font-size:11px;color:var(--dim);margin-top:2px}
+.badge{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(34,197,94,.15);color:var(--ok)}
+.sw{position:absolute;top:6px;left:6px}
+/* toggle switch */
+.tg{position:relative;width:44px;height:26px;display:inline-block;flex-shrink:0}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg span{position:absolute;inset:0;border-radius:20px;background:#3a3a4a;transition:.2s}
+.tg span::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+span{background:var(--ok)}
+.tg input:checked+span::after{transform:translateX(-18px)}
+
+/* editor sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto}
+.sheet-hdr{position:sticky;top:0;z-index:2;background:rgba(10,10,15,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 0}
+.sheet-hdr .wrap{display:flex;align-items:center;gap:8px}
+.sheet-hdr h2{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.sec h3{font-size:14px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo-edit{display:flex;align-items:center;gap:14px}
+.logo-prev{width:84px;height:84px;border-radius:18px;background:var(--card2);border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.logo-prev img{width:100%;height:100%;object-fit:contain}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.active-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;background:var(--card2);border-radius:12px}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}
+.plan.hid{opacity:.5;border-style:dashed}
+.plan-top{display:flex;align-items:center;gap:8px}
+.plan-top .ttl{flex:1;font-weight:700;font-size:14px}
+.plan-tag{font-size:11px;color:var(--dim)}
+.plan label.f{margin-top:8px}
+.plan details{margin-top:8px}
+.plan summary{font-size:12px;color:var(--dim);cursor:pointer}
+.plan .del{font-size:12px;color:var(--bad);margin-top:10px}
+.foot{position:sticky;bottom:0;background:rgba(10,10,15,.96);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:16px}
+.foot .wrap{display:flex;gap:8px}
+.foot .btn{flex:1}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:#22222f;border:1px solid var(--line);padding:11px 18px;border-radius:12px;z-index:99;transition:transform .25s;max-width:90%;text-align:center;font-size:14px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.bad{border-color:var(--bad)}
+.empty{text-align:center;color:var(--dim);padding:40px 0;grid-column:1/-1}
+.factor{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- 1) username + password -->
+<div class="auth hidden" id="vLogin">
+  <form class="auth-box" id="loginForm" autocomplete="on">
+    <div class="auth-ic">🛡️</div>
+    <h1>إدارة العالمي Store</h1>
+    <div class="sub">تسجيل دخول الأدمن</div>
+    <label class="f" for="lUser">اسم المستخدم</label>
+    <input id="lUser" name="username" autocomplete="username" dir="ltr" required>
+    <label class="f" for="lPass">كلمة السر</label>
+    <input id="lPass" name="password" type="password" autocomplete="current-password" dir="ltr" required>
+    <button class="btn main block" style="margin-top:16px" id="lBtn">دخول</button>
+    <div class="err" id="lErr"></div>
+  </form>
+</div>
+
+<!-- 2a) first time: link an authenticator app -->
+<div class="auth hidden" id="vEnroll">
+  <div class="auth-box">
+    <div class="auth-ic">🔐</div>
+    <h1>ربط تطبيق المصادقة</h1>
+    <div class="sub">مرة واحدة بس — بعد كده هيطلب منك الكود مع كل دخول</div>
+    <ol class="steps">
+      <li>افتح Google Authenticator أو Microsoft Authenticator</li>
+      <li>اضغط + واختار "مسح رمز QR"</li>
+      <li>اكتب الكود اللي ظهر (6 أرقام)</li>
+    </ol>
+    <div class="qr" id="eQr"></div>
+    <div class="muted" style="text-align:center;margin-bottom:4px">أو اكتب المفتاح ده يدوي:</div>
+    <div class="secret" id="eSecret"></div>
+    <label class="f" for="eCode">الكود من التطبيق</label>
+    <input id="eCode" class="code-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button class="btn main block" style="margin-top:14px" id="eBtn">تأكيد وربط</button>
+    <div class="err" id="eErr"></div>
+    <button class="btn block" style="margin-top:6px" onclick="signOut()">خروج</button>
+  </div>
+</div>
+
+<!-- 2b) every login: code from the app -->
+<div class="auth hidden" id="vMfa">
+  <form class="auth-box" id="mfaForm">
+    <div class="auth-ic">🔑</div>
+    <h1>كود الأمان</h1>
+    <div class="sub">اكتب الكود اللي ظاهر في تطبيق المصادقة</div>
+    <input id="mCode" class="code-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="margin-top:12px">
+    <button class="btn main block" style="margin-top:14px" id="mBtn">تأكيد</button>
+    <div class="err" id="mErr"></div>
+    <button type="button" class="btn block" style="margin-top:6px" onclick="signOut()">خروج</button>
+  </form>
+</div>
+
+<!-- 3) the panel -->
+<div class="hidden" id="vApp">
+  <div class="hdr">
+    <div class="wrap">
+      <div class="hdr-row">
+        <h1>🛠️ إدارة الأدوات</h1>
+        <button class="icon-btn" title="تحديث" onclick="loadAll()">↻</button>
+        <button class="icon-btn" title="الأمان" onclick="openSecurity()">🔐</button>
+        <button class="icon-btn" title="خروج" onclick="signOut()">🚪</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sAll">0</b><span>كل الأدوات</span></div>
+        <div class="stat on"><b id="sOn">0</b><span>شغالة</span></div>
+        <div class="stat off"><b id="sOff">0</b><span>متوقفة</span></div>
+      </div>
+      <div class="tools-bar">
+        <input id="q" type="search" placeholder="ابحث باسم الأداة..." oninput="renderGrid()">
+        <button class="btn main" onclick="openEditor(null)">+ أداة جديدة</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <div class="wrap"><div class="grid" id="grid"></div></div>
+</div>
+
+<!-- tool editor -->
+<div class="sheet hidden" id="vEdit">
+  <div class="sheet-hdr"><div class="wrap">
+    <button class="icon-btn" onclick="closeEditor()">✕</button>
+    <h2 id="edTitle">تعديل الأداة</h2>
+    <button class="btn" onclick="previewTool()">👁️ معاينة</button>
+  </div></div>
+  <div class="wrap">
+    <div class="sec">
+      <h3>اللوجو</h3>
+      <div class="logo-edit">
+        <div class="logo-prev" id="edLogo"></div>
+        <div>
+          <button class="btn" onclick="document.getElementById('edFile').click()">📷 تغيير اللوجو</button>
+          <div class="muted" style="margin-top:6px">PNG / JPG / WEBP / SVG — اللوجو المربع بيبان أحسن</div>
+          <input type="file" id="edFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="pickLogo(this)">
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>بيانات الأداة</h3>
+      <label class="f" for="edName">اسم الأداة (زي ما هيظهر في الموقع)</label>
+      <input id="edName" dir="auto" maxlength="80">
+      <label class="f" for="edCat">القسم</label>
+      <select id="edCat"></select>
+      <div class="active-row">
+        <div><b>ظاهرة في الموقع</b><div class="muted" id="edActiveHint"></div></div>
+        <label class="tg"><input type="checkbox" id="edActive" onchange="activeHint()"><span></span></label>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>الباقات والأسعار <button class="btn" onclick="addPlan()">+ باقة جديدة</button></h3>
+      <div class="muted">السعر الفاضي = "السعر على الواتساب". الباقة المخفية مش بتظهر للعميل وتقدر ترجعها في أي وقت.</div>
+      <div id="edPlans"></div>
+    </div>
+  </div>
+  <div class="foot"><div class="wrap">
+    <button class="btn" onclick="closeEditor()">إلغاء</button>
+    <button class="btn main" id="edSave" onclick="saveTool()">💾 حفظ</button>
+  </div></div>
+</div>
+
+<!-- security: authenticator devices -->
+<div class="sheet hidden" id="vSec">
+  <div class="sheet-hdr"><div class="wrap">
+    <button class="icon-btn" onclick="closeSecurity()">✕</button>
+    <h2>الأمان — أجهزة المصادقة</h2>
+  </div></div>
+  <div class="wrap">
+    <div class="sec">
+      <h3>الأجهزة المربوطة</h3>
+      <div class="muted">لو الموبايل ضاع، أي جهاز مربوط تاني يقدر يدخلك. يُفضّل تربط جهازين.</div>
+      <div id="secList"></div>
+      <button class="btn block" style="margin-top:12px" onclick="startEnroll(true)">+ ربط جهاز تاني</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../vendor/supabase.js"></script>
+<script>
+const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'alalmie_catalog_admin'}});
+
+let CATS=[],TOOLS=[],PLANS=[],curCat='all';
+let ed=null;            // tool being edited: {id,key,name,category_key,active,logo_url,...}
+let edPlans=[];         // plans in the editor (with _new/_deleted flags)
+let edLogoFile=null,edLogoUrl='';
+let enrollFactorId=null,enrollExtra=false;
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2600);}
+function show(v){['vLogin','vEnroll','vMfa','vApp'].forEach(x=>$(x).classList.toggle('hidden',x!==v));}
+function fmt(v){v=Number(v);return Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{maximumFractionDigits:2});}
+function logoSrc(u){return !u?'':(/^(https?:|data:|blob:|\/)/.test(u)?u:'../'+u);}
+
+// ================= auth =================
+async function route(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('vLogin');return;}
+  const {data:aal,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error){await sb.auth.signOut();show('vLogin');return;}
+  if(aal.currentLevel==='aal2'){show('vApp');loadAll();return;}
+  if(aal.nextLevel==='aal2'){show('vMfa');setTimeout(()=>$('mCode').focus(),50);return;}
+  startEnroll(false);   // no authenticator linked yet
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('lBtn');btn.disabled=true;$('lErr').textContent='';
+  try{
+    const u=$('lUser').value.trim(),p=$('lPass').value;
+    let email=u;
+    if(!u.includes('@')){
+      const {data,error}=await sb.rpc('admin_login_email',{p_username:u});
+      if(error)throw error;
+      if(!data)throw new Error('bad');
+      email=data;
+    }
+    const {error}=await sb.auth.signInWithPassword({email,password:p});
+    if(error)throw error;
+    $('lPass').value='';
+    await route();
+  }catch(err){$('lErr').textContent='اسم المستخدم أو كلمة السر غلط';}
+  btn.disabled=false;
+});
+
+async function startEnroll(extra){
+  enrollExtra=extra;
+  $('eErr').textContent='';$('eCode').value='';$('eQr').innerHTML='…';$('eSecret').textContent='';
+  if(extra){closeSecurity();}
+  show('vEnroll');
+  try{
+    // drop half-finished enrollments so a fresh QR can be made
+    const {data:list}=await sb.auth.mfa.listFactors();
+    for(const f of (list?.all||[])) if(f.status!=='verified') await sb.auth.mfa.unenroll({factorId:f.id});
+    const n=(list?.totp||[]).length+1;
+    const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Authenticator '+n+' — '+new Date().toISOString().slice(0,16).replace('T',' '),issuer:'Alalmie Store'});
+    if(error)throw error;
+    enrollFactorId=data.id;
+    $('eQr').innerHTML='<img alt="QR" src="'+esc(data.totp.qr_code)+'">';
+    $('eSecret').textContent=data.totp.secret;
+    setTimeout(()=>$('eCode').focus(),50);
+  }catch(err){$('eErr').textContent='تعذّر إنشاء رمز الربط: '+(err.message||err);}
+}
+$('eBtn').addEventListener('click',async()=>{
+  const code=$('eCode').value.replace(/\D/g,'');
+  if(code.length!==6){$('eErr').textContent='اكتب الـ 6 أرقام';return;}
+  $('eBtn').disabled=true;$('eErr').textContent='';
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:enrollFactorId,code});
+    if(error)throw error;
+    toast('✓ تم ربط تطبيق المصادقة');
+    if(enrollExtra){show('vApp');openSecurity();}else await route();
+  }catch(err){$('eErr').textContent='الكود غلط أو انتهى — جرّب الكود الجديد';}
+  $('eBtn').disabled=false;
+});
+
+$('mfaForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const code=$('mCode').value.replace(/\D/g,'');
+  if(code.length!==6){$('mErr').textContent='اكتب الـ 6 أرقام';return;}
+  $('mBtn').disabled=true;$('mErr').textContent='';
+  try{
+    const {data:list,error:le}=await sb.auth.mfa.listFactors();
+    if(le)throw le;
+    const factors=(list.totp||[]).filter(f=>f.status==='verified');
+    let ok=false;
+    for(const f of factors){   // any linked device's code works
+      const {error}=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code});
+      if(!error){ok=true;break;}
+    }
+    if(!ok)throw new Error('bad');
+    $('mCode').value='';
+    await route();
+  }catch(err){$('mErr').textContent='الكود غلط أو انتهى — جرّب الكود الجديد';}
+  $('mBtn').disabled=false;
+});
+
+async function signOut(){await sb.auth.signOut();closeEditor(true);closeSecurity();show('vLogin');}
+
+async function openSecurity(){
+  $('vSec').classList.remove('hidden');
+  const {data}=await sb.auth.mfa.listFactors();
+  const fs=(data?.totp||[]).filter(f=>f.status==='verified');
+  $('secList').innerHTML=fs.map(f=>'<div class="factor"><span>📱 '+esc(f.friendly_name||'Authenticator')+'</span>'+
+    (fs.length>1?'<button class="btn bad" style="padding:6px 10px" onclick="removeFactor(\''+f.id+'\')">إزالة</button>':'<span class="muted">الجهاز الوحيد</span>')+'</div>').join('')||'<div class="muted">لا يوجد</div>';
+}
+function closeSecurity(){$('vSec').classList.add('hidden');}
+async function removeFactor(id){
+  if(!confirm('إزالة الجهاز ده؟ مش هيقدر يدخلك تاني.'))return;
+  const {error}=await sb.auth.mfa.unenroll({factorId:id});
+  if(error){toast('تعذّر الإزالة: '+error.message,true);return;}
+  await sb.auth.refreshSession();
+  toast('اتشال الجهاز');openSecurity();
+}
+
+// ================= data =================
+function friendlyErr(e){
+  const m=(e&&e.message)||String(e);
+  if(/row-level security|permission|JWT|401|403/i.test(m))return 'الجلسة انتهت — سجّل دخول تاني';
+  return m;
+}
+async function loadAll(){
+  const [c,t,p]=await Promise.all([
+    sb.from('catalog_categories').select('*').order('sort_order'),
+    sb.from('catalog_tools').select('*').order('sort_order'),
+    sb.from('catalog_plans').select('*').order('sort_order')
+  ]);
+  const err=c.error||t.error||p.error;
+  if(err){toast('تعذّر التحميل: '+friendlyErr(err),true);return;}
+  CATS=c.data;TOOLS=t.data;PLANS=p.data;
+  renderChips();renderGrid();
+}
+function plansOf(id){return PLANS.filter(p=>p.tool_id===id);}
+function renderChips(){
+  const all=[{key:'all',name_ar:'الكل'}].concat(CATS);
+  $('chips').innerHTML=all.map(c=>'<button class="chip'+(curCat===c.key?' on':'')+'" onclick="curCat=\''+c.key+'\';renderChips();renderGrid()">'+esc(c.name_ar)+'</button>').join('')
+    +'<button class="chip'+(curCat==='__off'?' on':'')+'" onclick="curCat=\'__off\';renderChips();renderGrid()">🔴 المتوقفة</button>';
+}
+function renderGrid(){
+  $('sAll').textContent=TOOLS.length;
+  $('sOn').textContent=TOOLS.filter(t=>t.active).length;
+  $('sOff').textContent=TOOLS.filter(t=>!t.active).length;
+  const q=$('q').value.trim().toLowerCase();
+  const list=TOOLS.filter(t=>(curCat==='all'||(curCat==='__off'?!t.active:t.category_key===curCat))&&(!q||t.name.toLowerCase().includes(q)));
+  if(!list.length){$('grid').innerHTML='<div class="empty">مفيش أدوات</div>';return;}
+  $('grid').innerHTML=list.map(t=>{
+    const ps=plansOf(t.id).filter(p=>p.active);
+    const priced=ps.filter(p=>p.price!=null);
+    const pr=priced.length?'<div class="pr">'+(priced.length>1?'من ':'')+fmt(Math.min(...priced.map(p=>+p.price)))+' ج.م</div>':'<div class="pr wa">السعر على الواتساب</div>';
+    const logo=t.logo_url?'<img class="logo" loading="lazy" src="'+esc(logoSrc(t.logo_url))+'" alt="">':'<div class="logo-t" style="background:'+esc(t.logo_bg||'#7C4DFF')+'">'+esc(t.logo_text||t.name.slice(0,2))+'</div>';
+    const hidden=plansOf(t.id).length-ps.length;
+    return '<div class="card'+(t.active?'':' off')+'" onclick="openEditor(\''+t.id+'\')">'+
+      '<span class="badge">'+(t.active?'شغالة':'متوقفة')+'</span>'+
+      '<label class="tg sw" onclick="event.stopPropagation()"><input type="checkbox"'+(t.active?' checked':'')+' onchange="quickToggle(\''+t.id+'\',this)"><span></span></label>'+
+      logo+'<div class="nm">'+esc(t.name)+'</div>'+pr+
+      '<div class="meta">'+ps.length+' باقة'+(hidden?' · '+hidden+' مخفية':'')+'</div></div>';
+  }).join('');
+}
+async function quickToggle(id,el){
+  const t=TOOLS.find(x=>x.id===id);const v=el.checked;
+  if(v&&!plansOf(id).some(p=>p.active)){el.checked=false;toast('الأداة دي مفيهاش باقات ظاهرة — افتحها وضيف باقة الأول',true);return;}
+  t.active=v;renderGrid();
+  const {error}=await sb.from('catalog_tools').update({active:v}).eq('id',id);
+  if(error){t.active=!v;renderGrid();toast('ما اتحفظش: '+friendlyErr(error),true);return;}
+  toast(v?'✓ الأداة ظاهرة في الموقع':'⛔ الأداة اتقفلت ومش هتظهر في الموقع');
+}
+
+// ================= editor =================
+function openEditor(id){
+  const t=id?TOOLS.find(x=>x.id===id):null;
+  ed=t?Object.assign({},t):{id:null,key:'',name:'',category_key:(curCat!=='all'&&curCat!=='__off'?curCat:(CATS[0]||{}).key),active:true,logo_url:'',logo_text:'',logo_bg:''};
+  edPlans=t?plansOf(t.id).map(p=>Object.assign({},p)):[];
+  edLogoFile=null;edLogoUrl=logoSrc(ed.logo_url||'');
+  $('edTitle').textContent=t?t.name:'أداة جديدة';
+  $('edName').value=ed.name;
+  $('edCat').innerHTML=CATS.map(c=>'<option value="'+esc(c.key)+'"'+(c.key===ed.category_key?' selected':'')+'>'+esc(c.name_ar)+(c.active?'':' (قسم مقفول)')+'</option>').join('');
+  $('edActive').checked=!!ed.active;activeHint();
+  renderLogo();renderPlans();
+  $('vEdit').classList.remove('hidden');$('vEdit').scrollTop=0;
+  document.body.style.overflow='hidden';
+  if(!t)addPlan();
+}
+function closeEditor(force){
+  if(!force&&!$('vEdit').classList.contains('hidden')&&isDirty()&&!confirm('فيه تعديلات مش محفوظة. تخرج من غير حفظ؟'))return;
+  $('vEdit').classList.add('hidden');document.body.style.overflow='';ed=null;
+}
+function isDirty(){
+  if(!ed)return false;
+  if(edLogoFile)return true;
+  const t=ed.id?TOOLS.find(x=>x.id===ed.id):null;
+  readForm();
+  if(!t)return !!(ed.name||edPlans.some(p=>p.duration_ar||p.price));
+  if(t.name!==ed.name||t.category_key!==ed.category_key||t.active!==ed.active)return true;
+  const orig=plansOf(t.id);
+  if(edPlans.some(p=>p._new&&!p._deleted)||edPlans.some(p=>p._deleted&&!p._new))return true;
+  return edPlans.some(p=>{const o=orig.find(x=>x.id===p.id);return o&&['duration_ar','duration_en','short_ar','short_en','note_ar','note_en','usd_unit','active'].some(k=>(o[k]??'')!==(p[k]??''))||o&&(num(o.price)!==num(p.price)||num(o.usd)!==num(p.usd));});
+}
+function num(v){return v===''||v==null?null:Number(v);}
+function activeHint(){$('edActiveHint').textContent=$('edActive').checked?'العميل شايفها':'مقفولة — مش هتظهر للعميل';}
+function renderLogo(){
+  const src=edLogoUrl;
+  $('edLogo').innerHTML=src?'<img src="'+esc(src)+'" alt="">':'<span class="muted">مفيش لوجو</span>';
+}
+function pickLogo(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)){toast('الصيغة مش مدعومة',true);return;}
+  if(f.size>1024*1024){toast('الصورة أكبر من 1MB — صغّرها وجرّب تاني',true);return;}
+  edLogoFile=f;
+  if(edLogoUrl&&edLogoUrl.startsWith('blob:'))URL.revokeObjectURL(edLogoUrl);
+  edLogoUrl=URL.createObjectURL(f);renderLogo();
+  toast('اللوجو هيتغير لما تدوس حفظ');
+}
+function addPlan(){
+  readForm();
+  edPlans.push({id:'new_'+Math.random().toString(36).slice(2),_new:true,duration_ar:'',duration_en:'',price:null,usd:null,usd_unit:null,short_ar:null,short_en:null,note_ar:null,note_en:null,active:true,sort_order:(edPlans.length?Math.max(...edPlans.map(p=>p.sort_order||0))+1:0)});
+  renderPlans();
+  const last=document.querySelector('#edPlans .plan:last-child input');if(last)last.focus();
+}
+function renderPlans(){
+  const vis=edPlans.filter(p=>!p._deleted);
+  $('edPlans').innerHTML=vis.length?vis.map(p=>{
+    const i=edPlans.indexOf(p);
+    return '<div class="plan'+(p.active?'':' hid')+'" data-i="'+i+'">'+
+      '<div class="plan-top"><div class="ttl">'+(esc(p.duration_ar)||'باقة جديدة')+'</div>'+
+      '<span class="plan-tag">'+(p.active?'ظاهرة':'مخفية')+'</span>'+
+      '<label class="tg"><input type="checkbox" data-k="active"'+(p.active?' checked':'')+' onchange="readForm();renderPlans()"><span></span></label></div>'+
+      '<div class="row2"><div><label class="f">المدة (عربي)</label><input data-k="duration_ar" dir="auto" maxlength="80" value="'+esc(p.duration_ar)+'" placeholder="مثال: شهر"></div>'+
+      '<div><label class="f">المدة (English)</label><input data-k="duration_en" dir="ltr" maxlength="80" value="'+esc(p.duration_en)+'" placeholder="1 month"></div></div>'+
+      '<div class="row2"><div><label class="f">السعر بالجنيه</label><input data-k="price" inputmode="decimal" dir="ltr" value="'+esc(p.price??'')+'" placeholder="فاضي = واتساب"></div>'+
+      '<div><label class="f">السعر بالدولار</label><input data-k="usd" inputmode="decimal" dir="ltr" value="'+esc(p.usd??'')+'" placeholder="اختياري"></div></div>'+
+      '<details><summary>تفاصيل إضافية (اسم مختصر، ملاحظة، وحدة الدولار)</summary>'+
+      '<div class="row2"><div><label class="f">اسم مختصر (عربي)</label><input data-k="short_ar" dir="auto" value="'+esc(p.short_ar??'')+'"></div>'+
+      '<div><label class="f">اسم مختصر (English)</label><input data-k="short_en" dir="ltr" value="'+esc(p.short_en??'')+'"></div></div>'+
+      '<div class="row2"><div><label class="f">ملاحظة (عربي)</label><input data-k="note_ar" dir="auto" value="'+esc(p.note_ar??'')+'"></div>'+
+      '<div><label class="f">ملاحظة (English)</label><input data-k="note_en" dir="ltr" value="'+esc(p.note_en??'')+'"></div></div>'+
+      '<label class="f">وحدة الدولار (بدل "دولار" — مثال: سينت)</label><input data-k="usd_unit" dir="auto" maxlength="20" value="'+esc(p.usd_unit??'')+'">'+
+      '</details>'+
+      (p._new?'<button class="del" onclick="dropNewPlan('+i+')">🗑️ شيل الباقة الجديدة دي</button>':'')+
+      '</div>';
+  }).join(''):'<div class="muted" style="margin-top:10px">مفيش باقات — دوس "+ باقة جديدة"</div>';
+}
+function dropNewPlan(i){readForm();edPlans[i]._deleted=true;renderPlans();}
+function readForm(){
+  if(!ed)return;
+  ed.name=$('edName').value.trim();ed.category_key=$('edCat').value;ed.active=$('edActive').checked;
+  document.querySelectorAll('#edPlans .plan').forEach(el=>{
+    const p=edPlans[+el.dataset.i];
+    el.querySelectorAll('[data-k]').forEach(inp=>{
+      const k=inp.dataset.k;
+      if(k==='active')p.active=inp.checked;
+      else if(k==='price'||k==='usd'){const v=inp.value.trim().replace(/,/g,'');p[k]=v===''?null:v;}
+      else p[k]=inp.value.trim()||(k==='duration_ar'||k==='duration_en'?'':null);
+    });
+  });
+}
+function slug(name){
+  let s=name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'tool';
+  let k=s,n=2;while(TOOLS.some(t=>t.key===k))k=s+'_'+(n++);
+  return k;
+}
+async function uploadLogo(key){
+  const f=edLogoFile;
+  const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/svg+xml':'svg'}[f.type];
+  const path=key+'-'+Date.now()+'.'+ext;
+  const {error}=await sb.storage.from('tool-logos').upload(path,f,{contentType:f.type,cacheControl:'31536000',upsert:false});
+  if(error)throw new Error('رفع اللوجو فشل: '+error.message);
+  return sb.storage.from('tool-logos').getPublicUrl(path).data.publicUrl;
+}
+async function saveTool(){
+  readForm();
+  // ---- validation ----
+  if(!ed.name){toast('اكتب اسم الأداة',true);$('edName').focus();return;}
+  if(TOOLS.some(t=>t.id!==ed.id&&t.name.trim().toLowerCase()===ed.name.toLowerCase())){toast('فيه أداة تانية بنفس الاسم',true);return;}
+  const live=edPlans.filter(p=>!p._deleted);
+  for(const p of live){
+    if(!p.duration_ar){toast('فيه باقة من غير مدة — اكتب المدة أو شيلها',true);return;}
+    for(const k of ['price','usd']){
+      if(p[k]!=null&&!(Number(p[k])>0)){toast('السعر لازم يكون رقم أكبر من صفر ('+p.duration_ar+')',true);return;}
+    }
+  }
+  if(ed.active&&!live.some(p=>p.active)){toast('الأداة الظاهرة لازم يكون فيها باقة ظاهرة واحدة على الأقل',true);return;}
+  const btn=$('edSave');btn.disabled=true;btn.textContent='جاري الحفظ...';
+  try{
+    const isNew=!ed.id;
+    const key=isNew?slug(ed.name):ed.key;
+    let logo_url=ed.logo_url||null;
+    if(edLogoFile)logo_url=await uploadLogo(key);
+    const row={name:ed.name,category_key:ed.category_key,active:ed.active,logo_url};
+    let toolId=ed.id;
+    if(isNew){
+      row.key=key;row.sort_order=TOOLS.length?Math.max(...TOOLS.map(t=>t.sort_order||0))+1:0;
+      if(!logo_url){row.logo_text=ed.name.replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'?';row.logo_bg='#7C4DFF';}
+      const {data,error}=await sb.from('catalog_tools').insert(row).select().single();
+      if(error)throw error;toolId=data.id;
+    }else{
+      const {error}=await sb.from('catalog_tools').update(row).eq('id',toolId);
+      if(error)throw error;
+    }
+    const clean=p=>({duration_ar:p.duration_ar,duration_en:p.duration_en||'',price:num(p.price),usd:num(p.usd),usd_unit:p.usd_unit||null,
+      short_ar:p.short_ar||null,short_en:p.short_en||null,note_ar:p.note_ar||null,note_en:p.note_en||null,active:!!p.active,sort_order:p.sort_order||0});
+    const ins=live.filter(p=>p._new).map(p=>Object.assign(clean(p),{tool_id:toolId}));
+    if(ins.length){const {error}=await sb.from('catalog_plans').insert(ins);if(error)throw error;}
+    for(const p of live.filter(p=>!p._new)){
+      const {error}=await sb.from('catalog_plans').update(clean(p)).eq('id',p.id);if(error)throw error;
+    }
+    edLogoFile=null;
+    await loadAll();
+    toast('✓ اتحفظ — الموقع اتحدث');
+    closeEditor(true);
+  }catch(err){toast('ما اتحفظش: '+friendlyErr(err),true);}
+  btn.disabled=false;btn.textContent='💾 حفظ';
+}
+function previewTool(){
+  if(!ed||!ed.id){toast('احفظ الأداة الأول وبعدين اعمل معاينة',true);return;}
+  const t=TOOLS.find(x=>x.id===ed.id);
+  if(!t.active){toast('الأداة متوقفة — شغّلها واحفظ عشان تظهر في المعاينة',true);return;}
+  if(isDirty())toast('المعاينة بتعرض آخر نسخة محفوظة');
+  window.open('../?tool='+encodeURIComponent(t.key),'_blank','noopener');
+}
+
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')show('vLogin');});
+route();
+</script>
+</body>
+</html>

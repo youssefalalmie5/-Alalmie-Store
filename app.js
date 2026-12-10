@@ -1269,10 +1269,13 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault();
   deferredPrompt = e;
-  if(!isInstallDismissed()){
+  if(!isInstallDismissed() && !isStandalone()){
     document.getElementById('installBanner').style.display = 'flex';
   }
 });
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
 
 function installApp(){
   if(deferredPrompt){
@@ -1308,10 +1311,16 @@ function isInstallDismissed(){
 }
 
 // Show install banner after 3 seconds for iOS/non-PWA
-setTimeout(function(){
-  if(!isInstallDismissed() && !window.matchMedia('(display-mode: standalone)').matches){
-    document.getElementById('installBanner').style.display = 'flex';
-  }
+// (skipped when already running as the installed app, or when the app is already installed on this device)
+setTimeout(async function(){
+  if(isInstallDismissed() || isStandalone()) return;
+  try{
+    if(navigator.getInstalledRelatedApps){
+      const apps = await navigator.getInstalledRelatedApps();
+      if(apps && apps.length) return;
+    }
+  }catch(e){}
+  document.getElementById('installBanner').style.display = 'flex';
 }, 3000);
 
 // Customer accounts and order history
