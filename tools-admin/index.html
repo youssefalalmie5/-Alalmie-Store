@@ -127,7 +127,10 @@ ol.steps{padding-right:18px;color:var(--dim);font-size:13px;margin-top:8px}
     <input id="lUser" name="username" autocomplete="username" dir="ltr" required>
     <label class="f" for="lPass">كلمة السر</label>
     <input id="lPass" name="password" type="password" autocomplete="current-password" dir="ltr" required>
-    <button class="btn main block" style="margin-top:16px" id="lBtn">دخول</button>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;cursor:pointer">
+      <input type="checkbox" id="lRemember" checked style="width:20px;height:20px;accent-color:var(--main)"> تذكرني على الجهاز ده
+    </label>
+    <button class="btn main block" style="margin-top:14px" id="lBtn">دخول</button>
     <div class="err" id="lErr"></div>
   </form>
 </div>
@@ -256,7 +259,16 @@ ol.steps{padding-right:18px;color:var(--dim);font-size:13px;margin-top:8px}
 <script>
 const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
-const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'alalmie_catalog_admin'}});
+// "Remember me" (on by default): keep the session on this device (localStorage, survives closing the
+// app and every site update) — off: keep it only until the app/tab is closed (sessionStorage)
+const REMEMBER_KEY='alalmie_admin_remember';
+const rememberOn=()=>localStorage.getItem(REMEMBER_KEY)!=='0';
+const authStore={
+  getItem:k=>localStorage.getItem(k)??sessionStorage.getItem(k),
+  setItem:(k,v)=>{const keep=rememberOn();(keep?localStorage:sessionStorage).setItem(k,v);(keep?sessionStorage:localStorage).removeItem(k);},
+  removeItem:k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);}
+};
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'alalmie_catalog_admin',storage:authStore}});
 
 let CATS=[],TOOLS=[],PLANS=[],curCat='all';
 let ed=null;            // tool being edited: {id,key,name,category_key,active,logo_url,...}
@@ -287,6 +299,7 @@ $('loginForm').addEventListener('submit',async e=>{
   const btn=$('lBtn');btn.disabled=true;$('lErr').textContent='';
   try{
     const u=$('lUser').value.trim(),p=$('lPass').value;
+    localStorage.setItem(REMEMBER_KEY,$('lRemember').checked?'1':'0');
     let email=u;
     if(!u.includes('@')){
       const {data,error}=await sb.rpc('admin_login_email',{p_username:u});
@@ -595,6 +608,7 @@ function previewTool(){
   window.open('../?tool='+encodeURIComponent(t.key),'_blank','noopener');
 }
 
+$('lRemember').checked=rememberOn();
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')show('vLogin');});
 route();
 </script>
