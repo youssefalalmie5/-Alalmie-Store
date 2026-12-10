@@ -97,6 +97,7 @@ function _nk(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
 function _esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // ---- catalog: categories, tools, plans and logos all come from the admin panel (Supabase catalog_* tables) ----
 const CATALOG_CACHE='alalmie_catalog_v1';
+let _catalogReadyRes;const catalogReady=new Promise(r=>_catalogReadyRes=r); // resolves once tools are on screen (or loading gave up)
 function toolIcHtml(t){
   if(t.logo)return `<img class="tool-ic" src="${_esc(t.logo)}" alt="${_esc(t.name)}" loading="lazy">`;
   if(t.logoText)return `<div class="tool-ic-emoji" style="background:${_esc(t.logoBg||'#7C4DFF')};color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center">${_esc(t.logoText)}</div>`;
@@ -132,23 +133,30 @@ function renderCatsAny(){
 }
 async function loadCatalog(){
   // show the last copy instantly (also covers a failed request), then refresh from the server
+  let cachedStr='';
   try{
-    const c=JSON.parse(localStorage.getItem(CATALOG_CACHE)||'null');
-    if(c&&c.tools&&c.tools.length){applyCatalog(c);sbLoaded=true;renderCatsAny();filterTools();}
-  }catch(e){}
+    cachedStr=localStorage.getItem(CATALOG_CACHE)||'';
+    const c=cachedStr?JSON.parse(cachedStr):null;
+    if(c&&c.tools&&c.tools.length){applyCatalog(c);sbLoaded=true;renderCatsAny();filterTools();_catalogReadyRes();}
+    else cachedStr='';
+  }catch(e){cachedStr='';}
   const [cats,tools,plans]=await Promise.all([
     sbGet('catalog_categories?select=key,name_ar,name_en,sort_order,active&active=eq.true&order=sort_order'),
     sbGet('catalog_tools?select=id,key,name,category_key,logo_url,logo_text,logo_bg,sort_order,active&active=eq.true&order=sort_order'),
     sbGet('catalog_plans?select=id,tool_id,duration_ar,duration_en,short_ar,short_en,note_ar,note_en,price,usd,usd_unit,sort_order,active&active=eq.true&order=sort_order')
   ]);
+  let changed=!cachedStr;
   if(tools.length){
-    const data={cats,tools,plans};
-    applyCatalog(data);
-    try{localStorage.setItem(CATALOG_CACHE,JSON.stringify(data));}catch(e){}
+    const freshStr=JSON.stringify({cats,tools,plans});
+    if(freshStr!==cachedStr){
+      changed=true;
+      applyCatalog({cats,tools,plans});
+      try{localStorage.setItem(CATALOG_CACHE,freshStr);}catch(e){}
+    }
   }
   sbLoaded=true;
-  renderCatsAny();
-  filterTools();
+  if(changed){renderCatsAny();filterTools();} // nothing new from the admin = no second redraw
+  _catalogReadyRes();
   // ?tool=<key> opens that tool directly (used by the admin "preview" button)
   const want=new URLSearchParams(location.search).get('tool');
   if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;setTimeout(()=>selectTool(want),300);}
@@ -567,7 +575,9 @@ ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 // shrink the screenshot, upload it to Supabase Storage (bucket "proofs") and return its public link
 async function uploadProof(file){
   const blob=await shrinkImage(file);
-  const name=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+  // long random name: the link works for whoever has it, but can't be guessed
+  const rnd=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const name=Date.now()+'-'+rnd+'.jpg';
   const r=await fetch(SB_URL+'/storage/v1/object/proofs/'+name,{method:'POST',
     headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});
   if(!r.ok)throw new Error('upload '+r.status+' '+await r.text().catch(()=>''));
@@ -1225,26 +1235,35 @@ function toggleLang(){
     skip.remove();
   }
 
-  // 1) loading bar fills
+  // 1) loading bar fills while the tools (and the first logos) arrive
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    fill.style.transition='width .5s ease-out';
-    fill.style.width='100%';
+    fill.style.transition='width .6s ease-out';
+    fill.style.width='70%';
   }));
-  later(()=>{bar.style.opacity='0';},500);
-
-  // 2) logo and name rise to their place, the dark cover fades away
-  later(()=>{
-    const tr='transform .45s cubic-bezier(.65,0,.25,1)';
-    [logo,title].forEach(el=>{if(el){el.style.transition=tr;el.style.transform='translate(0px,0px) scale(1)';}});
-    overlay.style.background='transparent';
-    document.body.classList.remove('intro-on');
-  },550);
-
-  // 3) tools start lining up
-  later(()=>{
-    const n=gatherTools();
-    later(finish,Math.min(n*12,350)+450);
-  },900);
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  function firstLogos(){
+    const imgs=grid?[...grid.querySelectorAll('.tool-card img')].slice(0,12):[];
+    return Promise.race([Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())),wait(1500)]);
+  }
+  const ready=Promise.race([catalogReady.then(firstLogos),wait(3000)]); // never wait more than 3s
+  Promise.all([ready,wait(550)]).then(()=>{
+    if(ended)return;
+    fill.style.transition='width .2s ease-out';
+    fill.style.width='100%';
+    later(()=>{bar.style.opacity='0';},200);
+    // 2) logo and name rise to their place, the dark cover fades away
+    later(()=>{
+      const tr='transform .45s cubic-bezier(.65,0,.25,1)';
+      [logo,title].forEach(el=>{if(el){el.style.transition=tr;el.style.transform='translate(0px,0px) scale(1)';}});
+      overlay.style.background='transparent';
+      document.body.classList.remove('intro-on');
+    },250);
+    // 3) tools start lining up
+    later(()=>{
+      const n=gatherTools();
+      later(finish,Math.min(n*12,350)+450);
+    },600);
+  });
 
   skip.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();finish();});
   skip.addEventListener('pointerdown',function(e){e.stopPropagation();swallowClick=true;setTimeout(function(){swallowClick=false;},450);finish();});
