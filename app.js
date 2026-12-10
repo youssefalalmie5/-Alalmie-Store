@@ -1913,3 +1913,69 @@ document.addEventListener('pointerdown',_armGuard,true);
     return r;
   };
 })();
+
+/* ===== Pull Cord Lamp — theme toggle ===== */
+(function initLamp(){
+  const root=document.documentElement;
+  const lamp=document.getElementById('lampWidget');
+  const bead=document.getElementById('lampBead');
+  const hint=document.getElementById('lampHint');
+  const flash=document.getElementById('themeFlash');
+  if(!lamp||!bead)return;
+  let isOn=false,pullY=0,startY=0,dragging=false;
+
+  function setTheme(on){
+    isOn=on;
+    bead.setAttribute('aria-checked',String(on));
+    lamp.toggleAttribute('data-on',on);
+    root.dataset.theme=on?'light':'dark';
+    if(hint)hint.textContent=on?'وضع فاتح':'وضع داكن';
+    if(flash){flash.classList.add('on');setTimeout(()=>flash.classList.remove('on'),200);}
+    try{localStorage.setItem('alalmie-theme',on?'light':'dark');}catch(e){}
+  }
+
+  function animatePull(cb){
+    lamp.style.setProperty('--pull','22px');
+    lamp.style.setProperty('--cord','.74');
+    setTimeout(()=>{lamp.style.setProperty('--pull','0px');lamp.style.setProperty('--cord','.52');if(cb)cb();},180);
+  }
+
+  function onStart(e){
+    dragging=true;
+    startY=(e.touches?e.touches[0].clientY:e.clientY);
+    pullY=0;bead.style.transition='none';
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onEnd);
+    document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('touchend',onEnd);
+  }
+  function onMove(e){
+    if(!dragging)return;
+    e.preventDefault();
+    const y=(e.touches?e.touches[0].clientY:e.clientY);
+    pullY=Math.max(0,Math.min(40,y-startY));
+    lamp.style.setProperty('--pull',pullY+'px');
+    lamp.style.setProperty('--cord',String((52+pullY)/100));
+  }
+  function onEnd(){
+    if(!dragging)return;
+    dragging=false;
+    document.removeEventListener('mousemove',onMove);
+    document.removeEventListener('mouseup',onEnd);
+    document.removeEventListener('touchmove',onMove);
+    document.removeEventListener('touchend',onEnd);
+    bead.style.transition='';
+    const pulled=pullY>16;
+    lamp.style.setProperty('--pull','0px');
+    lamp.style.setProperty('--cord','.52');
+    if(pulled){setTheme(!isOn);if(navigator.vibrate)navigator.vibrate(15);}
+    pullY=0;
+  }
+
+  bead.addEventListener('mousedown',onStart);
+  bead.addEventListener('touchstart',onStart,{passive:true});
+  bead.addEventListener('click',function(e){if(e.detail===0)animatePull(()=>setTheme(!isOn));});
+  bead.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();animatePull(()=>setTheme(!isOn));}});
+
+  try{if(localStorage.getItem('alalmie-theme')==='light')setTheme(true);}catch(e){}
+})();

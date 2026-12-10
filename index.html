@@ -38,6 +38,17 @@ window.__catalogReq=(function(){try{
 <body>
 <div id="intro"><div id="inBar"><i></i></div></div>
 <button id="introSkip" type="button">تخطي</button>
+<div class="theme-flash" id="themeFlash"></div>
+<div class="lamp-wrap" id="lampWrap">
+  <div class="lamp-widget" id="lampWidget">
+    <span class="lamp-light" aria-hidden="true"></span>
+    <span class="lamp-shade" aria-hidden="true"></span>
+    <span class="lamp-bulb" aria-hidden="true"></span>
+    <span class="lamp-cord" aria-hidden="true"></span>
+    <button class="lamp-bead" id="lampBead" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع فاتح / داكن"></button>
+    <span class="lamp-hint" id="lampHint">وضع داكن</span>
+  </div>
+</div>
 
 <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
 <button class="account-btn" id="accountBtn" type="button" onclick="openAccount()">👤 حسابي</button>
