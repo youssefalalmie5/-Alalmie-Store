@@ -333,8 +333,8 @@ function buildPanel(){
           <div class="ev-field"><label class="field-label">${ar?'البريد الإلكتروني':'Email'}</label><input type="email" class="field-input" value="${accountEsc(otpEmail)}" placeholder="example@gmail.com" oninput="otpEmailChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="email" autocomplete="email"></div>
           <button type="button" class="ev-btn${otpSending?' ev-loading':''}" onclick="event.stopPropagation();sendOrderOtp()" ${otpSending?'disabled':''}>${otpSending?(ar?'جاري الإرسال...':'Sending...'):(ar?'ابعتلي الكود':'Send code')}</button>`;
       }else{
-        evBody=`<div class="ev-desc">${ar?'تم إرسال كود مكون من 8 أرقام على':'An 8-digit code was sent to'} <b dir="ltr">${accountEsc(otpEmail)}</b></div>
-          <div class="ev-field"><label class="field-label">${ar?'كود التأكيد':'Verification code'}</label><input type="text" class="field-input ev-code-input" value="${accountEsc(otpCodeInput)}" placeholder="00000000" oninput="otpCodeChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
+        evBody=`<div class="ev-desc">${ar?'تم إرسال كود مكون من 6 أرقام على':'A 6-digit code was sent to'} <b dir="ltr">${accountEsc(otpEmail)}</b></div>
+          <div class="ev-field"><label class="field-label">${ar?'كود التأكيد':'Verification code'}</label><input type="text" class="field-input ev-code-input" value="${accountEsc(otpCodeInput)}" placeholder="000000" oninput="otpCodeChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
           <button type="button" class="ev-btn ev-btn-confirm${otpVerifying?' ev-loading':''}" onclick="event.stopPropagation();verifyOrderOtp()" ${otpVerifying?'disabled':''}>${otpVerifying?(ar?'جاري التحقق...':'Verifying...'):(ar?'تأكيد الكود':'Verify code')}</button>
           <button type="button" class="ev-resend" onclick="event.stopPropagation();otpSent=false;renderModal()">${ar?'تغيير الإيميل أو إعادة إرسال':'Change email or resend'}</button>`;
       }
@@ -575,11 +575,13 @@ async function sendOrderOtp(){
   if(otpSending)return;
   otpSending=true;renderModal();
   try{
-    const token=accountSession?await accountToken():null;
-    const payload=accountSession?{action:'send_order_code'}:{action:'send_order_code',email:em};
-    const r=await fetch(STOREFRONT_API,{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});
+    const r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'send',email:em})});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(accountErrText(d.error||d.msg||d.message));
+    if(!r.ok){
+      if(d.error==='wait_before_resending')throw new Error(ar?'استنى شوية قبل ما تبعت تاني':'Wait before resending');
+      if(d.error==='hourly_limit')throw new Error(ar?'وصلت الحد الأقصى. حاول بعد ساعة':'Hourly limit reached. Try later');
+      throw new Error(ar?'تعذر إرسال الكود. حاول مرة أخرى':'Could not send code. Try again');
+    }
     otpSent=true;
     toast(ar?'تم إرسال الكود على الإيميل ✓':'Code sent to your email ✓');
   }catch(e){toast(e.message);}
@@ -590,15 +592,16 @@ async function verifyOrderOtp(){
   const ar=currentLang==='ar';
   const em=(otpEmail||'').trim().toLowerCase();
   const c=(otpCodeInput||'').trim();
-  if(!/^\d{8}$/.test(c))return toast(ar?'اكتب الكود (8 أرقام)':'Enter the 8-digit code');
+  if(!/^\d{6}$/.test(c))return toast(ar?'اكتب الكود (6 أرقام)':'Enter the 6-digit code');
   if(otpVerifying)return;
   otpVerifying=true;renderModal();
   try{
-    const token=accountSession?await accountToken():null;
-    const payload={action:'verify_order_code',code:c};
-    if(!accountSession)payload.email=em;
-    const d=await accountFunction(payload,token);
-    orderEmailToken=d.order_token||'';
+    const r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'verify',email:em,code:c})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){
+      if(d.error==='too_many_attempts')throw new Error(ar?'محاولات كتير. اطلب كود جديد':'Too many attempts. Request a new code');
+      throw new Error(ar?'الكود غلط أو منتهي. حاول تاني':'Invalid or expired code. Try again');
+    }
     await saveOrderAfterOtp();
   }catch(e){toast(e.message);otpVerifying=false;renderModal();}
 }
