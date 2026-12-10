@@ -744,6 +744,21 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 .copy-id-btn:active{transform:scale(.9)}
 .od-note{font-size:12px;color:var(--dim);margin:0}
 .order-done .copy-btn{width:100%;text-align:center;text-decoration:none;display:block;box-sizing:border-box}
+.ev-card{background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:20px 16px;display:grid;gap:14px;text-align:center}
+.ev-title{font-size:17px;font-weight:800;color:var(--bright)}
+.ev-desc{font-size:13.5px;color:var(--dim);line-height:1.6}
+.ev-desc b{color:var(--bright);direction:ltr;unicode-bidi:embed}
+.ev-field{display:grid;gap:4px;text-align:start}
+.ev-field .field-label{font-size:12px;color:var(--dim);font-weight:600}
+.ev-field .field-input{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--bright);outline:none;transition:border-color .2s;width:100%;box-sizing:border-box}
+.ev-field .field-input:focus{border-color:var(--blue)}
+.ev-code-input{font-size:24px!important;letter-spacing:8px;text-align:center;font-weight:700}
+.ev-btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.ev-btn:hover{opacity:.88}
+.ev-btn:disabled,.ev-btn.ev-loading{opacity:.55;cursor:not-allowed}
+.ev-btn-confirm{background:#22c55e}
+.ev-resend{background:none;border:none;color:var(--blue);font-size:13px;cursor:pointer;padding:4px;text-decoration:underline;opacity:.8}
+.ev-resend:hover{opacity:1}
 .offers-soon{text-align:center;display:grid;gap:8px;justify-items:center;padding:24px 14px}
 .offers-soon h3{margin:0}
 .os-ico{font-size:40px}

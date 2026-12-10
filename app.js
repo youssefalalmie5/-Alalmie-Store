@@ -517,6 +517,21 @@ function buildPanel(){
   if(stage==='details'){
     if(orderSuccess){
       payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
+    }else if(emailVerifyMode){
+      const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
+      const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
+      let evBody='';
+      if(!otpSent){
+        evBody=`<div class="ev-desc">${ar?'اكتب الإيميل بتاعك وهنبعتلك كود تأكيد':'Enter your email and we will send you a verification code'}</div>
+          <div class="ev-field"><label class="field-label">${ar?'البريد الإلكتروني':'Email'}</label><input type="email" class="field-input" value="${accountEsc(otpEmail)}" placeholder="example@gmail.com" oninput="otpEmailChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="email" autocomplete="email"></div>
+          <button type="button" class="ev-btn${otpSending?' ev-loading':''}" onclick="event.stopPropagation();sendOrderOtp()" ${otpSending?'disabled':''}>${otpSending?(ar?'جاري الإرسال...':'Sending...'):(ar?'ابعتلي الكود':'Send code')}</button>`;
+      }else{
+        evBody=`<div class="ev-desc">${ar?'تم إرسال كود مكون من 6 أرقام على':'A 6-digit code was sent to'} <b dir="ltr">${accountEsc(otpEmail)}</b></div>
+          <div class="ev-field"><label class="field-label">${ar?'كود التأكيد':'Verification code'}</label><input type="text" class="field-input ev-code-input" value="${accountEsc(otpCodeInput)}" placeholder="000000" oninput="otpCodeChanged(this.value)" onclick="event.stopPropagation()" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+          <button type="button" class="ev-btn ev-btn-confirm${otpVerifying?' ev-loading':''}" onclick="event.stopPropagation();verifyOrderOtp()" ${otpVerifying?'disabled':''}>${otpVerifying?(ar?'جاري التحقق...':'Verifying...'):(ar?'تأكيد الكود':'Verify code')}</button>
+          <button type="button" class="ev-resend" onclick="event.stopPropagation();otpSent=false;renderModal()">${ar?'تغيير الإيميل أو إعادة إرسال':'Change email or resend'}</button>`;
+      }
+      payBlock=`${chipsHtml}<div class="ev-card"><div class="ev-title">${ar?'تأكيد الطلب':'Confirm order'}</div>${evBody}</div>`;
     }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
@@ -615,7 +630,8 @@ async function verifyOrderCode(){
   }catch(e){toast(e.message);}
 }
 function goBackStage(){orderSuccess=null;
-  if(stage==='details'){ stage='pay'; resetOrderState(); clearProof(); slideDir=-1; }
+  if(emailVerifyMode){ resetOtpState(); slideDir=-1; renderModal(); return; }
+  if(stage==='details'){ stage='pay'; resetOrderState(); resetOtpState(); clearProof(); slideDir=-1; }
   else if(stage==='pay'){ stage='plan'; slideDir=-1; }
   clearRingMem(); renderModal();
 }
@@ -738,14 +754,52 @@ function shakeField(){
 }
 let orderSuccess=null;
 let transferRef='',proofHash='',orderEmail='',orderEmailSent=false,orderEmailVerified=false,orderEmailToken='',orderCodeVal='';
-async function continueOrder(){
-  if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
-  if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
-  // Email verification skipped — backend action not yet deployed
-  // if(!orderEmailVerified)return toast('أكد بريدك بالكود الأول');
+let emailVerifyMode=false,otpEmail='',otpSent=false,otpCodeInput='',otpSending=false,otpVerifying=false;
+const OTP_API=SB_URL+'/functions/v1/order-email-otp';
+function resetOtpState(){emailVerifyMode=false;otpEmail='';otpSent=false;otpCodeInput='';otpSending=false;otpVerifying=false;}
+function otpEmailChanged(v){otpEmail=v;}
+function otpCodeChanged(v){otpCodeInput=v;}
+
+async function sendOrderOtp(){
+  const ar=currentLang==='ar';
+  const em=(otpEmail||'').trim().toLowerCase();
+  if(!MAIL_RE.test(em))return toast(ar?'اكتب بريد إلكتروني صحيح':'Enter a valid email');
+  if(otpSending)return;
+  otpSending=true;renderModal();
+  try{
+    const r=await fetch(OTP_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({action:'send',email:em})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const msgs={wait_before_resending:ar?'استنى دقيقة قبل ما تطلب كود تاني':'Wait a minute before requesting another code',hourly_limit:ar?'وصلت الحد الأقصى — جرب بعد شوية':'Limit reached — try again later',invalid_email:ar?'البريد الإلكتروني مش صحيح':'Invalid email'};
+      throw new Error(msgs[d.error]||(ar?'مشكلة في إرسال الكود':'Could not send the code'));
+    }
+    otpSent=true;
+    toast(ar?'تم إرسال الكود على الإيميل ✓':'Code sent to your email ✓');
+  }catch(e){toast(e.message);}
+  finally{otpSending=false;renderModal();}
+}
+
+async function verifyOrderOtp(){
+  const ar=currentLang==='ar';
+  const em=(otpEmail||'').trim().toLowerCase();
+  const c=(otpCodeInput||'').trim();
+  if(!c||c.length<6)return toast(ar?'اكتب الكود المكون من 6 أرقام':'Enter the 6-digit code');
+  if(otpVerifying)return;
+  otpVerifying=true;renderModal();
+  try{
+    const r=await fetch(OTP_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({action:'verify',email:em,code:c})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const msgs={invalid_or_expired_code:ar?'الكود غلط أو انتهت صلاحيته':'Invalid or expired code',too_many_attempts:ar?'محاولات كتير — اطلب كود جديد':'Too many attempts — request a new code',missing_fields:ar?'اكتب الإيميل والكود':'Enter email and code'};
+      throw new Error(msgs[d.error]||(ar?'مشكلة في التحقق':'Verification failed'));
+    }
+    await saveOrderAfterOtp();
+  }catch(e){toast(e.message);otpVerifying=false;renderModal();}
+}
+
+async function saveOrderAfterOtp(){
+  const ar=currentLang==='ar';
   if(sending)return;sending=true;
-  const btn=document.querySelector('.inline-cta'),oldTxt=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent='جاري تسجيل الطلب...';}
   try{
     let proof='';if(proofFile){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
     const saved=await saveStoreOrder(proof);
@@ -758,6 +812,7 @@ _______________
 💰 *السعر:* ${fmtEgp(selectedPlan.price)} ج.م${selectedPlan.usd!=null?' | '+selectedPlan.usd+' دولار':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
+📧 *الإيميل:* ${otpEmail.trim()}
 ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
@@ -766,10 +821,21 @@ ${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
     orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link};
+    emailVerifyMode=false;
     renderModal();
-    toast('تم تسجيل طلبك رقم '+orderSuccess.ref+' ✓');
+    toast(ar?'تم تسجيل طلبك رقم '+orderSuccess.ref+' ✓':'Order '+orderSuccess.ref+' saved ✓');
   }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
-  finally{sending=false;if(btn){btn.disabled=false;btn.textContent=oldTxt;}}
+  finally{sending=false;otpVerifying=false;}
+}
+
+async function continueOrder(){
+  if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
+  if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
+  if(sending)return;
+  otpEmail=accountSession?.email||otpEmail||'';
+  emailVerifyMode=true;
+  otpSent=false;otpCodeInput='';
+  slideDir=1;renderModal();
 }
 
 // shrink the screenshot, upload it to Supabase Storage (bucket "proofs") and return its public link
@@ -1017,7 +1083,7 @@ function selectTool(id){
   setTimeout(filterToolsBase,600);
 }
 
-function resetOrderState(){ pendingOrderId=null; codeVal=''; }
+function resetOrderState(){ pendingOrderId=null; codeVal=''; resetOtpState(); }
 function selectPlanOpt(pid){
   const next=getPlans(selectedTool.name).find(p=>p.id===pid)||null;
   if(next&&(!selectedPlan||selectedPlan.id!==next.id)) resetOrderState();
