@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="preconnect" href="https://lbqgugoogcokmokdbyqx.supabase.co" crossorigin>
+<script>
+// start loading the tools right away, in parallel with app.js (app.js picks this up)
+window.__catalogReq=(function(){try{
+  var U='https://lbqgugoogcokmokdbyqx.supabase.co/rest/v1/',H={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc'};
+  var Q=['catalog_categories?select=key,name_ar,name_en,sort_order,active&active=eq.true&order=sort_order', 'catalog_tools?select=id,key,name,category_key,logo_url,logo_text,logo_bg,sort_order,active&active=eq.true&order=sort_order', 'catalog_plans?select=id,tool_id,duration_ar,duration_en,short_ar,short_en,note_ar,note_en,price,usd,usd_unit,sort_order,active&active=eq.true&order=sort_order'];
+  return Promise.all(Q.map(function(q){return fetch(U+q,{headers:H}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});}));
+}catch(e){return null;}})();
+</script>
 <meta name="description" content="العالمي Store — أدوات السوفت وير وتفعيل فوري. أسعار مميزة على أدوات الأنلوك والتفعيل والسكيماتك.">
 <meta name="keywords" content="أدوات سوفت وير, unlock tools, activation tools, schematic tools, العالمي, Alalmie Store">
 <meta name="author" content="العالمي Store">

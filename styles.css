@@ -267,6 +267,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 }
 .header h1{animation:elec 2.4s linear 1}
 /* Intro: stick man, bomb, explosion that blasts the tools */
+/* the intro flies cards in from outside the screen: never let that widen the page (phones zoom out / shift) */
+html{overflow-x:hidden}
+body{overflow-x:clip;max-width:100%}
 #intro{position:fixed;inset:0;z-index:1;pointer-events:none;background:#05050a;transition:background .9s ease}
 #inBar{position:fixed;left:50%;width:200px;height:4px;margin-left:-100px;border-radius:4px;background:rgba(168,85,247,.18);overflow:hidden;transition:opacity .3s ease;z-index:1}
 #inBar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#7c4dff,#C084FC);box-shadow:0 0 10px #A855F7}

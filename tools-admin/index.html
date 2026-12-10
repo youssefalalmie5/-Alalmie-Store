@@ -206,7 +206,7 @@ ol.steps{padding-right:18px;color:var(--dim);font-size:13px;margin-top:8px}
         <div class="logo-prev" id="edLogo"></div>
         <div>
           <button class="btn" onclick="document.getElementById('edFile').click()">📷 تغيير اللوجو</button>
-          <div class="muted" style="margin-top:6px">PNG / JPG / WEBP / SVG — اللوجو المربع بيبان أحسن</div>
+          <div class="muted" style="margin-top:6px">PNG / JPG / WEBP / SVG — بيتصغّر تلقائي. اللوجو المربع بيبان أحسن</div>
           <input type="file" id="edFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="pickLogo(this)">
         </div>
       </div>
@@ -460,9 +460,27 @@ function renderLogo(){
   const src=edLogoUrl;
   $('edLogo').innerHTML=src?'<img src="'+esc(src)+'" alt="">':'<span class="muted">مفيش لوجو</span>';
 }
-function pickLogo(inp){
-  const f=inp.files[0];inp.value='';if(!f)return;
+function shrinkLogo(f){
+  // logos show at ~64px: store a 256px WebP so the site stays fast (SVG is kept as is)
+  return new Promise((resolve,reject)=>{
+    const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{
+      const k=Math.min(1,256/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(b=>b?resolve(new File([b],'logo.webp',{type:'image/webp'})):reject(new Error('compress')),'image/webp',0.9);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('bad image'));};
+    img.src=u;
+  });
+}
+async function pickLogo(inp){
+  let f=inp.files[0];inp.value='';if(!f)return;
   if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)){toast('الصيغة مش مدعومة',true);return;}
+  if(f.type!=='image/svg+xml'){
+    if(f.size>8*1024*1024){toast('الصورة كبيرة قوي (أكتر من 8MB)',true);return;}
+    try{f=await shrinkLogo(f);}catch(e){toast('الصورة دي مش بتفتح — جرّب صورة تانية',true);return;}
+  }
   if(f.size>1024*1024){toast('الصورة أكبر من 1MB — صغّرها وجرّب تاني',true);return;}
   edLogoFile=f;
   if(edLogoUrl&&edLogoUrl.startsWith('blob:'))URL.revokeObjectURL(edLogoUrl);
