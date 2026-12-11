@@ -1547,6 +1547,7 @@ function _renderOffersContent(){
     :'<div class="offers-empty"><div class="oe-ico">🎁</div><h3>'+(ar?'مفيش عروض حالياً':'No offers right now')+'</h3><p>'+(ar?'بنجهّز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers. Check back soon.')+'</p></div>';
 }
 function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';}
+function goHome(){closeOffers();closeHelp();closeAccount();window.scrollTo({top:0,behavior:'smooth'});}
 function openAccountHistory(){
   closeStoreSocial();
   openAccount();
