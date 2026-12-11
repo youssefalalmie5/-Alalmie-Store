@@ -28,11 +28,40 @@ const PAYMENTS=[
 
 let selectedTool=null,selectedPay=null,activeCat='all',senderVal='',proofFile=null,proofUrl='',sending=false;
 let toolAccountType='',toolAccountUsername='',toolAccountEmail='';
+let discountCode='',discountAmount=0,discountValid=false,discountChecking=false;
+let activeOffer=null;
 function hasRegisterLink(id){return !!(TOOL_LINKS[id]&&TOOL_LINKS[id].register);}
 function needsAccountStage(){
   if(!selectedTool||selectedTool.id!=='unlocktool'||!selectedPlan)return false;
   const d=(selectedPlan.duration_ar||'')+' '+(selectedPlan.duration_en||'');
   return !/ساع|hour/i.test(d);
+}
+async function applyDiscount(){
+  const ar=currentLang==='ar';
+  const code=discountCode.trim().toUpperCase();
+  if(!code){toast(ar?'اكتب كود الخصم':'Enter discount code');return;}
+  discountChecking=true;renderModal();
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/discount_codes?code=eq.'+encodeURIComponent(code)+'&active=eq.true&select=id,code,discount_amount,max_uses,used_count,expires_at',{headers:{'apikey':SB_KEY}});
+    const data=await r.json();
+    if(!data.length){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود مش صحيح أو منتهي':'Invalid or expired code');return;}
+    const dc=data[0];
+    if(dc.expires_at&&new Date(dc.expires_at)<new Date()){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود منتهي':'Code expired');return;}
+    if(dc.max_uses!=null&&dc.used_count>=dc.max_uses){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود استُخدم الحد الأقصى':'Code usage limit reached');return;}
+    discountAmount=Number(dc.discount_amount)||0;
+    discountValid=true;discountChecking=false;renderModal();
+    toast(ar?'تم تطبيق الخصم ✓':'Discount applied ✓');
+  }catch(e){discountChecking=false;renderModal();toast(ar?'مشكلة في التحقق من الكود':'Error checking code');}
+}
+function removeDiscount(){discountCode='';discountAmount=0;discountValid=false;renderModal();}
+function getDiscountedPrice(){
+  if(!selectedPlan||!selectedPlan.price)return 0;
+  const p=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan.price);
+  return discountValid&&discountAmount>0?Math.max(0,p-discountAmount):p;
+}
+function getDisplayPrice(){
+  if(!selectedPlan)return null;
+  return activeOffer?Number(activeOffer.offer_price):Number(selectedPlan.price);
 }
 
 // بيانات الدفع لكل طريقة — املا الأرقام/العناوين الحقيقية هنا
@@ -358,8 +387,8 @@ function buildPanel(){
     }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
-      const priceTxt=selectedPlan?priceLabel(selectedPlan):'—';
-      const amtNum=selectedPlan&&selectedPlan.price!=null?fmtEgp(selectedPlan.price):'';
+      const priceTxt=selectedPlan?(activeOffer?fmtEgp(activeOffer.offer_price)+(ar?' ج.م':' EGP')+(activeOffer.offer_usd!=null?' | '+Number(activeOffer.offer_usd)+' $':''):priceLabel(selectedPlan)):'—';
+      const amtNum=selectedPlan&&selectedPlan.price!=null?fmtEgp(getDiscountedPrice()):'';
       const phoneBlock=orderEmailBlock(ar);
       const senderPlaceholder=selectedPay.id==='vodafone_cash'?(ar?'رقم التليفون المحوّل منه':'Phone you sent from'):(ar?'اليوزرنيم المحوّل منه':'Username you sent from');
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -367,7 +396,8 @@ function buildPanel(){
       const infoLines=info?info.split('\n').map(l=>{const m=l.match(/^.+?[:：]\s*(.+)$/);return m?`<div class="info-row"><span class="info-label">${accountEsc(l.replace(m[1],'').replace(/[:：]\s*$/,''))}</span><span class="info-value">${accountEsc(m[1])}</span></div>`:`<div class="info-row"><span class="info-value">${accountEsc(l)}</span></div>`;}).join(''):'';
       payBlock=`${chipsHtml}<div class="pay-card"><div class="pay-card-header"><span class="pay-method">📱 ${accountEsc(selectedPay.name)}</span>${amtNum?`<span class="pay-amount">${amtNum} ${ar?'ج.م':'EGP'}</span>`:''}</div><div class="pay-card-body">${infoLines}
         <div class="btn-row"><button type="button" class="btn-action" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)">📋 ${ar?'نسخ الرقم':'Copy number'}</button>${amtNum?`<button type="button" class="btn-action" onclick="event.stopPropagation();copyAmount(this)">💰 ${ar?'نسخ المبلغ':'Copy amount'}</button>`:''}</div>
-        <div class="dual-row">${proofHtml}<div class="sender-card"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div></div></div></div>${phoneBlock}
+        <div class="dual-row">${proofHtml}<div class="sender-card"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div></div></div></div>
+        <div class="discount-row">${discountValid?`<div class="discount-applied"><span>🎉 ${ar?'خصم':'Discount'}: -${fmtEgp(discountAmount)} ${ar?'ج.م':'EGP'}</span><button type="button" class="discount-rm" onclick="event.stopPropagation();removeDiscount()">✕</button></div><div class="discount-total">${ar?'الإجمالي بعد الخصم':'Total after discount'}: <b>${fmtEgp(getDiscountedPrice())} ${ar?'ج.م':'EGP'}</b></div>`:`<div class="discount-input-row"><input type="text" class="field-input discount-field" value="${(discountCode||'').replace(/"/g,'&quot;')}" placeholder="${ar?'كود الخصم':'Discount code'}" oninput="discountCode=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="discount-apply-btn${discountChecking?' dc-loading':''}" onclick="event.stopPropagation();applyDiscount()" ${discountChecking?'disabled':''}>${discountChecking?(ar?'...':'...'):(ar?'تطبيق':'Apply')}</button></div>`}</div>${phoneBlock}
         <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -386,16 +416,25 @@ function goNextStep(){
 function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
   const hasAcc=needsAccountStage()||stage==='account';
-  const stepCount=hasAcc?4:3;
+  let stepCount;
+  if(activeOffer){stepCount=hasAcc?3:2;}
+  else{stepCount=hasAcc?4:3;}
   const dots=top.querySelectorAll('.steps-track i');
   if(!top.querySelector('.steps-track')||dots.length!==stepCount){
     const iDots='<i></i>'.repeat(stepCount);
     top.innerHTML=`<div class="steps"><div class="steps-track"><div class="steps-line"></div>${iDots}</div><div class="steps-nav"><button type="button" class="sn-back" aria-label="Back" onclick="goBack()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="sn-next" aria-label="Next" onclick="goNextStep()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div></div>`;
   }
-  top.querySelector('.steps-line').style.setProperty('--f', stepIdx/(stepCount-1));
-  const _lb=hasAcc
-    ?(currentLang==='ar'?['المدة','الحساب','الدفع','التأكيد']:['Duration','Account','Payment','Confirm'])
-    :(currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm']);
+  top.querySelector('.steps-line').style.setProperty('--f', stepIdx/(Math.max(1,stepCount-1)));
+  let _lb;
+  if(activeOffer){
+    _lb=hasAcc
+      ?(currentLang==='ar'?['الحساب','الدفع','التأكيد']:['Account','Payment','Confirm'])
+      :(currentLang==='ar'?['الدفع','التأكيد']:['Payment','Confirm']);
+  }else{
+    _lb=hasAcc
+      ?(currentLang==='ar'?['المدة','الحساب','الدفع','التأكيد']:['Duration','Account','Payment','Confirm'])
+      :(currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm']);
+  }
   top.querySelectorAll('.steps-track i').forEach((d,i)=>d.setAttribute('data-label',_lb[i]));
   top.querySelectorAll('.steps-track i').forEach((d,i)=>{
     d.toggleAttribute('data-on', i<=stepIdx);
@@ -403,7 +442,7 @@ function updateFlow(stepIdx){
       if(slideDir||!d.hasAttribute('data-current')){ d.removeAttribute('data-current'); void d.offsetWidth; d.setAttribute('data-current',''); }
     }else d.removeAttribute('data-current');
   });
-  top.querySelector('.sn-back').disabled = stage==='plan';
+  top.querySelector('.sn-back').disabled = activeOffer?(stage==='pay'&&!hasAcc)||(stage==='account'):stage==='plan';
   top.querySelector('.sn-next').disabled = !((stage==='plan'&&selectedPlan)||(stage==='pay'&&selectedPay));
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
@@ -474,22 +513,24 @@ async function verifyOrderCode(){
 function goBackStage(){orderSuccess=null;
   if(emailVerifyMode){ resetOtpState(); slideDir=-1; renderModal(); return; }
   if(stage==='details'){ stage='pay'; resetOrderState(); resetOtpState(); clearProof(); slideDir=-1; }
-  else if(stage==='pay'){ stage=needsAccountStage()?'account':'plan'; slideDir=-1; }
-  else if(stage==='account'){ stage='plan'; toolAccountType=''; slideDir=-1; }
+  else if(stage==='pay'){ if(activeOffer&&!needsAccountStage()){closeTool();return;} stage=needsAccountStage()?'account':'plan'; slideDir=-1; }
+  else if(stage==='account'){ if(activeOffer){closeTool();return;} stage='plan'; toolAccountType=''; slideDir=-1; }
   clearRingMem(); renderModal();
 }
 
 // ---- order flow (saved in Supabase, confirmed with a code sent on WhatsApp) ----
 function openWaForCode(){
   const id8=pendingOrderId.slice(0,8).toUpperCase();
+  const _oprice=activeOffer?fmtEgp(activeOffer.offer_price):fmtEgp(selectedPlan.price);
+  const _ousd=activeOffer&&activeOffer.offer_usd!=null?activeOffer.offer_usd:selectedPlan.usd;
   const msg=`* طلب جديد — رقم ${id8}*
 _______________
 🛠️ *الأداة:* ${selectedTool.name}
 ⏱️ *المدة:* ${selectedPlan.duration_ar||selectedPlan.duration_en}
-💰 *السعر:* ${fmtEgp(selectedPlan.price)} ج.م${selectedPlan.usd!=null?' | '+selectedPlan.usd+' دولار':''}
+💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
-${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد'):''}${toolAccountType==='renew'&&toolAccountUsername?'\n👤 *يوزر الأداة:* '+toolAccountUsername.trim():''}${toolAccountType==='renew'&&toolAccountEmail?'\n📩 *إيميل الأداة:* '+toolAccountEmail.trim():''}
+${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد'):''}${toolAccountType==='renew'&&toolAccountUsername?'\n👤 *يوزر الأداة:* '+toolAccountUsername.trim():''}${toolAccountType==='renew'&&toolAccountEmail?'\n📩 *إيميل الأداة:* '+toolAccountEmail.trim():''}${discountValid&&discountAmount>0?'\n🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م':''}
 _______________
 ابعتلي الكود من فضلك عشان أأكد الطلب`;
   window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
@@ -649,17 +690,20 @@ async function saveOrderAfterOtp(){
   try{
     let proof='';if(proofFile){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
     const saved=await saveStoreOrder(proof);
+    if(discountValid&&discountCode){try{const dc=discountCode.trim().toUpperCase();await fetch(SB_URL+'/rest/v1/rpc/increment_discount_use',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({code_text:dc})});}catch(e){console.warn('discount increment failed',e);}}
     const now=new Date();
+    const _oprice=activeOffer?fmtEgp(activeOffer.offer_price):fmtEgp(selectedPlan.price);
+    const _ousd=activeOffer&&activeOffer.offer_usd!=null?activeOffer.offer_usd:selectedPlan.usd;
     const msg=`* طلب جديد — العالمي Store*
 _______________
 🧾 *رقم الطلب:* ${saved.order.order_id}
 🛠️ *الأداة:* ${selectedTool.name}
 ⏱️ *المدة:* ${selectedPlan.duration_ar||selectedPlan.duration_en}
-💰 *السعر:* ${fmtEgp(selectedPlan.price)} ج.م${selectedPlan.usd!=null?' | '+selectedPlan.usd+' دولار':''}
+💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
 📧 *الإيميل:* ${otpEmail.trim().toLowerCase()}
-${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
@@ -782,16 +826,22 @@ function renderModal(){
         :ringHtml(`event.stopPropagation();ringRun(this,'${selectedTool.id}','register')`,d[1].replace(/^\S+\s/,''),'alt','&#43;')).join(''):'';
   const lk=lkBtns?`<div class="dl-row">${lkBtns}</div>`:'';
   const hasAcc=needsAccountStage()||stage==='account';
-  const stepIdx=stage==='plan'?0:stage==='account'?1:stage==='pay'?(hasAcc?2:1):hasAcc?3:2;
+  let stepIdx;
+  if(activeOffer){stepIdx=stage==='account'?0:stage==='pay'?(hasAcc?1:0):(hasAcc?2:1);}
+  else{stepIdx=stage==='plan'?0:stage==='account'?1:stage==='pay'?(hasAcc?2:1):hasAcc?3:2;}
   updateFlow(stepIdx);
   const durTxt=selectedPlan?(ar0?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'';
   const durTxt0=durTxt;
-  const priceTxt=selectedPlan&&selectedPlan.price!=null?fmtEgp(selectedPlan.price)+(ar0?' جنيه':' EGP'):'';
+  const displayP=getDisplayPrice();
+  const priceTxt=displayP!=null?fmtEgp(displayP)+(ar0?' جنيه':' EGP'):'';
   const _arN=['٠','١','٢','٣','٤'];
-  const _sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};
+  let _sn;
+  if(activeOffer){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
+  else{_sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};}
   const sn=_sn[stage]||1;
-  const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='account'?(ar0?'٢. جديد ولا تجديد؟':'2. New or renewal?'):stage==='pay'?(ar0?_arN[sn]+'. اختار طريقة الدفع':sn+'. Choose payment method'):(ar0?_arN[sn]+'. حوّل وأكّد الطلب':sn+'. Transfer and confirm');
-  const sub=stage==='plan'?'':`<div class="tm-sub"><span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
+  const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='account'?(ar0?_arN[sn]+'. جديد ولا تجديد؟':sn+'. New or renewal?'):stage==='pay'?(ar0?_arN[sn]+'. اختار طريقة الدفع':sn+'. Choose payment method'):(ar0?_arN[sn]+'. حوّل وأكّد الطلب':sn+'. Transfer and confirm');
+  const offerTag=activeOffer?`<span class="tm-offer-tag">${ar0?'🔥 عرض':'🔥 Offer'}</span>`:'';
+  const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
   const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div></div>`;
   document.getElementById('tmBody').dataset.stage=stage;
   document.getElementById('tmBody').innerHTML=
@@ -902,13 +952,13 @@ function closeTool(){
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{tm.style.display='none';tm.classList.remove('closing');box.classList.remove('close-zoom');filterTools();},320);
   {const sb=document.getElementById('summaryBox');if(sb)sb.style.display='none';}
-  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';
+  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
   document.body.style.overflow='';
 }
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
   document.getElementById('summaryBox').style.display='none';
@@ -955,7 +1005,7 @@ function renderPayments(){
 }
 
 function copyAmount(btn){
-  const v=String(selectedPlan?.price??'');if(!v)return;
+  const v=String(activeOffer?activeOffer.offer_price:(selectedPlan?.price??''));if(!v)return;
   const done=()=>{const o=btn.textContent;btn.textContent=currentLang==='ar'?'تم النسخ ✓':'Copied ✓';setTimeout(()=>{btn.textContent=o;},1600);};
   const fallback=()=>{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();};
   if(navigator.clipboard)navigator.clipboard.writeText(v).then(done).catch(fallback);else fallback();
@@ -1500,7 +1550,9 @@ try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pendin
 let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'';
 async function saveStoreOrder(proofUrl=''){
   const token=accountSession?await accountToken():null;
-  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null},token);
+  const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
+  const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
+  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1591,13 +1643,21 @@ function _offerCard(o,ar){
 function offerOrder(toolKey,planId){
   closeOffers();
   const t=TOOLS.find(x=>x.id===toolKey);
-  if(t){
-    selectTool(t.id);
-    setTimeout(()=>{
-      selectPlanOpt(planId);
-      setTimeout(()=>{if(selectedPlan){stage=needsAccountStage()?'account':'pay';slideDir=1;clearRingMem();renderModal();}},350);
-    },400);
-  }
+  if(!t)return;
+  const offer=OFFERS.find(o=>o.plan&&o.plan.tool&&o.plan.tool.key===toolKey&&o.plan_id===planId);
+  if(!offer)return;
+  const plan=getPlans(t.name).find(p=>p.id===planId);
+  if(!plan)return;
+  selectedTool=t;selectedPlan=plan;activeOffer=offer;
+  selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;
+  for(const k in ringMem)delete ringMem[k];
+  stage=needsAccountStage()?'account':'pay';slideDir=1;
+  const tm=document.getElementById('toolModal');
+  const box=tm.querySelector('.tm-box');
+  box.classList.remove('close-zoom');tm.classList.remove('closing');
+  tm.style.display='flex';
+  document.body.style.overflow='hidden';
+  pushTm();cascadeNext=true;renderModal();
 }
 function openOffers(){
   const ar=currentLang==='ar';
