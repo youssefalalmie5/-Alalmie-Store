@@ -994,5 +994,33 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 :root[data-theme="light"] .tm-sub span{background:rgba(124,77,255,.08);border-color:rgba(124,77,255,.2);color:#7c3aed}
 :root[data-theme="light"] .pay-card{background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.06)}
 :root[data-theme="light"] body.intro-on .container>*:not(.header){opacity:0}
+/* ---- Account type choice (Unlock Tool new/renewal) ---- */
+.account-choice{display:grid;gap:12px;padding:8px 0}
+.ac-btn{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);cursor:pointer;text-align:start;transition:border-color .2s,box-shadow .2s}
+.ac-btn:active{border-color:var(--purple);box-shadow:0 0 0 2px rgba(124,77,255,.25)}
+.ac-icon{font-size:28px;flex-shrink:0}
+.ac-label{font-size:15px;font-weight:700;color:var(--bright)}
+.account-new-info{text-align:center;padding:12px 0}
+.account-new-info p{font-size:14px;color:var(--dim);margin-bottom:14px;line-height:1.6}
+.ac-register-btn{display:inline-block;padding:12px 28px;border-radius:12px;background:var(--purple);color:#fff;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:16px}
+.ac-register-btn:active{opacity:.85}
+.account-renew-form p{font-size:14px;color:var(--dim);margin-bottom:12px;line-height:1.6}
+.ac-field{margin-bottom:12px}
+.ac-field .field-label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:600}
+.ac-field .field-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--bright);font-size:14px}
+/* ---- Homepage offers banner ---- */
+.offers-banner{overflow:hidden;margin:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);position:relative}
+.banner-track{display:flex;transition:transform .5s ease}
+.bn-slide{min-width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;box-sizing:border-box}
+.bn-slide:active{opacity:.85}
+.bn-logo{width:40px;height:40px;border-radius:10px;object-fit:contain;flex-shrink:0}
+.bn-logo-txt{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:#fff;flex-shrink:0}
+.bn-info{flex:1;min-width:0}
+.bn-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-price{font-size:13px;margin-top:2px;color:var(--dim)}
+.bn-price b{color:var(--green);font-weight:800}
+.bn-price s{color:var(--dim);font-size:12px}
+.bn-disc{font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:6px}
+.offer-usd{font-size:16px;font-weight:700;color:var(--purple)}
 /* transitions for elements using var() */
 .header,.stick-bar,.tool-card,.cat-tab,.tm-box,.account-panel,.store-bottom-nav{transition:background .45s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease}

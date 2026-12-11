@@ -27,6 +27,8 @@ const PAYMENTS=[
 ];
 
 let selectedTool=null,selectedPay=null,activeCat='all',senderVal='',proofFile=null,proofUrl='',sending=false;
+let toolAccountType='',toolAccountUsername='',toolAccountEmail='';
+function hasRegisterLink(id){return !!(TOOL_LINKS[id]&&TOOL_LINKS[id].register);}
 
 // بيانات الدفع لكل طريقة — املا الأرقام/العناوين الحقيقية هنا
 const PAY_INFO_EN={
@@ -321,6 +323,15 @@ function buildPanel(){
         }).join('')}<span class="sel-ring"></span></div>`;
     payBlock+=`<div class="sel-confirm">${selectedPay?ringHtml("event.stopPropagation();ringThen(this,'confirmPayStep')",ar?'تأكيد طريقة الدفع':'Confirm payment','','&#10003;'):''}</div>`;
   }
+  if(stage==='account'){
+    if(!toolAccountType){
+      payBlock=`<div class="account-choice"><button class="ac-btn ac-new" onclick="event.stopPropagation();chooseAccountType('new')"><span class="ac-icon">🆕</span><span class="ac-label">${ar?'أول مرة (حساب جديد)':'First time (new account)'}</span></button><button class="ac-btn ac-renew" onclick="event.stopPropagation();chooseAccountType('renew')"><span class="ac-icon">🔄</span><span class="ac-label">${ar?'تجديد (عندي حساب)':'Renewal (I have an account)'}</span></button></div>`;
+    }else if(toolAccountType==='new'){
+      payBlock=`<div class="account-new-info"><p>${ar?'سجّل حساب جديد على موقع الأداة، وبعد ما تخلص ارجع هنا وكمّل الطلب.':'Register a new account on the tool website, then come back here to continue.'}</p><a class="ac-register-btn" href="${TOOL_LINKS[selectedTool.id]&&TOOL_LINKS[selectedTool.id].register?atob(TOOL_LINKS[selectedTool.id].register):'#'}" target="_blank" rel="noopener" onclick="event.stopPropagation()">👤 ${ar?'إنشاء حساب':'Create account'}</a><div class="sel-confirm">${ringHtml("event.stopPropagation();ringThen(this,'confirmAccountStep')",ar?'خلصت التسجيل، كمّل':'Done, continue','','&#10003;')}</div></div>`;
+    }else{
+      payBlock=`<div class="account-renew-form"><p>${ar?'اكتب بيانات حسابك على الأداة':'Enter your tool account details'}</p><div class="ac-field"><label class="field-label">${ar?'اسم المستخدم (Username)':'Username'}</label><input type="text" class="field-input" value="${(toolAccountUsername||'').replace(/"/g,'&quot;')}" placeholder="${ar?'اكتب اليوزر نيم':'Enter username'}" oninput="toolAccountUsername=this.value" onclick="event.stopPropagation()" dir="ltr"></div><div class="ac-field"><label class="field-label">${ar?'البريد الإلكتروني':'Email'}</label><input type="email" class="field-input" value="${(toolAccountEmail||'').replace(/"/g,'&quot;')}" placeholder="example@email.com" oninput="toolAccountEmail=this.value" onclick="event.stopPropagation()" dir="ltr" inputmode="email"></div><div class="sel-confirm">${ringHtml("event.stopPropagation();ringThen(this,'confirmAccountStep')",ar?'تأكيد البيانات':'Confirm details','','&#10003;')}</div></div>`;
+    }
+  }
   if(stage==='details'){
     if(orderSuccess){
       payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'إكمال الطلب على واتساب':'Complete order on WhatsApp'}</a></div>`;
@@ -364,15 +375,22 @@ function buildPanel(){
 }
 function goNextStep(){
   if(stage==='plan'&&selectedPlan) confirmPlanStep();
+  else if(stage==='account') confirmAccountStep();
   else if(stage==='pay'&&selectedPay) confirmPayStep();
 }
 function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
-  if(!top.querySelector('.steps-track')){
-    top.innerHTML=`<div class="steps"><div class="steps-track"><div class="steps-line"></div><i></i><i></i><i></i></div><div class="steps-nav"><button type="button" class="sn-back" aria-label="Back" onclick="goBack()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="sn-next" aria-label="Next" onclick="goNextStep()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div></div>`;
+  const hasAcc=selectedTool&&selectedTool.id==='unlocktool';
+  const stepCount=hasAcc?4:3;
+  const dots=top.querySelectorAll('.steps-track i');
+  if(!top.querySelector('.steps-track')||dots.length!==stepCount){
+    const iDots='<i></i>'.repeat(stepCount);
+    top.innerHTML=`<div class="steps"><div class="steps-track"><div class="steps-line"></div>${iDots}</div><div class="steps-nav"><button type="button" class="sn-back" aria-label="Back" onclick="goBack()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="sn-next" aria-label="Next" onclick="goNextStep()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div></div>`;
   }
-  top.querySelector('.steps-line').style.setProperty('--f', stepIdx/2);
-  const _lb=currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm'];
+  top.querySelector('.steps-line').style.setProperty('--f', stepIdx/(stepCount-1));
+  const _lb=hasAcc
+    ?(currentLang==='ar'?['المدة','الحساب','الدفع','التأكيد']:['Duration','Account','Payment','Confirm'])
+    :(currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm']);
   top.querySelectorAll('.steps-track i').forEach((d,i)=>d.setAttribute('data-label',_lb[i]));
   top.querySelectorAll('.steps-track i').forEach((d,i)=>{
     d.toggleAttribute('data-on', i<=stepIdx);
@@ -384,8 +402,20 @@ function updateFlow(stepIdx){
   top.querySelector('.sn-next').disabled = !((stage==='plan'&&selectedPlan)||(stage==='pay'&&selectedPay));
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
-function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage='pay'; slideDir=1; clearRingMem(); renderModal(); }
+function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=selectedTool&&selectedTool.id==='unlocktool'?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
 function confirmPayStep(){ if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
+function chooseAccountType(type){
+  toolAccountType=type;
+  if(type==='new') openToolLink(selectedTool.id,'register');
+  slideDir=1; renderModal();
+}
+function confirmAccountStep(){
+  const ar=currentLang==='ar';
+  if(toolAccountType==='renew'&&(!toolAccountUsername.trim()||!toolAccountEmail.trim())){
+    toast(ar?'اكتب اليوزر نيم والإيميل':'Enter username and email'); return;
+  }
+  pushTm(); stage='pay'; slideDir=1; clearRingMem(); renderModal();
+}
 // ---- phone Back button: steps back through the popup (details -> pay -> plan -> close) ----
 let tmDepth=0,tmSilent=false,tmFromPop=false;
 function pushTm(){ try{ history.pushState({tm:1},''); tmDepth++; }catch(e){} }
@@ -394,7 +424,7 @@ window.addEventListener('popstate',function(e){
   if(tmSilent){ tmSilent=false; tmDepth=0; return; }
   if(!selectedTool){ tmDepth=0; return; }
   tmDepth=Math.max(0,tmDepth-1);
-  if(stage==='details'||stage==='pay'){ goBackStage(); }
+  if(stage==='details'||stage==='pay'||stage==='account'){ goBackStage(); }
   else { tmFromPop=true; closeTool(); tmFromPop=false; }
 });
 // arrow button inside the popup: go through history so the phone Back stays in sync
@@ -440,7 +470,8 @@ async function verifyOrderCode(){
 function goBackStage(){orderSuccess=null;
   if(emailVerifyMode){ resetOtpState(); slideDir=-1; renderModal(); return; }
   if(stage==='details'){ stage='pay'; resetOrderState(); resetOtpState(); clearProof(); slideDir=-1; }
-  else if(stage==='pay'){ stage='plan'; slideDir=-1; }
+  else if(stage==='pay'){ stage=selectedTool&&selectedTool.id==='unlocktool'?'account':'plan'; slideDir=-1; }
+  else if(stage==='account'){ stage='plan'; toolAccountType=''; slideDir=-1; }
   clearRingMem(); renderModal();
 }
 
@@ -454,6 +485,7 @@ _______________
 💰 *السعر:* ${fmtEgp(selectedPlan.price)} ج.م${selectedPlan.usd!=null?' | '+selectedPlan.usd+' دولار':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
+${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد'):''}${toolAccountType==='renew'&&toolAccountUsername?'\n👤 *يوزر الأداة:* '+toolAccountUsername.trim():''}${toolAccountType==='renew'&&toolAccountEmail?'\n📩 *إيميل الأداة:* '+toolAccountEmail.trim():''}
 _______________
 ابعتلي الكود من فضلك عشان أأكد الطلب`;
   window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
@@ -623,7 +655,7 @@ _______________
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
 📧 *الإيميل:* ${otpEmail.trim().toLowerCase()}
-${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
@@ -745,12 +777,16 @@ function renderModal(){
         ?ringHtml(`event.stopPropagation();ringRun(this,'${selectedTool.id}','download')`,d[1].replace(/^\S+\s/,''),'',"&#8595;")
         :ringHtml(`event.stopPropagation();ringRun(this,'${selectedTool.id}','register')`,d[1].replace(/^\S+\s/,''),'alt','&#43;')).join(''):'';
   const lk=lkBtns?`<div class="dl-row">${lkBtns}</div>`:'';
-  const stepIdx=stage==='plan'?0:stage==='pay'?1:2;
+  const hasAcc=selectedTool&&selectedTool.id==='unlocktool';
+  const stepIdx=stage==='plan'?0:stage==='account'?1:stage==='pay'?(hasAcc?2:1):hasAcc?3:2;
   updateFlow(stepIdx);
   const durTxt=selectedPlan?(ar0?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'';
   const durTxt0=durTxt;
   const priceTxt=selectedPlan&&selectedPlan.price!=null?fmtEgp(selectedPlan.price)+(ar0?' جنيه':' EGP'):'';
-  const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='pay'?(ar0?'٢. اختار طريقة الدفع':'2. Choose payment method'):(ar0?'٣. حوّل وأكّد الطلب':'3. Transfer and confirm');
+  const _arN=['٠','١','٢','٣','٤'];
+  const _sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};
+  const sn=_sn[stage]||1;
+  const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='account'?(ar0?'٢. جديد ولا تجديد؟':'2. New or renewal?'):stage==='pay'?(ar0?_arN[sn]+'. اختار طريقة الدفع':sn+'. Choose payment method'):(ar0?_arN[sn]+'. حوّل وأكّد الطلب':sn+'. Transfer and confirm');
   const sub=stage==='plan'?'':`<div class="tm-sub"><span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
   const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div></div>`;
   document.getElementById('tmBody').dataset.stage=stage;
@@ -763,7 +799,7 @@ function renderModal(){
   tb.classList.remove('cascade');
   if(playCascade){
     let hi=0;
-    tb.querySelectorAll('.tm-tool,.dl-row,#tmBody > .ring-dl,.policy-box,.stage-title,.inline-pay-t,.sel-confirm,.pay-info').forEach(el=>{el.style.setProperty('--i',hi++);});
+    tb.querySelectorAll('.tm-tool,.dl-row,#tmBody > .ring-dl,.policy-box,.stage-title,.inline-pay-t,.sel-confirm,.pay-info,.account-choice,.account-new-info,.account-renew-form').forEach(el=>{el.style.setProperty('--i',hi++);});
     tb.querySelectorAll('.ip-btn,.inline-pay .pay-opt').forEach((el,i)=>{el.style.setProperty('--i',i);});
     void tb.offsetWidth; tb.classList.add('cascade');
   }
@@ -862,13 +898,13 @@ function closeTool(){
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{tm.style.display='none';tm.classList.remove('closing');box.classList.remove('close-zoom');filterTools();},320);
   {const sb=document.getElementById('summaryBox');if(sb)sb.style.display='none';}
-  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';
+  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';
   document.body.style.overflow='';
 }
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
   document.getElementById('summaryBox').style.display='none';
@@ -1029,7 +1065,39 @@ _______________
   }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
 }
 
-renderCats();filterTools();loadCatalog();loadOffers();
+renderCats();filterTools();loadCatalog();loadOffers().then(renderOffersBanner);
+
+let _bannerInterval=null;
+function renderOffersBanner(){
+  const wrap=document.getElementById('offersBanner');
+  if(!wrap)return;
+  const now=new Date();
+  const live=OFFERS.filter(o=>!o.expires_at||new Date(o.expires_at)>now);
+  if(!live.length){wrap.style.display='none';return;}
+  const ar=currentLang==='ar';
+  wrap.style.display='';
+  const track=wrap.querySelector('.banner-track');
+  track.innerHTML=live.map(o=>{
+    const t=o.plan.tool,p=o.plan;
+    const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" class="bn-logo">':'<span class="bn-logo-txt" style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</span>';
+    const offerPrice=Number(o.offer_price)||0;
+    const origPrice=Number(p.price)||0;
+    const discount=origPrice>0?Math.round((1-offerPrice/origPrice)*100):0;
+    const dur=ar?p.duration_ar:p.duration_en;
+    const usdTxt=o.offer_usd!=null?' | '+Number(o.offer_usd)+'$':p.usd!=null?' | '+Number(p.usd)+'$':'';
+    return '<div class="bn-slide" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+logo+
+      '<div class="bn-info"><div class="bn-name">'+_esc(t.name)+' — '+_esc(dur||'')+'</div>'+
+      '<div class="bn-price">'+(discount>0?'<s>'+origPrice.toLocaleString()+'</s> ':'')+'<b>'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+usdTxt+'</b>'+(discount>0?' <span class="bn-disc">-'+discount+'%</span>':'')+'</div></div></div>';
+  }).join('');
+  if(_bannerInterval)clearInterval(_bannerInterval);
+  let idx=0;
+  if(live.length>1){
+    _bannerInterval=setInterval(()=>{
+      idx=(idx+1)%live.length;
+      track.style.transform='translateX('+(ar?idx*100:-idx*100)+'%)';
+    },4000);
+  }
+}
 
 // === LANGUAGE TOGGLE ===
 
@@ -1428,7 +1496,7 @@ try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pendin
 let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'';
 async function saveStoreOrder(proofUrl=''){
   const token=accountSession?await accountToken():null;
-  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null)},token);
+  return await accountFunction({action:'create_order',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:Number(selectedPlan?.price)||0,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1478,7 +1546,7 @@ function openHelp(){
 function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
 async function loadOffers(){
   try{
-    const r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
+    const r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,offer_usd,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,usd,usd_unit,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const data=await r.json();
     const now=new Date();
@@ -1511,16 +1579,20 @@ function _offerCard(o,ar){
     '<div class="offer-top">'+logo+'<div class="offer-info"><div class="offer-tool-name">'+_esc(t.name)+'</div><div class="offer-plan-name">'+_esc(dur||'')+'</div></div></div>'+
     '<div class="offer-prices">'+(origPrice?'<span class="offer-old">'+origPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+'</span>':'')+
     '<span class="offer-new">'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+'</span>'+
+    (o.offer_usd!=null?'<span class="offer-usd">'+Number(o.offer_usd).toLocaleString()+' $</span>':p.usd!=null?'<span class="offer-usd">'+Number(p.usd).toLocaleString()+' $</span>':'')+
     (discount>0?'<span class="offer-save">'+(ar?'وفّر ':'Save ')+discount+'%</span>':'')+
     '</div>'+timer+
     '<button class="offer-order-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+orderLabel+'</button></div>';
 }
 function offerOrder(toolKey,planId){
   closeOffers();
-  const t=TOOLS.find(x=>x.key===toolKey);
+  const t=TOOLS.find(x=>x.id===toolKey);
   if(t){
     selectTool(t.id);
-    setTimeout(()=>selectPlanOpt(planId),400);
+    setTimeout(()=>{
+      selectPlanOpt(planId);
+      setTimeout(()=>{if(selectedPlan){stage=t.id==='unlocktool'?'account':'pay';slideDir=1;clearRingMem();renderModal();}},350);
+    },400);
   }
 }
 function openOffers(){
