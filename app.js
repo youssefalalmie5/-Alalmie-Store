@@ -1530,12 +1530,14 @@ function openOffers(){
     root.innerHTML='<div class="offers-empty"><div class="oe-ico">⏳</div><p>'+(ar?'جاري التحميل...':'Loading...')+'</p></div>';
     document.getElementById('offersPage').classList.add('on');
     document.body.style.overflow='hidden';
+    const lw2=document.getElementById('lampWrap');if(lw2)lw2.classList.add('hide');
     loadOffers().then(()=>{ if(document.getElementById('offersPage').classList.contains('on'))_renderOffersContent(); });
     return;
   }
   _renderOffersContent();
   document.getElementById('offersPage').classList.add('on');
   document.body.style.overflow='hidden';
+  const lw=document.getElementById('lampWrap');if(lw)lw.classList.add('hide');
 }
 function _renderOffersContent(){
   const ar=currentLang==='ar';
@@ -1546,7 +1548,7 @@ function _renderOffersContent(){
     ?'<div class="offers-grid">'+live.map(o=>_offerCard(o,ar)).join('')+'</div>'
     :'<div class="offers-empty"><div class="oe-ico">🎁</div><h3>'+(ar?'مفيش عروض حالياً':'No offers right now')+'</h3><p>'+(ar?'بنجهّز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers. Check back soon.')+'</p></div>';
 }
-function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';}
+function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';const lw=document.getElementById('lampWrap');if(lw)lw.classList.remove('hide');}
 function goHome(){closeOffers();closeHelp();closeAccount();window.scrollTo({top:0,behavior:'smooth'});}
 function openAccountHistory(){
   closeStoreSocial();
