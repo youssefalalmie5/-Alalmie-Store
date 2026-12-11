@@ -575,7 +575,7 @@ async function sendOrderOtp(){
   if(otpSending)return;
   otpSending=true;renderModal();
   try{
-    const r=await fetch(SB_URL+'/auth/v1/otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+    const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/otp',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){
       const msg=String(d?.msg||d?.error_description||d?.message||'');
@@ -596,7 +596,7 @@ async function verifyOrderOtp(){
   if(otpVerifying)return;
   otpVerifying=true;renderModal();
   try{
-    const r=await fetch(SB_URL+'/auth/v1/verify',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'email',email:em,token:c})});
+    const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/verify',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'email',email:em,token:c})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(ar?'الكود غلط أو منتهي. حاول تاني':'Invalid or expired code. Try again');
     await saveOrderAfterOtp();
