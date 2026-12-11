@@ -180,10 +180,22 @@ window.__catalogReq=(function(){try{
 </div>
 
 <div class="account-overlay" id="helpOverlay" onclick="if(event.target===this)closeHelp()">
-  <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <button class="account-close" type="button" onclick="closeHelp()" aria-label="close">&times;</button>
-    <h2 class="account-title" id="helpTitle">مساعدة</h2>
-    <div id="helpContent"></div>
+  <section class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="chat-hdr">
+      <div class="chat-hdr-info">
+        <div class="chat-avatar">🤖</div>
+        <div><h2 id="helpTitle">مساعد المتجر</h2><span class="chat-online">متصل</span></div>
+      </div>
+      <button class="chat-close" type="button" onclick="closeHelp()" aria-label="close">&times;</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-foot">
+      <div class="chat-chips" id="chatChips"></div>
+      <form class="chat-bar" onsubmit="botSend(event)">
+        <input type="text" id="chatInput" autocomplete="off" enterkeyhint="send" placeholder="اكتب سؤالك...">
+        <button type="submit" class="chat-send-btn" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"/></svg></button>
+      </form>
+    </div>
   </section>
 </div>
 
