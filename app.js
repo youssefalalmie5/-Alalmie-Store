@@ -646,6 +646,7 @@ async function continueOrder(){
   emailVerifyMode=true;
   otpSent=false;otpCodeInput='';
   slideDir=1;renderModal();
+  if(accountSession?.email&&MAIL_RE.test(otpEmail))sendOrderOtp();
 }
 
 // shrink the screenshot, upload it to Supabase Storage (bucket "proofs") and return its public link
