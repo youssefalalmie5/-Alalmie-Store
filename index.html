@@ -33,7 +33,7 @@ window.__catalogReq=(function(){try{
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store — أدوات السوفت وير</title>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <div id="intro"><div id="inBar"><i></i></div></div>
@@ -167,12 +167,12 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<div class="account-overlay" id="offersOverlay" onclick="if(event.target===this)closeOffers()">
-  <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="offersTitle">
-    <button class="account-close" type="button" onclick="closeOffers()" aria-label="close">&times;</button>
-    <h2 class="account-title" id="offersTitle">العروض</h2>
-    <div id="offersContent"></div>
-  </section>
+<div class="offers-page" id="offersPage">
+  <div class="offers-hdr">
+    <button class="offers-back" type="button" onclick="closeOffers()" aria-label="رجوع">&#8592;</button>
+    <h2 id="offersTitle">العروض</h2>
+  </div>
+  <div class="offers-body" id="offersContent"></div>
 </div>
 
 <div class="account-overlay" id="helpOverlay" onclick="if(event.target===this)closeHelp()">
@@ -183,7 +183,7 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=13" defer></script>
 <nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
   <div class="store-nav-social-menu" id="storeSocialMenu">
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>

@@ -323,7 +323,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'ابعت التفاصيل على واتساب (اختياري)':'Send details on WhatsApp (optional)'}</a></div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'إكمال الطلب على واتساب':'Complete order on WhatsApp'}</a></div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -1028,7 +1028,7 @@ _______________
   }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
 }
 
-renderCats();filterTools();loadCatalog();
+renderCats();filterTools();loadCatalog();loadOffers();
 
 // === LANGUAGE TOGGLE ===
 
@@ -1441,7 +1441,7 @@ function closeAccount(){document.getElementById('accountOverlay').classList.remo
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
 function openAccountFromNav(){closeStoreSocial();openAccount();}
-const OFFERS=[];
+let OFFERS=[],_offersLoaded=false;
 const HELP_FAQ={
   ar:[
     ['إزاي أدفع؟','اختار الأداة والمدة وطريقة الدفع، وحوّل المبلغ اللي بيظهر في الشاشة على الرقم المكتوب. بعدين اكتب الرقم أو اليوزر نيم اللي حولت منه، وارفع صورة التحويل لو عندك عشان الطلب يتأكد أسرع.'],
@@ -1475,17 +1475,78 @@ function openHelp(){
   document.body.style.overflow='hidden';
 }
 function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
+async function loadOffers(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const now=new Date();
+    OFFERS=data.filter(o=>o.plan&&o.plan.tool&&(!o.expires_at||new Date(o.expires_at)>now));
+    _offersLoaded=true;
+  }catch(e){console.warn('offers load failed',e);}
+}
+function _offerCard(o,ar){
+  const t=o.plan.tool,p=o.plan;
+  const logo=t.logo_url?'<img class="tool-ic" src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<div class="tool-ic-emoji" style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</div>';
+  const origPrice=Number(p.price)||0;
+  const offerPrice=Number(o.offer_price)||0;
+  const discount=origPrice>0?Math.round((1-offerPrice/origPrice)*100):0;
+  const dur=ar?p.duration_ar:p.duration_en;
+  let timer='';
+  if(o.expires_at){
+    const diff=new Date(o.expires_at)-new Date();
+    if(diff>0){
+      const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4);
+      const parts=[];
+      if(d)parts.push(ar?d+' يوم':d+'d');
+      if(h)parts.push(ar?h+' ساعة':h+'h');
+      if(!d&&m)parts.push(ar?m+' دقيقة':m+'m');
+      timer='<div class="offer-timer"><svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>'+(ar?'ينتهي خلال ':'Ends in ')+parts.join(' ')+'</div>';
+    }
+  }
+  const orderLabel=ar?'اطلب الآن':'Order now';
+  return '<div class="offer-card">'+
+    (discount>0?'<div class="offer-badge">-'+discount+'%</div>':'')+
+    '<div class="offer-top">'+logo+'<div class="offer-info"><div class="offer-tool-name">'+_esc(t.name)+'</div><div class="offer-plan-name">'+_esc(dur||'')+'</div></div></div>'+
+    '<div class="offer-prices">'+(origPrice?'<span class="offer-old">'+origPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+'</span>':'')+
+    '<span class="offer-new">'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+'</span>'+
+    (discount>0?'<span class="offer-save">'+(ar?'وفّر ':'Save ')+discount+'%</span>':'')+
+    '</div>'+timer+
+    '<button class="offer-order-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+orderLabel+'</button></div>';
+}
+function offerOrder(toolKey,planId){
+  closeOffers();
+  const t=TOOLS.find(x=>x.key===toolKey);
+  if(t){
+    selectTool(t.id);
+    setTimeout(()=>selectPlanOpt(planId),400);
+  }
+}
 function openOffers(){
   const ar=currentLang==='ar';
   const title=document.getElementById('offersTitle');if(title)title.textContent=ar?'العروض':'Offers';
   const root=document.getElementById('offersContent');
-  root.innerHTML=OFFERS.length
-    ?OFFERS.map(o=>'<div class="account-card"><h3>'+accountEsc(ar?o.title_ar:o.title_en)+'</h3><p class="account-note">'+accountEsc(ar?o.desc_ar:o.desc_en)+'</p></div>').join('')
-    :'<div class="account-card offers-soon"><div class="os-ico">🎁</div><h3>'+(ar?'العروض قريباً':'Offers coming soon')+'</h3><p class="account-note">'+(ar?'بنجهز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers and discounts. Check back here soon.')+'</p></div>';
-  document.getElementById('offersOverlay').classList.add('on');
+  if(!_offersLoaded){
+    root.innerHTML='<div class="offers-empty"><div class="oe-ico">⏳</div><p>'+(ar?'جاري التحميل...':'Loading...')+'</p></div>';
+    document.getElementById('offersPage').classList.add('on');
+    document.body.style.overflow='hidden';
+    loadOffers().then(()=>{ if(document.getElementById('offersPage').classList.contains('on'))_renderOffersContent(); });
+    return;
+  }
+  _renderOffersContent();
+  document.getElementById('offersPage').classList.add('on');
   document.body.style.overflow='hidden';
 }
-function closeOffers(){document.getElementById('offersOverlay').classList.remove('on');document.body.style.overflow='';}
+function _renderOffersContent(){
+  const ar=currentLang==='ar';
+  const root=document.getElementById('offersContent');
+  const now=new Date();
+  const live=OFFERS.filter(o=>!o.expires_at||new Date(o.expires_at)>now);
+  root.innerHTML=live.length
+    ?'<div class="offers-grid">'+live.map(o=>_offerCard(o,ar)).join('')+'</div>'
+    :'<div class="offers-empty"><div class="oe-ico">🎁</div><h3>'+(ar?'مفيش عروض حالياً':'No offers right now')+'</h3><p>'+(ar?'بنجهّز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers. Check back soon.')+'</p></div>';
+}
+function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';}
 function openAccountHistory(){
   closeStoreSocial();
   openAccount();
@@ -1821,7 +1882,7 @@ const LAYERS=[
   {name:'social', isOpen:()=>document.getElementById('storeSocialMenu')?.classList.contains('open'), close:()=>_origLayer.closeStoreSocial()},
   {name:'wa', isOpen:()=>document.querySelector('.wa-fab')?.classList.contains('is-open'), close:()=>_origLayer.closeWaMenu()},
   {name:'help', isOpen:()=>document.getElementById('helpOverlay')?.classList.contains('on'), close:()=>_origLayer.closeHelp()},
-  {name:'offers', isOpen:()=>document.getElementById('offersOverlay')?.classList.contains('on'), close:()=>_origLayer.closeOffers()},
+  {name:'offers', isOpen:()=>document.getElementById('offersPage')?.classList.contains('on'), close:()=>_origLayer.closeOffers()},
   {name:'account', isOpen:()=>document.getElementById('accountOverlay')?.classList.contains('on'), close:()=>_origLayer.closeAccount()}
 ];
 const _origLayer={};
