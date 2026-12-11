@@ -29,6 +29,11 @@ const PAYMENTS=[
 let selectedTool=null,selectedPay=null,activeCat='all',senderVal='',proofFile=null,proofUrl='',sending=false;
 let toolAccountType='',toolAccountUsername='',toolAccountEmail='';
 function hasRegisterLink(id){return !!(TOOL_LINKS[id]&&TOOL_LINKS[id].register);}
+function needsAccountStage(){
+  if(!selectedTool||selectedTool.id!=='unlocktool'||!selectedPlan)return false;
+  const d=(selectedPlan.duration_ar||'')+' '+(selectedPlan.duration_en||'');
+  return !/ساع|hour/i.test(d);
+}
 
 // بيانات الدفع لكل طريقة — املا الأرقام/العناوين الحقيقية هنا
 const PAY_INFO_EN={
@@ -380,7 +385,7 @@ function goNextStep(){
 }
 function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
-  const hasAcc=selectedTool&&selectedTool.id==='unlocktool';
+  const hasAcc=needsAccountStage()||stage==='account';
   const stepCount=hasAcc?4:3;
   const dots=top.querySelectorAll('.steps-track i');
   if(!top.querySelector('.steps-track')||dots.length!==stepCount){
@@ -402,11 +407,10 @@ function updateFlow(stepIdx){
   top.querySelector('.sn-next').disabled = !((stage==='plan'&&selectedPlan)||(stage==='pay'&&selectedPay));
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
-function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=selectedTool&&selectedTool.id==='unlocktool'?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
+function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
 function confirmPayStep(){ if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
 function chooseAccountType(type){
   toolAccountType=type;
-  if(type==='new') openToolLink(selectedTool.id,'register');
   slideDir=1; renderModal();
 }
 function confirmAccountStep(){
@@ -470,7 +474,7 @@ async function verifyOrderCode(){
 function goBackStage(){orderSuccess=null;
   if(emailVerifyMode){ resetOtpState(); slideDir=-1; renderModal(); return; }
   if(stage==='details'){ stage='pay'; resetOrderState(); resetOtpState(); clearProof(); slideDir=-1; }
-  else if(stage==='pay'){ stage=selectedTool&&selectedTool.id==='unlocktool'?'account':'plan'; slideDir=-1; }
+  else if(stage==='pay'){ stage=needsAccountStage()?'account':'plan'; slideDir=-1; }
   else if(stage==='account'){ stage='plan'; toolAccountType=''; slideDir=-1; }
   clearRingMem(); renderModal();
 }
@@ -777,7 +781,7 @@ function renderModal(){
         ?ringHtml(`event.stopPropagation();ringRun(this,'${selectedTool.id}','download')`,d[1].replace(/^\S+\s/,''),'',"&#8595;")
         :ringHtml(`event.stopPropagation();ringRun(this,'${selectedTool.id}','register')`,d[1].replace(/^\S+\s/,''),'alt','&#43;')).join(''):'';
   const lk=lkBtns?`<div class="dl-row">${lkBtns}</div>`:'';
-  const hasAcc=selectedTool&&selectedTool.id==='unlocktool';
+  const hasAcc=needsAccountStage()||stage==='account';
   const stepIdx=stage==='plan'?0:stage==='account'?1:stage==='pay'?(hasAcc?2:1):hasAcc?3:2;
   updateFlow(stepIdx);
   const durTxt=selectedPlan?(ar0?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'';
@@ -1591,7 +1595,7 @@ function offerOrder(toolKey,planId){
     selectTool(t.id);
     setTimeout(()=>{
       selectPlanOpt(planId);
-      setTimeout(()=>{if(selectedPlan){stage=t.id==='unlocktool'?'account':'pay';slideDir=1;clearRingMem();renderModal();}},350);
+      setTimeout(()=>{if(selectedPlan){stage=needsAccountStage()?'account':'pay';slideDir=1;clearRingMem();renderModal();}},350);
     },400);
   }
 }
