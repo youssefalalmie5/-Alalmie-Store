@@ -575,11 +575,11 @@ async function sendOrderOtp(){
   if(otpSending)return;
   otpSending=true;renderModal();
   try{
-    const r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'send',email:em})});
+    const r=await fetch(SB_URL+'/auth/v1/otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){
-      if(d.error==='wait_before_resending')throw new Error(ar?'استنى شوية قبل ما تبعت تاني':'Wait before resending');
-      if(d.error==='hourly_limit')throw new Error(ar?'وصلت الحد الأقصى. حاول بعد ساعة':'Hourly limit reached. Try later');
+      const msg=String(d?.msg||d?.error_description||d?.message||'');
+      if(/rate.?limit|too many/i.test(msg))throw new Error(ar?'استنى شوية قبل ما تبعت تاني':'Wait before resending');
       throw new Error(ar?'تعذر إرسال الكود. حاول مرة أخرى':'Could not send code. Try again');
     }
     otpSent=true;
@@ -596,12 +596,9 @@ async function verifyOrderOtp(){
   if(otpVerifying)return;
   otpVerifying=true;renderModal();
   try{
-    const r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'verify',email:em,code:c})});
+    const r=await fetch(SB_URL+'/auth/v1/verify',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'email',email:em,token:c})});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok){
-      if(d.error==='too_many_attempts')throw new Error(ar?'محاولات كتير. اطلب كود جديد':'Too many attempts. Request a new code');
-      throw new Error(ar?'الكود غلط أو منتهي. حاول تاني':'Invalid or expired code. Try again');
-    }
+    if(!r.ok) throw new Error(ar?'الكود غلط أو منتهي. حاول تاني':'Invalid or expired code. Try again');
     await saveOrderAfterOtp();
   }catch(e){toast(e.message);otpVerifying=false;renderModal();}
 }
