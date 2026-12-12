@@ -2040,7 +2040,7 @@ function openHelp(){
   if(!chatMsgs.length){var w=botLang?_botWelcomeAfterLang():_botLangPicker();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
   document.getElementById('helpOverlay').classList.add('on');
   document.body.style.overflow='hidden';
-  setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;try{document.getElementById('chatInput').focus();}catch(e){}},200);
+  setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;},200);
 }
 function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
 async function loadOffers(){
