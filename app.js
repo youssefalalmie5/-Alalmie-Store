@@ -1926,8 +1926,9 @@ function _botPickPay(idx){
   var pm=PAYMENTS[idx];if(!pm)return null;
   botOrder.pay=pm;botOrder.step='sender';
   var ar=(botLang||currentLang)==='ar';
-  if(pm.id==='vodafone_cash')return{text:ar?'اكتبلي رقم التليفون اللي حولت منه 📱\n(11 رقم)':'Type the phone number you transferred from 📱\n(11 digits)',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
-  return{text:ar?'اكتبلي اسم اليوزر نيم أو الرقم اللي حولت منه 💳':'Type the username or number you transferred from 💳',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  var info=ar?PAY_INFO[pm.id]:PAY_INFO_EN[pm.id];
+  if(pm.id==='vodafone_cash')return{text:ar?'حوّل على الرقم ده 👇\n\n'+info+'\n\n✅ وبعد التحويل اكتبلي رقم التليفون اللي حولت منه 📱\n(11 رقم يبدأ بـ 01)':'Transfer to this number 👇\n\n'+info+'\n\n✅ After transfer, type the phone number you sent from 📱\n(11 digits starting with 01)',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  return{text:ar?'حوّل على البيانات دي 👇\n\n'+info+'\n\n✅ وبعد التحويل اكتبلي اسم اليوزر نيم أو الرقم اللي حولت منه 💳':'Transfer to these details 👇\n\n'+info+'\n\n✅ After transfer, type the username or number you sent from 💳',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
 }
 function _botSetSender(val){
   if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s-]/g,'');if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}}
@@ -2004,7 +2005,13 @@ function _botHandleOrderInput(text){
     for(var i=0;i<PAYMENTS.length;i++){if(norm.indexOf(PAYMENTS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickPay(i);}
     return{text:ar?'اختار طريقة الدفع من القائمة 👆':'Pick a payment method from the list 👆',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
   }
-  if(botOrder.step==='sender'){return _botSetSender(text);}
+  if(botOrder.step==='sender'){
+    if(/فين.*رقم|فيو.*رقم|عاوز.*رقم|عايز.*رقم|رقم.*كاش|رقم.*فودافون|رقم.*التحويل|حوّل.*فين|احول.*فين|هحول.*فين|بيانات.*الدفع|payment.*info|transfer.*number|where.*number/.test(norm)){
+      var info=ar?PAY_INFO[botOrder.pay.id]:PAY_INFO_EN[botOrder.pay.id];
+      return{text:(ar?'بيانات التحويل 👇\n\n'+info+'\n\nبعد التحويل اكتبلي الرقم أو اليوزر اللي حولت منه:':'Transfer details 👇\n\n'+info+'\n\nAfter transfer, type the number or username you sent from:'),qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+    }
+    return _botSetSender(text);
+  }
   if(botOrder.step==='confirm'){
     if(/تأكيد|confirm|تاكيد|أكد|اكد|نعم|yes|اه|ايوه|اوك|ok/.test(norm))return _botConfirmOrder();
     return{text:ar?'اضغط "تأكيد الطلب ✅" لتأكيد أو "إلغاء الطلب" للإلغاء':'Press "Confirm order ✅" to confirm or "Cancel order" to cancel',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
