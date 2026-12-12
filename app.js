@@ -1586,6 +1586,7 @@ function openAccountFromNav(){closeStoreSocial();openAccount();}
 let OFFERS=[],_offersLoaded=false;
 // ---- CHATBOT ----
 const chatMsgs=[];
+let botLang='';
 const BOT_KB=[
   {kw:['مرحبا','اهلا','هلا','سلام','هاي','hi','hello','hey','مساء الخير','صباح الخير','ازيك','عامل ايه'],
    ar:'أهلاً بيك في العالمي Store! 👋\nأنا مساعد المتجر. اسألني عن أي حاجة تخص أدوات السوفت وير، الطلبات، الأسعار، الدفع، أو أي خدمة عندنا.\n\nاختار سؤال من الأسفل أو اكتب سؤالك.',
@@ -1733,13 +1734,13 @@ const BOT_KB=[
    qr_ar:['طرق الدفع','إزاي أطلب؟'],qr_en:['Payment methods','How to order?']}
 ];
 function _botToolsList(){
-  const ar=currentLang==='ar';
+  const ar=(botLang||currentLang)==='ar';
   if(!TOOLS.length)return ar?'الأدوات بتتحمل... جرب تاني بعد ثانية.':'Tools are loading... try again.';
   const list=TOOLS.map(function(t,i){return(i+1)+'. '+t.name;}).join('\n');
   return(ar?'الأدوات المتاحة حالياً 🛠️\n\n':'Available tools 🛠️\n\n')+list+'\n\n'+(ar?'اضغط على أي أداة في الصفحة الرئيسية عشان تشوف الأسعار والمدد.':'Tap any tool on the main page to see prices and durations.');
 }
 function _botPricesList(){
-  const ar=currentLang==='ar';
+  const ar=(botLang||currentLang)==='ar';
   if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
   var txt=ar?'أسعار الأدوات 💰\n':'Tool prices 💰\n';
   for(var i=0;i<TOOLS.length;i++){
@@ -1754,7 +1755,7 @@ function _botToolPrice(norm){
   for(var i=0;i<TOOLS.length;i++){
     var t=TOOLS[i];
     if(norm.indexOf(t.name.toLowerCase())!==-1||norm.indexOf(t.id.toLowerCase())!==-1){
-      var plans=getPlansAllRaw(t.name),ar=currentLang==='ar';
+      var plans=getPlansAllRaw(t.name),ar=(botLang||currentLang)==='ar';
       if(!plans.length)return ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.';
       var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
       for(var j=0;j<plans.length;j++){var p=plans[j],dur=ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar),price=p.price!=null?(fmtEgp(p.price)+(ar?' ج.م':' EGP')+(p.usd!=null?' | '+p.usd+'$':'')):(ar?'بالواتساب':'WhatsApp');txt+='\n• '+dur+': '+price;}
@@ -1775,7 +1776,7 @@ function botMatch(input){
     if(score>bestScore){bestScore=score;best=entry;}
   }
   if(best&&bestScore>0){
-    var ar=currentLang==='ar',text=ar?best.ar:best.en;
+    var ar=(botLang||currentLang)==='ar',text=ar?best.ar:best.en;
     if(text==='_tools_')text=_botToolsList();
     else if(text==='_prices_')text=_botPricesList();
     return{text:text,qr_ar:best.qr_ar,qr_en:best.qr_en};
@@ -1783,23 +1784,33 @@ function botMatch(input){
   return null;
 }
 function _botWelcome(){
-  var ar=currentLang==='ar';
+  var ar=(botLang||currentLang)==='ar';
   return{text:ar?'أهلاً بيك في العالمي Store! 👋\nأنا مساعد المتجر. اسألني عن أي حاجة تخص الأدوات، الأسعار، الطلبات، الدفع، أو أي خدمة.\n\nاختار سؤال من الأسفل أو اكتب سؤالك.':'Welcome to Alalmie Store! 👋\nI\'m the store assistant. Ask me about tools, prices, orders, payments, or any service.\n\nPick a question below or type yours.',
     qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
     qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
 }
 function _botFallback(){
-  var ar=currentLang==='ar';
-  return{text:ar?'أنا مساعد العالمي Store 🏪\nبقدر أساعدك في:\n• أدوات السوفت وير والأسعار\n• طريقة الطلب والدفع\n• تتبع الطلبات\n• الحساب والتسجيل\n• العروض والخصومات\n\nجرب تسأل بطريقة تانية أو اختار من الأسئلة.\n\nأو تواصل معانا: واتساب 01060121682':'I\'m Alalmie Store assistant 🏪\nI can help with:\n• Software tools and prices\n• How to order and pay\n• Order tracking\n• Account and registration\n• Offers and discounts\n\nTry asking differently or pick a question.\n\nOr contact us: WhatsApp 01060121682',
+  var ar=(botLang||currentLang)==='ar';
+  return{text:ar?'معلش مش فاهم سؤالك 😅\nبس أنا Alalmie Bot وأقدر أساعدك في:\n• الأدوات والأسعار 🛠️\n• طريقة الطلب والدفع 💳\n• تتبع طلبك 📦\n• حسابك والتسجيل 👤\n• العروض والخصومات 🔥\n\nجرب تسألني بطريقة تانية أو اختار من القائمة.\n\nأو كلمنا واتساب: 01060121682 📞':'Sorry, I didn\'t quite get that 😅\nI\'m Alalmie Bot and I can help with:\n• Tools and prices 🛠️\n• How to order and pay 💳\n• Order tracking 📦\n• Account and registration 👤\n• Offers and discounts 🔥\n\nTry asking differently or pick from the menu.\n\nOr WhatsApp us: 01060121682 📞',
     qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','تواصل معانا'],
     qr_en:['How to order?','Available tools','Payment methods','Track order','Contact us']};
 }
 function _chatRender(){
-  var body=document.getElementById('chatBody'),chips=document.getElementById('chatChips'),ar=currentLang==='ar';
+  var body=document.getElementById('chatBody'),chips=document.getElementById('chatChips'),ar=(botLang||currentLang)==='ar';
   body.innerHTML=chatMsgs.map(function(m){
     var cls=m.role==='bot'?'chat-msg chat-msg-bot':'chat-msg chat-msg-user';
     var time=m.time.toLocaleTimeString(ar?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
-    return'<div class="'+cls+'">'+accountEsc(m.text).replace(/\n/g,'<br>')+'<span class="chat-time">'+time+'</span></div>';
+    var txt=m.text;
+    if(txt==='_langpicker_'){
+      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Alalmie Bot 👋</div><div class="cw-sub">'+(ar?'مساعدك الشخصي في المتجر':'Your personal store assistant')+'</div></div><br>'+(ar?'اختار اللغة':'Choose your language')+':<div class="chat-lang-row"><button class="chat-lang-btn" onclick="chatQuick(\'عربي 🇪🇬\')"><span class="lang-flag">🇪🇬</span> عربي</button><button class="chat-lang-btn" onclick="chatQuick(\'English 🇬🇧\')"><span class="lang-flag">🇬🇧</span> English</button></div><span class="chat-time">'+time+'</span></div>';
+    }
+    if(txt==='_welcome_ar_'){
+      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">أهلاً بيك! 😊</div><div class="cw-sub">أنا Alalmie Bot، معاك في أي حاجة تحتاجها.<br>اختار من القائمة أو اكتبلي سؤالك.</div></div>'+_botMenuHtml(true)+'<span class="chat-time">'+time+'</span></div>';
+    }
+    if(txt==='_welcome_en_'){
+      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Welcome! 😊</div><div class="cw-sub">I\'m Alalmie Bot, happy to help you!<br>Pick from the menu or type your question.</div></div>'+_botMenuHtml(false)+'<span class="chat-time">'+time+'</span></div>';
+    }
+    return'<div class="'+cls+'">'+accountEsc(txt).replace(/\n/g,'<br>')+'<span class="chat-time">'+time+'</span></div>';
   }).join('');
   var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
   if(last&&last.qr){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
@@ -1817,18 +1828,50 @@ function botSend(e){
   var typ=document.createElement('div');typ.className='chat-typing';typ.id='chatTyping';typ.innerHTML='<span></span><span></span><span></span>';body.appendChild(typ);body.scrollTop=body.scrollHeight;
   setTimeout(function(){
     var el=document.getElementById('chatTyping');if(el)el.remove();
-    var result=botMatch(text);if(!result)result=_botFallback();
+    var result;
+    if(!botLang){
+      var norm=text.replace(/[^\w؀-ۿ\s]/g,'').trim().toLowerCase();
+      if(/عربي|عربى/.test(norm)){botLang='ar';result=_botWelcomeAfterLang();_updateBotUI();}
+      else if(/english|انجليزي|انجلش|eng/.test(norm)){botLang='en';result=_botWelcomeAfterLang();_updateBotUI();}
+      else{result={text:'اضغط "عربي 🇪🇬" أو "English 🇬🇧" الأول 😊\nPlease pick "عربي 🇪🇬" or "English 🇬🇧" first.',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};}
+    }else{
+      result=botMatch(text);if(!result)result=_botFallback();
+    }
     chatMsgs.push({role:'bot',text:result.text,time:new Date(),qr:result});
     _chatRender();
   },400+Math.random()*400);
 }
 function chatQuick(text){document.getElementById('chatInput').value=text;botSend();}
-function openHelp(){
-  var ar=currentLang==='ar';
-  var title=document.getElementById('helpTitle');if(title)title.textContent=ar?'مساعد المتجر':'Store Assistant';
-  var online=document.querySelector('.chat-online');if(online)online.textContent=ar?'متصل':'Online';
+function _botLangPicker(){
+  return{text:'_langpicker_',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};
+}
+function _botWelcomeAfterLang(){
+  if(botLang==='en')return{text:'_welcome_en_',
+    qr_ar:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us'],
+    qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
+  return{text:'_welcome_ar_',
+    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
+    qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
+}
+function _botMenuHtml(ar){
+  var items=ar?[
+    ['🛒','إزاي أطلب؟'],['🛠️','الأدوات المتاحة'],['💳','طرق الدفع'],['📦','تتبع طلب'],
+    ['🔥','العروض'],['📞','تواصل معانا'],['👤','تسجيل حساب'],['❓','سياسة الإيجار']
+  ]:[
+    ['🛒','How to order?'],['🛠️','Available tools'],['💳','Payment methods'],['📦','Track order'],
+    ['🔥','Offers'],['📞','Contact us'],['👤','Register'],['❓','Rental policy']
+  ];
+  return '<div class="chat-menu">'+items.map(function(it){return '<div class="chat-menu-item" onclick="chatQuick(\''+it[1].replace(/'/g,"\\'")+'\')"><span class="cmi-ic">'+it[0]+'</span>'+it[1]+'</div>';}).join('')+'</div>';
+}
+function _updateBotUI(){
+  var ar=(botLang||currentLang)==='ar';
   document.getElementById('chatInput').placeholder=ar?'اكتب سؤالك...':'Type your question...';
-  if(!chatMsgs.length){var w=_botWelcome();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
+  var online=document.querySelector('.chat-online');if(online)online.textContent=ar?'متصل':'Online';
+}
+function openHelp(){
+  document.getElementById('helpTitle').textContent='Alalmie Bot';
+  _updateBotUI();
+  if(!chatMsgs.length){var w=botLang?_botWelcomeAfterLang():_botLangPicker();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
   document.getElementById('helpOverlay').classList.add('on');
   document.body.style.overflow='hidden';
   setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;try{document.getElementById('chatInput').focus();}catch(e){}},200);
