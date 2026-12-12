@@ -1156,9 +1156,12 @@ function renderOffersBanner(){
     const discount=origPrice>0?Math.round((1-offerPrice/origPrice)*100):0;
     const dur=ar?p.duration_ar:p.duration_en;
     const usdTxt=o.offer_usd!=null?' | '+Number(o.offer_usd)+'$':p.usd!=null?' | '+Number(p.usd)+'$':'';
-    return '<div class="bn-slide" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+logo+
+    let timerHtml='';
+    if(o.expires_at){const diff=new Date(o.expires_at)-now;if(diff>0){const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);timerHtml='<div class="bn-timer">'+(ar?'⏰ ينتهي خلال ':'⏰ Ends in ')+'<span class="bn-timer-val">'+h+'h '+m+'m</span></div>';}}
+    return '<div class="bn-slide" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(discount>0?'<span class="bn-fire">🔥</span>':'')+logo+
       '<div class="bn-info"><div class="bn-name">'+_esc(t.name)+' — '+_esc(dur||'')+'</div>'+
-      '<div class="bn-price">'+(discount>0?'<s>'+origPrice.toLocaleString()+'</s> ':'')+'<b>'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+usdTxt+'</b>'+(discount>0?' <span class="bn-disc">-'+discount+'%</span>':'')+'</div></div></div>';
+      '<div class="bn-price">'+(discount>0?'<s>'+origPrice.toLocaleString()+'</s> ':'')+'<b>'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+usdTxt+'</b>'+(discount>0?' <span class="bn-disc">-'+discount+'%</span>':'')+'</div>'+timerHtml+
+      '<div class="bn-cta">'+(ar?'اطلب الآن ←':'Order now →')+'</div></div></div>';
   }).join('');
   const dots=document.getElementById('bannerDots');
   if(dots)dots.innerHTML=live.length>1?live.map(function(_,i){return'<span class="bn-dot'+(i===0?' active':'')+'"></span>';}).join(''):'';

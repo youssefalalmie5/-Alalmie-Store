@@ -1017,21 +1017,27 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 .ac-field .field-label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:600}
 .ac-field .field-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--bright);font-size:14px}
 /* ---- Homepage offers banner ---- */
-.offers-banner{overflow:hidden;margin:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);position:relative}
-.banner-track{display:flex;transition:transform .5s ease}
-.bn-slide{min-width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;box-sizing:border-box}
-.bn-slide:active{opacity:.85}
-.bn-logo{width:40px;height:40px;border-radius:10px;object-fit:contain;flex-shrink:0}
-.bn-logo-txt{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:#fff;flex-shrink:0}
+.offers-banner{overflow:hidden;margin:12px 16px;border-radius:16px;border:1.5px solid rgba(124,77,255,.25);background:linear-gradient(135deg,rgba(124,77,255,.08) 0%,rgba(41,121,255,.06) 100%);position:relative;box-shadow:0 4px 24px rgba(124,77,255,.1)}
+.banner-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.bn-slide{min-width:100%;display:flex;align-items:center;gap:14px;padding:18px 18px;cursor:pointer;box-sizing:border-box;position:relative}
+.bn-slide:active{opacity:.9}
+.bn-logo{width:50px;height:50px;border-radius:12px;object-fit:contain;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.bn-logo-txt{width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,.2)}
 .bn-info{flex:1;min-width:0}
-.bn-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bn-price{font-size:13px;margin-top:2px;color:var(--dim)}
-.bn-price b{color:var(--green);font-weight:800}
-.bn-price s{color:var(--dim);font-size:12px}
-.bn-disc{font-size:11px;font-weight:700;color:#ef4444;background:rgba(239,68,68,.12);padding:2px 6px;border-radius:6px}
-.banner-dots{display:flex;justify-content:center;gap:6px;padding:6px 0 10px}
-.bn-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);opacity:.35;transition:opacity .3s,background .3s}
-.bn-dot.active{opacity:1;background:var(--blue)}
+.bn-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--bright)}
+.bn-price{font-size:14px;margin-top:4px;color:var(--dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bn-price b{color:var(--green);font-weight:800;font-size:16px}
+.bn-price s{color:var(--dim);font-size:12px;opacity:.6}
+.bn-disc{font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#dc2626);padding:3px 8px;border-radius:8px;letter-spacing:.3px;box-shadow:0 2px 8px rgba(239,68,68,.3)}
+.bn-cta{margin-top:6px;display:inline-block;padding:6px 14px;border-radius:8px;background:var(--purple);color:#fff;font-size:11px;font-weight:700;letter-spacing:.3px}
+.bn-timer{font-size:10px;color:var(--dim);margin-top:4px;display:flex;align-items:center;gap:4px}
+.bn-timer-val{font-weight:700;color:#ef4444;background:rgba(239,68,68,.1);padding:2px 6px;border-radius:4px;font-size:11px;font-variant-numeric:tabular-nums}
+.bn-fire{position:absolute;top:8px;right:8px;font-size:18px;animation:bnPulse 1.5s ease-in-out infinite}
+[dir=rtl] .bn-fire,.bn-fire{right:auto;left:8px}
+@keyframes bnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.banner-dots{display:flex;justify-content:center;gap:8px;padding:8px 0 12px}
+.bn-dot{width:8px;height:8px;border-radius:50%;background:var(--dim);opacity:.25;transition:all .3s}
+.bn-dot.active{opacity:1;background:var(--purple);box-shadow:0 0 8px rgba(124,77,255,.5);transform:scale(1.2)}
 .offer-usd{font-size:16px;font-weight:700;color:var(--purple)}
 /* discount code */
 .discount-card{margin-top:10px;border-radius:14px;border:1px solid var(--border);background:var(--card);overflow:hidden}
