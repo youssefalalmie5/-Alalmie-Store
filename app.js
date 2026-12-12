@@ -1,3 +1,5 @@
+document.addEventListener('contextmenu',function(e){if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')e.preventDefault();});
+document.addEventListener('dragstart',function(e){e.preventDefault();});
 const WA_NUMBER='201060121682';
 const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
@@ -1122,7 +1124,20 @@ _______________
 
 renderCats();filterTools();loadCatalog();loadOffers().then(renderOffersBanner);
 
-let _bannerInterval=null;
+let _bannerInterval=null,_bannerIdx=0,_bannerCount=0;
+function _bannerGo(i){
+  const ar=currentLang==='ar';
+  const track=document.querySelector('#offersBanner .banner-track');
+  if(!track)return;
+  _bannerIdx=((i%_bannerCount)+_bannerCount)%_bannerCount;
+  track.style.transform='translateX('+(ar?_bannerIdx*100:-_bannerIdx*100)+'%)';
+  const dots=document.getElementById('bannerDots');
+  if(dots)dots.querySelectorAll('.bn-dot').forEach(function(d,j){d.classList.toggle('active',j===_bannerIdx);});
+}
+function _bannerAutoStart(){
+  if(_bannerInterval)clearInterval(_bannerInterval);
+  if(_bannerCount>1)_bannerInterval=setInterval(function(){_bannerGo(_bannerIdx+1);},4000);
+}
 function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
@@ -1131,6 +1146,7 @@ function renderOffersBanner(){
   if(!live.length){wrap.style.display='none';return;}
   const ar=currentLang==='ar';
   wrap.style.display='';
+  _bannerCount=live.length;_bannerIdx=0;
   const track=wrap.querySelector('.banner-track');
   track.innerHTML=live.map(o=>{
     const t=o.plan.tool,p=o.plan;
@@ -1144,14 +1160,14 @@ function renderOffersBanner(){
       '<div class="bn-info"><div class="bn-name">'+_esc(t.name)+' — '+_esc(dur||'')+'</div>'+
       '<div class="bn-price">'+(discount>0?'<s>'+origPrice.toLocaleString()+'</s> ':'')+'<b>'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+usdTxt+'</b>'+(discount>0?' <span class="bn-disc">-'+discount+'%</span>':'')+'</div></div></div>';
   }).join('');
+  const dots=document.getElementById('bannerDots');
+  if(dots)dots.innerHTML=live.length>1?live.map(function(_,i){return'<span class="bn-dot'+(i===0?' active':'')+'"></span>';}).join(''):'';
   if(_bannerInterval)clearInterval(_bannerInterval);
-  let idx=0;
-  if(live.length>1){
-    _bannerInterval=setInterval(()=>{
-      idx=(idx+1)%live.length;
-      track.style.transform='translateX('+(ar?idx*100:-idx*100)+'%)';
-    },4000);
-  }
+  _bannerAutoStart();
+  var sx=0,dx=0,swiping=false;
+  track.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;dx=0;swiping=true;track.style.transition='none';if(_bannerInterval)clearInterval(_bannerInterval);},{passive:true});
+  track.addEventListener('touchmove',function(e){if(!swiping)return;dx=e.touches[0].clientX-sx;var base=ar?_bannerIdx*100:-_bannerIdx*100;track.style.transform='translateX(calc('+(base)+'% + '+(dx)+'px))';},{passive:true});
+  track.addEventListener('touchend',function(){if(!swiping)return;swiping=false;track.style.transition='';var threshold=50;if(Math.abs(dx)>threshold){if(ar?dx>0:dx<0)_bannerGo(_bannerIdx+1);else if(ar?dx<0:dx>0)_bannerGo(_bannerIdx-1);else _bannerGo(_bannerIdx);}else _bannerGo(_bannerIdx);_bannerAutoStart();});
 }
 
 // === LANGUAGE TOGGLE ===
@@ -1856,7 +1872,15 @@ function _offerCard(o,ar){
     (o.offer_usd!=null?'<span class="offer-usd">'+Number(o.offer_usd).toLocaleString()+' $</span>':p.usd!=null?'<span class="offer-usd">'+Number(p.usd).toLocaleString()+' $</span>':'')+
     (discount>0?'<span class="offer-save">'+(ar?'وفّر ':'Save ')+discount+'%</span>':'')+
     '</div>'+timer+
-    '<button class="offer-order-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+orderLabel+'</button></div>';
+    '<button class="offer-order-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+orderLabel+'</button>'+
+    '<button class="lower-price-btn" type="button" onclick="event.stopPropagation();lowerPrice(\''+_esc(t.name)+'\')">💡 '+(ar?'لقيت سعر أقل؟':'Found a lower price?')+'</button></div>';
+}
+function lowerPrice(toolName){
+  var ar=currentLang==='ar';
+  var msg=ar
+    ?'مرحبا، لقيت سعر أقل لأداة '+toolName+'\nالمكان: \nالسعر: '
+    :'Hi, I found a lower price for '+toolName+'\nWhere: \nPrice: ';
+  window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
 }
 function offerOrder(toolKey,planId){
   closeOffers();
