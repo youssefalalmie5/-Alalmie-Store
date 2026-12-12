@@ -1848,10 +1848,11 @@ function botSend(e){
     }else if(botOrder&&botOrder.step!=='done'){
       result=_botHandleOrderInput(text);
       if(!result)result=_botFallback();
-      if(botOrder&&botOrder.step==='saving'){
+      if(botOrder&&(botOrder.step==='sending_otp'||botOrder.step==='verifying_otp'||botOrder.step==='saving')){
         chatMsgs.push({role:'bot',text:result.text,time:new Date(),qr:result});
         _chatRender();
-        _botSaveOrder().then(function(r){
+        var asyncFn=botOrder.step==='sending_otp'?_botSendOtp:botOrder.step==='verifying_otp'?_botVerifyOtp:_botSaveOrder;
+        asyncFn().then(function(r){
           chatMsgs[chatMsgs.length-1].text=r.text;chatMsgs[chatMsgs.length-1].qr=r;
           _chatRender();
         });
@@ -1900,7 +1901,7 @@ function _updateBotUI(){
 }
 // ---- BOT ORDER FLOW ----
 function _botStartOrder(){
-  botOrder={step:'tool',tool:null,plan:null,pay:null,sender:'',accountType:'',accountUser:'',accountEmail:''};
+  botOrder={step:'tool',tool:null,plan:null,pay:null,sender:'',email:'',otpCode:'',accountType:'',accountUser:'',accountEmail:''};
   var ar=(botLang||currentLang)==='ar';
   return{text:'_bot_tools_pick_',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};
 }
@@ -1934,8 +1935,42 @@ function _botPickPay(idx){
 function _botSetSender(val){
   if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s-]/g,'');if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}}
   if(val.trim().length<3){var ar=(botLang||currentLang)==='ar';return{text:ar?'البيانات قصيرة أوي، اكتب الرقم أو اليوزر الصح:':'Too short, type the correct number or username:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}
-  botOrder.sender=val.trim();botOrder.step='confirm';
-  return{text:'_bot_order_summary_',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
+  botOrder.sender=val.trim();botOrder.step='email';
+  var ar=(botLang||currentLang)==='ar';
+  return{text:ar?'📧 اكتبلي البريد الإلكتروني بتاعك عشان نبعتلك كود تأكيد:':'📧 Enter your email so we can send you a verification code:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+}
+async function _botSendOtp(){
+  var ar=(botLang||currentLang)==='ar';
+  try{
+    var r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'send',email:botOrder.email})});
+    var d=await r.json().catch(function(){return{};});
+    if(!r.ok){
+      if(d.error==='wait_before_resending'||d.error==='hourly_limit'){botOrder.step='email_code';return{text:ar?'استنى شوية قبل ما تبعت تاني ⏰\nأو اكتب الكود لو وصلك:':'Wait before resending ⏰\nOr enter the code if you received it:',qr_ar:['إعادة إرسال الكود','تغيير الإيميل','إلغاء الطلب'],qr_en:['Resend code','Change email','Cancel order']};}
+      throw new Error('send failed');
+    }
+    botOrder.step='email_code';
+    return{text:ar?'تم إرسال كود مكون من 6 أرقام على 📧\n'+botOrder.email+'\n\nاكتب الكود هنا:':'A 6-digit code was sent to 📧\n'+botOrder.email+'\n\nEnter the code here:',qr_ar:['إعادة إرسال الكود','تغيير الإيميل','إلغاء الطلب'],qr_en:['Resend code','Change email','Cancel order']};
+  }catch(e){
+    botOrder.step='email';
+    return{text:ar?'معلش مقدرتش أبعت الكود 😕\nتأكد من الإيميل وجرب تاني:':'Could not send the code 😕\nCheck your email and try again:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  }
+}
+async function _botVerifyOtp(){
+  var ar=(botLang||currentLang)==='ar';
+  try{
+    var r=await fetch(SB_URL+'/functions/v1/order-email-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',email:botOrder.email,code:botOrder.otpCode})});
+    var d=await r.json().catch(function(){return{};});
+    if(!r.ok){
+      if(d.error==='too_many_attempts'){botOrder.step='email';return{text:ar?'محاولات كتير 😕 اكتب الإيميل تاني وهنبعت كود جديد:':'Too many attempts 😕 Enter your email again for a new code:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+      botOrder.step='email_code';
+      return{text:ar?'الكود غلط أو منتهي ❌\nاكتب الكود الصح أو اطلب كود جديد:':'Invalid or expired code ❌\nEnter the correct code or request a new one:',qr_ar:['إعادة إرسال الكود','تغيير الإيميل','إلغاء الطلب'],qr_en:['Resend code','Change email','Cancel order']};
+    }
+    botOrder.step='confirm';
+    return{text:'_bot_order_summary_',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
+  }catch(e){
+    botOrder.step='email_code';
+    return{text:ar?'حصلت مشكلة في التحقق 😕\nجرب تاني:':'Verification error 😕\nTry again:',qr_ar:['إعادة إرسال الكود','إلغاء الطلب'],qr_en:['Resend code','Cancel order']};
+  }
 }
 function _botConfirmOrder(){
   botOrder.step='saving';
@@ -1949,11 +1984,11 @@ async function _botSaveOrder(){
     selectedPlan=botOrder.plan;selectedPay=botOrder.pay;senderVal=botOrder.sender;
     toolAccountType=botOrder.accountType||'';toolAccountUsername=botOrder.accountUser||'';toolAccountEmail=botOrder.accountEmail||'';
     activeOffer=null;discountCode='';discountAmount=0;discountValid=false;
-    otpEmail=accountSession?.email||'';orderEmailToken='';proofHash='';
+    otpEmail=botOrder.email||accountSession?.email||'';orderEmailToken='';proofHash='';
     var saved=await saveStoreOrder('');
     var orderId=String(saved.order.order_id).slice(0,8).toUpperCase();
     var _oprice=fmtEgp(Number(selectedPlan.price)||0);
-    var msg='* طلب جديد — العالمي Store*\n_______________\n🧾 *رقم الطلب:* '+saved.order.order_id+'\n🛠️ *الأداة:* '+selectedTool.name+'\n⏱️ *المدة:* '+(selectedPlan.duration_ar||selectedPlan.duration_en)+'\n💰 *السعر:* '+_oprice+' ج.م\n💳 *الدفع:* '+selectedPay.name+'\n🔁 *المحوّل منه:* '+senderVal+'\n_______________\n✅ *أنا حولت وعايز أكمل الطلب*';
+    var msg='* طلب جديد — العالمي Store*\n_______________\n🧾 *رقم الطلب:* '+saved.order.order_id+'\n🛠️ *الأداة:* '+selectedTool.name+'\n⏱️ *المدة:* '+(selectedPlan.duration_ar||selectedPlan.duration_en)+'\n💰 *السعر:* '+_oprice+' ج.م\n💳 *الدفع:* '+selectedPay.name+'\n🔁 *المحوّل منه:* '+senderVal+(botOrder.email?'\n📧 *الإيميل:* '+botOrder.email:'')+'\n_______________\n✅ *أنا حولت وعايز أكمل الطلب*';
     var waLink='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     botOrder.orderId=orderId;botOrder.waLink=waLink;botOrder.step='done';
     return{text:'_bot_order_done_',qr_ar:['طلب جديد 🛒','القائمة الرئيسية'],qr_en:['New order 🛒','Main menu']};
@@ -1975,7 +2010,8 @@ function _botOrderBack(){
   if(botOrder.step==='account_details'){botOrder.accountType='';botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
   if(botOrder.step==='pay'){if(botOrder.accountType){botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}botOrder.step='plan';return{text:'_bot_plans_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
   if(botOrder.step==='sender'){botOrder.sender='';botOrder.pay=null;botOrder.step='pay';return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
-  if(botOrder.step==='confirm'){botOrder.step='sender';var ar=(botLang||currentLang)==='ar';return{text:ar?'اكتبلي الرقم أو اليوزر اللي حولت منه:':'Type the number or username you transferred from:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='email'||botOrder.step==='email_code'){botOrder.email='';botOrder.otpCode='';botOrder.step='sender';var ar=(botLang||currentLang)==='ar';var info=ar?PAY_INFO[botOrder.pay.id]:PAY_INFO_EN[botOrder.pay.id];return{text:ar?'اكتبلي الرقم أو اليوزر اللي حولت منه:':'Type the number or username you transferred from:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='confirm'){botOrder.step='email';var ar=(botLang||currentLang)==='ar';return{text:ar?'📧 اكتبلي البريد الإلكتروني بتاعك:':'📧 Enter your email:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
   return null;
 }
 function _botHandleOrderInput(text){
@@ -2013,6 +2049,20 @@ function _botHandleOrderInput(text){
     }
     return _botSetSender(text);
   }
+  if(botOrder.step==='email'){
+    var em=text.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return{text:ar?'البريد الإلكتروني مش صحيح 😅\nاكتب إيميل صحيح زي example@gmail.com':'Invalid email 😅\nEnter a valid email like example@gmail.com',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+    botOrder.email=em;botOrder.step='sending_otp';
+    return{text:ar?'جاري إرسال كود التأكيد على '+em+' ⏳':'Sending verification code to '+em+' ⏳'};
+  }
+  if(botOrder.step==='email_code'){
+    if(/اعادة|إعادة|resend|ابعت.*تاني|كود.*تاني/.test(norm)){botOrder.step='sending_otp';return{text:ar?'جاري إعادة إرسال الكود على '+botOrder.email+' ⏳':'Resending code to '+botOrder.email+' ⏳'};}
+    if(/تغيير.*ايميل|تغيير.*إيميل|تغيير.*بريد|change.*email|ايميل.*تاني|إيميل.*تاني/.test(norm)){botOrder.step='email';return{text:ar?'📧 اكتب البريد الإلكتروني الجديد:':'📧 Enter your new email:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+    var code=text.trim();
+    if(!/^\d{6}$/.test(code))return{text:ar?'اكتب الكود المكون من 6 أرقام اللي وصلك على الإيميل 🔢':'Enter the 6-digit code sent to your email 🔢',qr_ar:['إعادة إرسال الكود','تغيير الإيميل','إلغاء الطلب'],qr_en:['Resend code','Change email','Cancel order']};
+    botOrder.otpCode=code;botOrder.step='verifying_otp';
+    return{text:ar?'جاري التحقق من الكود... ⏳':'Verifying code... ⏳'};
+  }
   if(botOrder.step==='confirm'){
     if(/تأكيد|confirm|تاكيد|أكد|اكد|نعم|yes|اه|ايوه|اوك|ok/.test(norm))return _botConfirmOrder();
     return{text:ar?'اضغط "تأكيد الطلب ✅" لتأكيد أو "إلغاء الطلب" للإلغاء':'Press "Confirm order ✅" to confirm or "Cancel order" to cancel',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
@@ -2039,7 +2089,7 @@ function _botOrderSummaryHtml(ar){
   if(!botOrder)return '';
   var dur=ar?(botOrder.plan.duration_ar||botOrder.plan.duration_en):(botOrder.plan.duration_en||botOrder.plan.duration_ar);
   var price=botOrder.plan.price!=null?fmtEgp(botOrder.plan.price)+(ar?' ج.م':' EGP'):(ar?'بالواتساب':'WhatsApp');
-  return '<div class="bot-order-title">'+(ar?'📋 ملخص الطلب:':'📋 Order summary:')+'</div><div class="bot-summary"><div class="bs-row"><span class="bs-label">'+(ar?'🛠️ الأداة':'🛠️ Tool')+'</span><span class="bs-val">'+_esc(botOrder.tool.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'⏱️ المدة':'⏱️ Duration')+'</span><span class="bs-val">'+_esc(dur)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💰 السعر':'💰 Price')+'</span><span class="bs-val">'+price+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💳 الدفع':'💳 Payment')+'</span><span class="bs-val">'+_esc(botOrder.pay.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'🔁 المحوّل':'🔁 Sender')+'</span><span class="bs-val">'+_esc(botOrder.sender)+'</span></div>'+(botOrder.accountType?'<div class="bs-row"><span class="bs-label">'+(ar?'🔑 الحساب':'🔑 Account')+'</span><span class="bs-val">'+(botOrder.accountType==='new'?(ar?'جديد':'New'):(ar?'تجديد':'Renewal'))+(botOrder.accountUser?' — '+_esc(botOrder.accountUser):'')+'</span></div>':'')+'</div>';
+  return '<div class="bot-order-title">'+(ar?'📋 ملخص الطلب:':'📋 Order summary:')+'</div><div class="bot-summary"><div class="bs-row"><span class="bs-label">'+(ar?'🛠️ الأداة':'🛠️ Tool')+'</span><span class="bs-val">'+_esc(botOrder.tool.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'⏱️ المدة':'⏱️ Duration')+'</span><span class="bs-val">'+_esc(dur)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💰 السعر':'💰 Price')+'</span><span class="bs-val">'+price+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💳 الدفع':'💳 Payment')+'</span><span class="bs-val">'+_esc(botOrder.pay.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'🔁 المحوّل':'🔁 Sender')+'</span><span class="bs-val">'+_esc(botOrder.sender)+'</span></div>'+(botOrder.email?'<div class="bs-row"><span class="bs-label">'+(ar?'📧 الإيميل':'📧 Email')+'</span><span class="bs-val">'+_esc(botOrder.email)+'</span></div>':'')+(botOrder.accountType?'<div class="bs-row"><span class="bs-label">'+(ar?'🔑 الحساب':'🔑 Account')+'</span><span class="bs-val">'+(botOrder.accountType==='new'?(ar?'جديد':'New'):(ar?'تجديد':'Renewal'))+(botOrder.accountUser?' — '+_esc(botOrder.accountUser):'')+'</span></div>':'')+'</div>';
 }
 function _botOrderDoneHtml(ar){
   if(!botOrder)return '';
