@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>الواجهة — العالمي Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0b12;--card:#13131e;--border:rgba(255,255,255,.08);
+  --bright:#f0f0f5;--dim:#7b7b90;--purple:#7c4dff;--blue:#2979ff;
+  --green:#00c853;--red:#d50000;--amber:#ffab00;
+  --radius:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--bright);min-height:100vh;overflow-x:hidden}
+
+/* ===== Layout ===== */
+.app{display:grid;grid-template-columns:320px 1fr;grid-template-rows:56px 1fr;height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:56px auto 45vh}}
+
+/* ===== Top bar ===== */
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--card);border-bottom:1px solid var(--border);z-index:10}
+.topbar h1{font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px}
+.topbar h1 span{color:var(--purple)}
+.topbar-actions{display:flex;gap:8px}
+.btn{padding:9px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--bright);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--purple);background:rgba(124,77,255,.08)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,#8b5cf6,#5133aa);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(124,77,255,.3)}
+.btn-primary:hover{filter:brightness(1.1);border-color:transparent}
+.btn-reset{border-color:var(--red);color:var(--red)}
+.btn-reset:hover{background:rgba(213,0,0,.1);border-color:var(--red)}
+.back-link{color:var(--dim);text-decoration:none;font-size:13px;display:flex;align-items:center;gap:4px}
+.back-link:hover{color:var(--bright)}
+
+/* ===== Sidebar / Controls ===== */
+.sidebar{overflow-y:auto;padding:16px;border-left:1px solid var(--border);background:var(--bg)}
+@media(max-width:900px){.sidebar{border-left:0;border-bottom:1px solid var(--border);overflow-y:auto;max-height:55vh}}
+
+.section{margin-bottom:20px}
+.section-title{font-size:13px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.section-title::before{content:'';display:inline-block;width:4px;height:16px;border-radius:2px;background:var(--purple)}
+.section-title .arrow{margin-right:auto;font-size:10px;transition:transform .2s}
+.section.collapsed .section-title .arrow{transform:rotate(-90deg)}
+.section.collapsed .section-body{display:none}
+.section-body{display:grid;gap:12px}
+
+/* Controls */
+.ctrl{display:grid;gap:4px}
+.ctrl-label{font-size:11px;font-weight:600;color:var(--dim);display:flex;align-items:center;justify-content:space-between}
+.ctrl-label .val{color:var(--bright);font-weight:700;direction:ltr;font-size:10px;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px}
+.ctrl-row{display:flex;gap:8px;align-items:center}
+input[type="text"],input[type="url"],input[type="number"],select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:rgba(255,255,255,.04);color:var(--bright);font:inherit;font-size:13px;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--purple)}
+input[type="color"]{width:40px;height:34px;border:1px solid var(--border);border-radius:8px;background:transparent;cursor:pointer;padding:2px}
+input[type="range"]{width:100%;accent-color:var(--purple);cursor:pointer}
+.toggle{position:relative;width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.12);border:0;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--purple)}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(-20px)}
+
+/* Color swatch */
+.color-ctrl{display:flex;align-items:center;gap:8px}
+.color-ctrl label{flex:1;font-size:11px;font-weight:600;color:var(--dim)}
+.color-ctrl input[type="color"]{flex-shrink:0}
+.color-ctrl input[type="text"]{width:90px;font-size:11px;direction:ltr;text-align:center;padding:6px 8px}
+
+/* ===== Preview ===== */
+.preview-wrap{position:relative;background:#1a1a2e;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.preview-wrap iframe{width:100%;height:100%;border:0;border-radius:0}
+.preview-toolbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5;background:rgba(0,0,0,.6);padding:4px;border-radius:var(--radius);backdrop-filter:blur(8px)}
+.preview-toolbar .btn{padding:6px 12px;font-size:11px;border-color:rgba(255,255,255,.15)}
+.preview-toolbar .btn.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.device-frame{transition:width .3s,height .3s;position:relative}
+.preview-wrap.mobile iframe{max-width:375px;max-height:812px;border-radius:20px;border:3px solid rgba(255,255,255,.12)}
+.preview-wrap.tablet iframe{max-width:768px;border-radius:12px;border:3px solid rgba(255,255,255,.08)}
+
+/* ===== Toast ===== */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:12px 24px;border-radius:var(--radius);font-size:13px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.4);opacity:0;transition:all .35s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+
+/* ===== Loading overlay ===== */
+.loading{position:fixed;inset:0;background:rgba(11,11,18,.8);display:flex;align-items:center;justify-content:center;z-index:999}
+.loading.hidden{display:none}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loader"><div class="spinner"></div></div>
+<div id="toast" class="toast"></div>
+
+<div class="app">
+  <!-- Top bar -->
+  <div class="topbar">
+    <h1>
+      <a class="back-link" href="../" title="العودة للمتجر">←</a>
+      🎨 الواجهة <span>Appearance</span>
+    </h1>
+    <div class="topbar-actions">
+      <button class="btn btn-reset" onclick="resetDefaults()">↺ استعادة</button>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ</button>
+    </div>
+  </div>
+
+  <!-- Sidebar controls -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- Background -->
+    <div class="section" id="sec-bg">
+      <div class="section-title" onclick="toggleSection('sec-bg')">
+        <span>الخلفية — Background</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="color-ctrl">
+          <label>لون الخلفية</label>
+          <input type="color" id="bg_color" value="#0a0a0f" oninput="updatePreview()">
+          <input type="text" id="bg_color_text" value="#0a0a0f" oninput="syncColor('bg_color',this.value)" maxlength="9">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">صورة خلفية (URL)<span class="val" id="bg_image_val">—</span></div>
+          <input type="url" id="bg_image" placeholder="https://..." oninput="updatePreview()" dir="ltr">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">ضبابية الخلفية — Blur<span class="val" id="bg_blur_val">0px</span></div>
+          <input type="range" id="bg_blur" min="0" max="30" value="0" oninput="updatePreview()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">شفافية الخلفية — Opacity<span class="val" id="bg_opacity_val">100%</span></div>
+          <input type="range" id="bg_opacity" min="10" max="100" value="100" oninput="updatePreview()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">حجم الصورة — Size</div>
+          <select id="bg_size" onchange="updatePreview()">
+            <option value="cover">Cover (ملء الشاشة)</option>
+            <option value="contain">Contain (كامل بدون قص)</option>
+            <option value="auto">Auto (الحجم الأصلي)</option>
+            <option value="100% 100%">Stretch (تمديد)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colors -->
+    <div class="section" id="sec-colors">
+      <div class="section-title" onclick="toggleSection('sec-colors')">
+        <span>الألوان — Colors</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="color-ctrl">
+          <label>البطاقات — Cards</label>
+          <input type="color" id="card_bg" value="#12121a" oninput="updatePreview()">
+          <input type="text" id="card_bg_text" value="#12121a" oninput="syncColor('card_bg',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>النص الرئيسي</label>
+          <input type="color" id="text_color" value="#f0f0f5" oninput="updatePreview()">
+          <input type="text" id="text_color_text" value="#f0f0f5" oninput="syncColor('text_color',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>النص الثانوي</label>
+          <input type="color" id="dim_color" value="#6b6b80" oninput="updatePreview()">
+          <input type="text" id="dim_color_text" value="#6b6b80" oninput="syncColor('dim_color',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>الأزرق — Blue</label>
+          <input type="color" id="accent_blue" value="#2979ff" oninput="updatePreview()">
+          <input type="text" id="accent_blue_text" value="#2979ff" oninput="syncColor('accent_blue',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>البنفسجي — Purple</label>
+          <input type="color" id="accent_purple" value="#7c4dff" oninput="updatePreview()">
+          <input type="text" id="accent_purple_text" value="#7c4dff" oninput="syncColor('accent_purple',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>الأخضر — Green</label>
+          <input type="color" id="accent_green" value="#00c853" oninput="updatePreview()">
+          <input type="text" id="accent_green_text" value="#00c853" oninput="syncColor('accent_green',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>الذهبي — Amber</label>
+          <input type="color" id="accent_amber" value="#ffab00" oninput="updatePreview()">
+          <input type="text" id="accent_amber_text" value="#ffab00" oninput="syncColor('accent_amber',this.value)" maxlength="9">
+        </div>
+        <div class="color-ctrl">
+          <label>الأحمر — Red</label>
+          <input type="color" id="accent_red" value="#d50000" oninput="updatePreview()">
+          <input type="text" id="accent_red_text" value="#d50000" oninput="syncColor('accent_red',this.value)" maxlength="9">
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards & Borders -->
+    <div class="section" id="sec-cards">
+      <div class="section-title" onclick="toggleSection('sec-cards')">
+        <span>البطاقات — Cards</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="ctrl">
+          <div class="ctrl-label">استدارة الحواف — Radius<span class="val" id="card_radius_val">14px</span></div>
+          <input type="range" id="card_radius" min="0" max="28" value="14" oninput="updatePreview()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">عدد الأعمدة — Columns<span class="val" id="tools_columns_val">3</span></div>
+          <input type="range" id="tools_columns" min="2" max="4" value="3" step="1" oninput="updatePreview()">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">المسافة بين البطاقات — Gap<span class="val" id="tools_gap_val">8px</span></div>
+          <input type="range" id="tools_gap" min="4" max="16" value="8" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav Bar -->
+    <div class="section" id="sec-nav">
+      <div class="section-title" onclick="toggleSection('sec-nav')">
+        <span>شريط التنقل — Nav Bar</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="ctrl">
+          <div class="ctrl-label">ضبابية الشريط — Blur<span class="val" id="nav_blur_val">18px</span></div>
+          <input type="range" id="nav_blur" min="0" max="30" value="18" oninput="updatePreview()">
+        </div>
+        <div class="color-ctrl">
+          <label>لون الخلفية</label>
+          <input type="text" id="nav_bg" value="rgba(18,18,24,0.95)" oninput="updatePreview()" dir="ltr" style="width:160px">
+        </div>
+        <div class="color-ctrl">
+          <label>لون الحدود</label>
+          <input type="text" id="nav_border" value="rgba(255,255,255,0.1)" oninput="updatePreview()" dir="ltr" style="width:160px">
+        </div>
+      </div>
+    </div>
+
+    <!-- Offers Banner -->
+    <div class="section" id="sec-banner">
+      <div class="section-title" onclick="toggleSection('sec-banner')">
+        <span>بانر العروض — Offers Banner</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="ctrl">
+          <div class="ctrl-label">إظهار البانر</div>
+          <button class="toggle on" id="banner_show" onclick="toggleBtn(this);updatePreview()"></button>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-label">استدارة الحواف<span class="val" id="banner_radius_val">16px</span></div>
+          <input type="range" id="banner_radius" min="0" max="28" value="16" oninput="updatePreview()">
+        </div>
+        <div class="color-ctrl">
+          <label>لون الحدود</label>
+          <input type="text" id="banner_border" value="rgba(124,77,255,.25)" oninput="updatePreview()" dir="ltr" style="width:160px">
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Bar -->
+    <div class="section" id="sec-stick">
+      <div class="section-title" onclick="toggleSection('sec-stick')">
+        <span>شريط البحث — Sticky Bar</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="ctrl">
+          <div class="ctrl-label">ضبابية الشريط — Blur<span class="val" id="stick_blur_val">0px</span></div>
+          <input type="range" id="stick_blur" min="0" max="20" value="0" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Preview -->
+  <div class="preview-wrap" id="previewWrap">
+    <div class="preview-toolbar">
+      <button class="btn active" data-device="desktop" onclick="setDevice('desktop',this)">🖥 Desktop</button>
+      <button class="btn" data-device="tablet" onclick="setDevice('tablet',this)">📱 Tablet</button>
+      <button class="btn" data-device="mobile" onclick="setDevice('mobile',this)">📲 Mobile</button>
+    </div>
+    <iframe id="preview" src="../index.html"></iframe>
+  </div>
+</div>
+
+<script>
+const SB_URL='https://lbqgugoogcokmokdbyqx.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc';
+
+const DEFAULTS={
+  bg_color:'#0a0a0f',bg_image:'',bg_blur:0,bg_opacity:100,bg_size:'cover',
+  card_bg:'#12121a',card_radius:14,
+  text_color:'#f0f0f5',dim_color:'#6b6b80',
+  accent_blue:'#2979ff',accent_purple:'#7c4dff',accent_green:'#00c853',accent_amber:'#ffab00',accent_red:'#d50000',
+  nav_blur:18,nav_bg:'rgba(18,18,24,0.95)',nav_border:'rgba(255,255,255,0.1)',
+  banner_show:true,banner_border:'rgba(124,77,255,.25)',banner_radius:16,
+  stick_blur:0,
+  tools_columns:3,tools_gap:8
+};
+
+const RANGE_KEYS=['bg_blur','bg_opacity','card_radius','nav_blur','banner_radius','stick_blur','tools_columns','tools_gap'];
+const COLOR_KEYS=['bg_color','card_bg','text_color','dim_color','accent_blue','accent_purple','accent_green','accent_amber','accent_red'];
+const TEXT_KEYS=['bg_image','bg_size','nav_bg','nav_border','banner_border'];
+const TOGGLE_KEYS=['banner_show'];
+
+let settings={...DEFAULTS};
+
+function $(id){return document.getElementById(id);}
+
+function toast(msg,err){
+  const t=$('toast');
+  t.textContent=msg;
+  t.classList.toggle('err',!!err);
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2500);
+}
+
+function toggleSection(id){document.getElementById(id).classList.toggle('collapsed');}
+function toggleBtn(el){el.classList.toggle('on');}
+
+function syncColor(id,val){
+  if(/^#[0-9a-fA-F]{3,8}$/.test(val)){$(id).value=val;updatePreview();}
+}
+
+function setDevice(mode,btn){
+  const wrap=$('previewWrap');
+  wrap.classList.remove('mobile','tablet');
+  if(mode!=='desktop')wrap.classList.add(mode);
+  wrap.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function readForm(){
+  const s={};
+  COLOR_KEYS.forEach(k=>{s[k]=$(k).value;});
+  RANGE_KEYS.forEach(k=>{s[k]=Number($(k).value);});
+  TEXT_KEYS.forEach(k=>{
+    if(k==='bg_size')s[k]=$(k).value;
+    else s[k]=$(k).value;
+  });
+  TOGGLE_KEYS.forEach(k=>{s[k]=$(k).classList.contains('on');});
+  return s;
+}
+
+function fillForm(s){
+  COLOR_KEYS.forEach(k=>{
+    $(k).value=s[k]||DEFAULTS[k];
+    const txt=$(k+'_text');if(txt)txt.value=s[k]||DEFAULTS[k];
+  });
+  RANGE_KEYS.forEach(k=>{$(k).value=s[k]!=null?s[k]:DEFAULTS[k];});
+  TEXT_KEYS.forEach(k=>{$(k).value=s[k]||DEFAULTS[k]||'';});
+  TOGGLE_KEYS.forEach(k=>{$(k).classList.toggle('on',s[k]!==false);});
+  updateLabels();
+}
+
+function updateLabels(){
+  RANGE_KEYS.forEach(k=>{
+    const el=$(k+'_val');if(!el)return;
+    const v=$(k).value;
+    if(k==='bg_opacity')el.textContent=v+'%';
+    else if(k==='tools_columns')el.textContent=v;
+    else el.textContent=v+'px';
+  });
+  const imgV=$('bg_image').value;
+  $('bg_image_val').textContent=imgV?'✓':'—';
+  COLOR_KEYS.forEach(k=>{const t=$(k+'_text');if(t)t.value=$(k).value;});
+}
+
+let _previewTimer=null;
+function updatePreview(){
+  updateLabels();
+  settings=readForm();
+  clearTimeout(_previewTimer);
+  _previewTimer=setTimeout(()=>pushToIframe(settings),80);
+}
+
+function pushToIframe(s){
+  const iframe=$('preview');
+  if(!iframe.contentWindow)return;
+  try{
+    iframe.contentWindow.postMessage({type:'alalmie_appearance',settings:s},'*');
+  }catch(e){}
+}
+
+async function loadSettings(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/site_appearance?id=eq.1&select=settings',{headers:{apikey:SB_KEY}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    if(data.length&&data[0].settings){
+      settings={...DEFAULTS,...data[0].settings};
+    }
+  }catch(e){
+    console.error('Load failed:',e);
+  }
+  fillForm(settings);
+  $('loader').classList.add('hidden');
+  setTimeout(()=>updatePreview(),600);
+}
+
+async function saveSettings(){
+  settings=readForm();
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/site_appearance?id=eq.1',{
+      method:'PATCH',
+      headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({settings,updated_at:new Date().toISOString()})
+    });
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    toast('تم الحفظ بنجاح ✓');
+  }catch(e){
+    toast('فشل الحفظ: '+e.message,true);
+  }
+}
+
+function resetDefaults(){
+  if(!confirm('هل تريد استعادة الإعدادات الافتراضية؟'))return;
+  settings={...DEFAULTS};
+  fillForm(settings);
+  updatePreview();
+  toast('تم استعادة الإعدادات الافتراضية');
+}
+
+// Wait for iframe to be ready before pushing settings
+$('preview').addEventListener('load',function(){
+  setTimeout(()=>pushToIframe(settings),300);
+});
+
+loadSettings();
+</script>
+</body>
+</html>

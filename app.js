@@ -2637,3 +2637,113 @@ document.addEventListener('pointerdown',_armGuard,true);
 
   try{if(localStorage.getItem('alalmie-theme')==='light')setTheme(true);}catch(e){}
 })();
+
+// === SITE APPEARANCE (loaded from Supabase site_appearance table) ===
+(function(){
+  function applyAppearance(s){
+    if(!s||typeof s!=='object')return;
+    const root=document.documentElement;
+    if(s.bg_color)root.style.setProperty('--bg',s.bg_color);
+    if(s.card_bg)root.style.setProperty('--card',s.card_bg);
+    if(s.text_color)root.style.setProperty('--bright',s.text_color);
+    if(s.dim_color)root.style.setProperty('--dim',s.dim_color);
+    if(s.accent_blue)root.style.setProperty('--blue',s.accent_blue);
+    if(s.accent_purple)root.style.setProperty('--purple',s.accent_purple);
+    if(s.accent_green)root.style.setProperty('--green',s.accent_green);
+    if(s.accent_amber)root.style.setProperty('--amber',s.accent_amber);
+    if(s.accent_red)root.style.setProperty('--red',s.accent_red);
+
+    // Background image
+    const body=document.body;
+    if(s.bg_image){
+      body.style.backgroundImage='url('+s.bg_image+')';
+      body.style.backgroundSize=s.bg_size||'cover';
+      body.style.backgroundPosition='center';
+      body.style.backgroundRepeat='no-repeat';
+      body.style.backgroundAttachment='fixed';
+    }else{
+      body.style.backgroundImage='';
+    }
+
+    // Background blur overlay
+    let overlay=document.getElementById('appearance-bg-overlay');
+    if(s.bg_image&&(s.bg_blur>0||s.bg_opacity<100)){
+      if(!overlay){
+        overlay=document.createElement('div');
+        overlay.id='appearance-bg-overlay';
+        overlay.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none';
+        body.prepend(overlay);
+      }
+      const filters=[];
+      if(s.bg_blur>0)filters.push('blur('+s.bg_blur+'px)');
+      overlay.style.backdropFilter=filters.join(' ')||'none';
+      overlay.style.webkitBackdropFilter=filters.join(' ')||'none';
+      overlay.style.background=s.bg_color?(s.bg_color+Math.round((1-s.bg_opacity/100)*255).toString(16).padStart(2,'0')):'transparent';
+    }else if(overlay){
+      overlay.remove();
+    }
+
+    // Card radius
+    if(s.card_radius!=null){
+      root.style.setProperty('--card-radius',s.card_radius+'px');
+      document.querySelectorAll('.tool-card').forEach(function(el){el.style.borderRadius=s.card_radius+'px';});
+    }
+
+    // Tools grid
+    if(s.tools_columns){
+      const grid=document.querySelector('.tools-grid');
+      if(grid){
+        grid.style.gridTemplateColumns='repeat('+s.tools_columns+',1fr)';
+        if(s.tools_gap!=null)grid.style.gap=s.tools_gap+'px';
+      }
+    }
+
+    // Nav bar
+    const nav=document.querySelector('.store-bottom-nav');
+    if(nav){
+      if(s.nav_blur!=null){nav.style.backdropFilter='blur('+s.nav_blur+'px)';nav.style.webkitBackdropFilter='blur('+s.nav_blur+'px)';}
+      if(s.nav_bg)nav.style.background=s.nav_bg;
+      if(s.nav_border)nav.style.borderColor=s.nav_border;
+    }
+
+    // Offers banner
+    const banner=document.querySelector('.offers-banner');
+    if(banner){
+      if(s.banner_show===false)banner.style.display='none';
+      else banner.style.display='';
+      if(s.banner_radius!=null)banner.style.borderRadius=s.banner_radius+'px';
+      if(s.banner_border)banner.style.borderColor=s.banner_border;
+    }
+
+    // Sticky bar
+    const stick=document.querySelector('.stick-bar');
+    if(stick&&s.stick_blur>0){
+      stick.style.backdropFilter='blur('+s.stick_blur+'px)';
+      stick.style.webkitBackdropFilter='blur('+s.stick_blur+'px)';
+    }
+  }
+
+  // Listen for live preview messages from appearance admin
+  window.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='alalmie_appearance'&&e.data.settings){
+      applyAppearance(e.data.settings);
+    }
+  });
+
+  // Load appearance from Supabase on page load
+  (async function(){
+    try{
+      var cache=localStorage.getItem('alalmie_appearance');
+      if(cache){try{applyAppearance(JSON.parse(cache));}catch(e){}}
+      var r=await fetch(SB_URL+'/rest/v1/site_appearance?id=eq.1&select=settings',{headers:{apikey:SB_KEY}});
+      if(!r.ok)return;
+      var data=await r.json();
+      if(data.length&&data[0].settings){
+        localStorage.setItem('alalmie_appearance',JSON.stringify(data[0].settings));
+        applyAppearance(data[0].settings);
+      }
+    }catch(e){console.error('Appearance load:',e);}
+  })();
+
+  window._applyAppearance=applyAppearance;
+})();
