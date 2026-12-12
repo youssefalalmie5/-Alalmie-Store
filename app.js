@@ -1768,15 +1768,16 @@ function _botToolPrice(norm){
   }
   return null;
 }
+function _normAr(s){return s.replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي');}
 function botMatch(input){
-  var norm=input.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
+  var norm=_normAr(input.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
   if(!norm)return null;
   var tp=_botToolPrice(norm);
   if(tp)return{text:tp,qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']};
   var best=null,bestScore=0;
   for(var i=0;i<BOT_KB.length;i++){
     var entry=BOT_KB[i],score=0;
-    for(var j=0;j<entry.kw.length;j++){var k=entry.kw[j];if(norm.indexOf(k.toLowerCase())!==-1)score+=k.split(/\s+/).length+1;}
+    for(var j=0;j<entry.kw.length;j++){var k=_normAr(entry.kw[j].toLowerCase());if(norm.indexOf(k)!==-1)score+=k.split(/\s+/).length+1;}
     if(score>bestScore){bestScore=score;best=entry;}
   }
   if(best&&bestScore>0){
@@ -1857,8 +1858,8 @@ function botSend(e){
         return;
       }
     }else{
-      var normCheck=text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
-      if(/عايز اطلب|ابدا طلب|ابدأ طلب|اطلب|طلب جديد|start.*order|new order|place order|order now|i want to order/.test(normCheck)){
+      var normCheck=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
+      if(/عايز اطلب|عاوز اطلب|عاوز افعل|عايز افعل|عاوز اشتري|عايز اشتري|ابدا طلب|اطلب|طلب جديد|افعل|اشتري|اشترك|start.*order|new order|place order|order now|i want to order/.test(normCheck)){
         result=_botStartOrder();
       }else if(/القائمة|main menu|الرئيسية/.test(normCheck)){
         botOrder=null;result=_botWelcomeAfterLang();
@@ -1979,7 +1980,7 @@ function _botOrderBack(){
 }
 function _botHandleOrderInput(text){
   var ar=(botLang||currentLang)==='ar';
-  var norm=text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
+  var norm=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
   if(/الغ|cancel|إلغاء|الغاء/.test(norm))return _botCancelOrder();
   if(/رجوع|back/.test(norm)){var b=_botOrderBack();if(b)return b;}
   if(/القائمة|main menu|الرئيسية/.test(norm)){botOrder=null;return _botWelcomeAfterLang();}
