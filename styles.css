@@ -1109,3 +1109,26 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 [data-theme=light] .chat-chip{background:#f3f4f6;border-color:#d1d5db}
 [data-theme=light] .chat-lang-btn{background:#fff;border-color:#d1d5db}
 [data-theme=light] .chat-menu-item{background:#fff;border-color:#e5e7eb}
+.bot-order-title{font-size:13px;font-weight:700;color:var(--bright);margin-bottom:8px}
+.bot-plans-list{display:flex;flex-direction:column;gap:6px}
+.bot-plan-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all .15s}
+.bot-plan-item:active{transform:scale(.97);border-color:var(--blue)}
+.bot-plan-item .bp-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bot-plan-item .bp-dur{flex:1;font-size:12px;font-weight:600;color:var(--bright)}
+.bot-plan-item .bp-price{font-size:12px;font-weight:700;color:var(--blue)}
+.bot-tool-logo,.bot-pay-logo{width:24px;height:24px;border-radius:6px;object-fit:contain;flex-shrink:0}
+.bot-summary{display:flex;flex-direction:column;gap:4px;padding:8px 0}
+.bs-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
+.bs-row:nth-child(even){background:rgba(255,255,255,.07)}
+.bs-label{font-size:11px;color:var(--dim)}
+.bs-val{font-size:12px;font-weight:700;color:var(--bright)}
+.bot-order-done{text-align:center;padding:10px 0}
+.bod-icon{font-size:36px;margin-bottom:4px}
+.bod-title{font-size:15px;font-weight:800;color:var(--bright);margin-bottom:4px}
+.bod-id{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px;letter-spacing:.5px}
+.bod-msg{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5}
+.bot-wa-btn{display:inline-block;padding:10px 24px;border-radius:12px;background:#25d366;color:#fff;font-size:14px;font-weight:700;text-decoration:none;transition:all .15s}
+.bot-wa-btn:active{transform:scale(.96);background:#1da851}
+[data-theme=light] .bot-plan-item{background:#fff;border-color:#e5e7eb}
+[data-theme=light] .bs-row{background:rgba(0,0,0,.03)}
+[data-theme=light] .bs-row:nth-child(even){background:rgba(0,0,0,.06)}

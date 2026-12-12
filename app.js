@@ -1587,6 +1587,7 @@ let OFFERS=[],_offersLoaded=false;
 // ---- CHATBOT ----
 const chatMsgs=[];
 let botLang='';
+let botOrder=null;
 const BOT_KB=[
   {kw:['مرحبا','اهلا','هلا','سلام','هاي','hi','hello','hey','مساء الخير','صباح الخير','ازيك','عامل ايه'],
    ar:'أهلاً بيك في العالمي Store! 👋\nأنا مساعد المتجر. اسألني عن أي حاجة تخص أدوات السوفت وير، الطلبات، الأسعار، الدفع، أو أي خدمة عندنا.\n\nاختار سؤال من الأسفل أو اكتب سؤالك.',
@@ -1810,6 +1811,12 @@ function _chatRender(){
     if(txt==='_welcome_en_'){
       return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Welcome! 😊</div><div class="cw-sub">I\'m Alalmie Bot, happy to help you!<br>Pick from the menu or type your question.</div></div>'+_botMenuHtml(false)+'<span class="chat-time">'+time+'</span></div>';
     }
+    if(txt==='_bot_tools_pick_'){return '<div class="'+cls+'">'+_botToolsPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
+    if(txt==='_bot_plans_pick_'){return '<div class="'+cls+'">'+_botPlansPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
+    if(txt==='_bot_pay_pick_'){return '<div class="'+cls+'">'+_botPayPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
+    if(txt==='_bot_account_pick_'){return '<div class="'+cls+'">'+_botAccountPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
+    if(txt==='_bot_order_summary_'){return '<div class="'+cls+'">'+_botOrderSummaryHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
+    if(txt==='_bot_order_done_'){return '<div class="'+cls+'">'+_botOrderDoneHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
     return'<div class="'+cls+'">'+accountEsc(txt).replace(/\n/g,'<br>')+'<span class="chat-time">'+time+'</span></div>';
   }).join('');
   var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
@@ -1834,8 +1841,27 @@ function botSend(e){
       if(/عربي|عربى/.test(norm)){botLang='ar';result=_botWelcomeAfterLang();_updateBotUI();}
       else if(/english|انجليزي|انجلش|eng/.test(norm)){botLang='en';result=_botWelcomeAfterLang();_updateBotUI();}
       else{result={text:'اضغط "عربي 🇪🇬" أو "English 🇬🇧" الأول 😊\nPlease pick "عربي 🇪🇬" or "English 🇬🇧" first.',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};}
+    }else if(botOrder&&botOrder.step!=='done'){
+      result=_botHandleOrderInput(text);
+      if(!result)result=_botFallback();
+      if(botOrder&&botOrder.step==='saving'){
+        chatMsgs.push({role:'bot',text:result.text,time:new Date(),qr:result});
+        _chatRender();
+        _botSaveOrder().then(function(r){
+          chatMsgs[chatMsgs.length-1].text=r.text;chatMsgs[chatMsgs.length-1].qr=r;
+          _chatRender();
+        });
+        return;
+      }
     }else{
-      result=botMatch(text);if(!result)result=_botFallback();
+      var normCheck=text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
+      if(/عايز اطلب|ابدا طلب|ابدأ طلب|اطلب|طلب جديد|start.*order|new order|place order|order now|i want to order/.test(normCheck)){
+        result=_botStartOrder();
+      }else if(/القائمة|main menu|الرئيسية/.test(normCheck)){
+        botOrder=null;result=_botWelcomeAfterLang();
+      }else{
+        result=botMatch(text);if(!result)result=_botFallback();
+      }
     }
     chatMsgs.push({role:'bot',text:result.text,time:new Date(),qr:result});
     _chatRender();
@@ -1855,10 +1881,10 @@ function _botWelcomeAfterLang(){
 }
 function _botMenuHtml(ar){
   var items=ar?[
-    ['🛒','إزاي أطلب؟'],['🛠️','الأدوات المتاحة'],['💳','طرق الدفع'],['📦','تتبع طلب'],
+    ['🛒','ابدأ طلب جديد'],['🛠️','الأدوات المتاحة'],['💳','طرق الدفع'],['📦','تتبع طلب'],
     ['🔥','العروض'],['📞','تواصل معانا'],['👤','تسجيل حساب'],['❓','سياسة الإيجار']
   ]:[
-    ['🛒','How to order?'],['🛠️','Available tools'],['💳','Payment methods'],['📦','Track order'],
+    ['🛒','Start new order'],['🛠️','Available tools'],['💳','Payment methods'],['📦','Track order'],
     ['🔥','Offers'],['📞','Contact us'],['👤','Register'],['❓','Rental policy']
   ];
   return '<div class="chat-menu">'+items.map(function(it){return '<div class="chat-menu-item" onclick="chatQuick(\''+it[1].replace(/'/g,"\\'")+'\')"><span class="cmi-ic">'+it[0]+'</span>'+it[1]+'</div>';}).join('')+'</div>';
@@ -1867,6 +1893,146 @@ function _updateBotUI(){
   var ar=(botLang||currentLang)==='ar';
   document.getElementById('chatInput').placeholder=ar?'اكتب سؤالك...':'Type your question...';
   var online=document.querySelector('.chat-online');if(online)online.textContent=ar?'متصل':'Online';
+}
+// ---- BOT ORDER FLOW ----
+function _botStartOrder(){
+  botOrder={step:'tool',tool:null,plan:null,pay:null,sender:'',accountType:'',accountUser:'',accountEmail:''};
+  var ar=(botLang||currentLang)==='ar';
+  return{text:'_bot_tools_pick_',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};
+}
+function _botPickTool(idx){
+  var t=TOOLS[idx];if(!t)return null;
+  botOrder.tool=t;botOrder.step='plan';
+  return{text:'_bot_plans_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+}
+function _botPickPlan(idx){
+  var plans=getPlansAll(botOrder.tool.name);
+  var p=plans[idx];if(!p)return null;
+  botOrder.plan=p;
+  if(needsAccountStage&&needsAccountStage()){botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  botOrder.step='pay';
+  return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+}
+function _botPickAccount(type){
+  botOrder.accountType=type;
+  if(type==='renew'){botOrder.step='account_details';var ar=(botLang||currentLang)==='ar';return{text:ar?'اكتبلي اليوزر نيم بتاع حسابك على الأداة 👤':'Type your tool account username 👤',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  botOrder.step='pay';
+  return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+}
+function _botPickPay(idx){
+  var pm=PAYMENTS[idx];if(!pm)return null;
+  botOrder.pay=pm;botOrder.step='sender';
+  var ar=(botLang||currentLang)==='ar';
+  if(pm.id==='vodafone_cash')return{text:ar?'اكتبلي رقم التليفون اللي حولت منه 📱\n(11 رقم)':'Type the phone number you transferred from 📱\n(11 digits)',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  return{text:ar?'اكتبلي اسم اليوزر نيم أو الرقم اللي حولت منه 💳':'Type the username or number you transferred from 💳',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+}
+function _botSetSender(val){
+  if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s-]/g,'');if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}}
+  if(val.trim().length<3){var ar=(botLang||currentLang)==='ar';return{text:ar?'البيانات قصيرة أوي، اكتب الرقم أو اليوزر الصح:':'Too short, type the correct number or username:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}
+  botOrder.sender=val.trim();botOrder.step='confirm';
+  return{text:'_bot_order_summary_',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
+}
+function _botConfirmOrder(){
+  botOrder.step='saving';
+  var ar=(botLang||currentLang)==='ar';
+  return{text:ar?'جاري حفظ الطلب... ⏳':'Saving your order... ⏳'};
+}
+async function _botSaveOrder(){
+  var ar=(botLang||currentLang)==='ar';
+  try{
+    selectedTool=TOOLS.find(function(t){return t.name===botOrder.tool.name;})||botOrder.tool;
+    selectedPlan=botOrder.plan;selectedPay=botOrder.pay;senderVal=botOrder.sender;
+    toolAccountType=botOrder.accountType||'';toolAccountUsername=botOrder.accountUser||'';toolAccountEmail=botOrder.accountEmail||'';
+    activeOffer=null;discountCode='';discountAmount=0;discountValid=false;
+    otpEmail=accountSession?.email||'';orderEmailToken='';proofHash='';
+    var saved=await saveStoreOrder('');
+    var orderId=String(saved.order.order_id).slice(0,8).toUpperCase();
+    var _oprice=fmtEgp(Number(selectedPlan.price)||0);
+    var msg='* طلب جديد — العالمي Store*\n_______________\n🧾 *رقم الطلب:* '+saved.order.order_id+'\n🛠️ *الأداة:* '+selectedTool.name+'\n⏱️ *المدة:* '+(selectedPlan.duration_ar||selectedPlan.duration_en)+'\n💰 *السعر:* '+_oprice+' ج.م\n💳 *الدفع:* '+selectedPay.name+'\n🔁 *المحوّل منه:* '+senderVal+'\n_______________\n✅ *أنا حولت وعايز أكمل الطلب*';
+    var waLink='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
+    botOrder.orderId=orderId;botOrder.waLink=waLink;botOrder.step='done';
+    return{text:'_bot_order_done_',qr_ar:['طلب جديد 🛒','القائمة الرئيسية'],qr_en:['New order 🛒','Main menu']};
+  }catch(e){
+    console.error('bot order save failed',e);
+    botOrder.step='confirm';
+    return{text:ar?'معلش حصلت مشكلة في حفظ الطلب 😕\nجرب تاني أو تواصل معانا واتساب.':'Sorry, there was a problem saving the order 😕\nTry again or contact us on WhatsApp.',qr_ar:['تأكيد الطلب ✅','تواصل معانا','إلغاء الطلب'],qr_en:['Confirm order ✅','Contact us','Cancel order']};
+  }
+}
+function _botCancelOrder(){
+  botOrder=null;
+  var ar=(botLang||currentLang)==='ar';
+  return{text:ar?'تم إلغاء الطلب ❌\nتقدر تبدأ طلب جديد في أي وقت أو تسألني عن أي حاجة.':'Order cancelled ❌\nYou can start a new order anytime or ask me anything.',qr_ar:['طلب جديد 🛒','الأدوات المتاحة','القائمة الرئيسية'],qr_en:['New order 🛒','Available tools','Main menu']};
+}
+function _botOrderBack(){
+  if(!botOrder)return null;
+  if(botOrder.step==='plan'){botOrder.plan=null;botOrder.tool=null;botOrder.step='tool';return{text:'_bot_tools_pick_',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}
+  if(botOrder.step==='account'){botOrder.step='plan';return{text:'_bot_plans_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='account_details'){botOrder.accountType='';botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='pay'){if(botOrder.accountType){botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}botOrder.step='plan';return{text:'_bot_plans_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='sender'){botOrder.sender='';botOrder.pay=null;botOrder.step='pay';return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.step==='confirm'){botOrder.step='sender';var ar=(botLang||currentLang)==='ar';return{text:ar?'اكتبلي الرقم أو اليوزر اللي حولت منه:':'Type the number or username you transferred from:',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  return null;
+}
+function _botHandleOrderInput(text){
+  var ar=(botLang||currentLang)==='ar';
+  var norm=text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
+  if(/الغ|cancel|إلغاء|الغاء/.test(norm))return _botCancelOrder();
+  if(/رجوع|back/.test(norm)){var b=_botOrderBack();if(b)return b;}
+  if(/القائمة|main menu|الرئيسية/.test(norm)){botOrder=null;return _botWelcomeAfterLang();}
+  if(botOrder.step==='tool'){
+    for(var i=0;i<TOOLS.length;i++){if(norm.indexOf(TOOLS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickTool(i);}
+    return{text:ar?'اختار أداة من القائمة أو اكتب رقمها 👆':'Pick a tool from the list or type its number 👆',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};
+  }
+  if(botOrder.step==='plan'){
+    var plans=getPlansAll(botOrder.tool.name);
+    for(var i=0;i<plans.length;i++){if(norm===(i+1).toString())return _botPickPlan(i);var dur=((plans[i].duration_ar||'')+' '+(plans[i].duration_en||'')).toLowerCase();if(norm.length>2&&dur.indexOf(norm)!==-1)return _botPickPlan(i);}
+    return{text:ar?'اختار مدة من القائمة أو اكتب رقمها 👆':'Pick a duration from the list or type its number 👆',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  }
+  if(botOrder.step==='account'){
+    if(/جديد|new|اول|أول/.test(norm))return _botPickAccount('new');
+    if(/تجديد|renew|عندي/.test(norm))return _botPickAccount('renew');
+    return{text:ar?'اختار: حساب جديد ولا تجديد؟':'Choose: new account or renewal?',qr_ar:['حساب جديد 🆕','تجديد 🔄','إلغاء الطلب'],qr_en:['New account 🆕','Renewal 🔄','Cancel order']};
+  }
+  if(botOrder.step==='account_details'){
+    botOrder.accountUser=text.trim();botOrder.step='pay';
+    return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  }
+  if(botOrder.step==='pay'){
+    for(var i=0;i<PAYMENTS.length;i++){if(norm.indexOf(PAYMENTS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickPay(i);}
+    return{text:ar?'اختار طريقة الدفع من القائمة 👆':'Pick a payment method from the list 👆',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
+  }
+  if(botOrder.step==='sender'){return _botSetSender(text);}
+  if(botOrder.step==='confirm'){
+    if(/تأكيد|confirm|تاكيد|أكد|اكد|نعم|yes|اه|ايوه|اوك|ok/.test(norm))return _botConfirmOrder();
+    return{text:ar?'اضغط "تأكيد الطلب ✅" لتأكيد أو "إلغاء الطلب" للإلغاء':'Press "Confirm order ✅" to confirm or "Cancel order" to cancel',qr_ar:['تأكيد الطلب ✅','إلغاء الطلب'],qr_en:['Confirm order ✅','Cancel order']};
+  }
+  return null;
+}
+function _botToolsPickHtml(ar){
+  if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
+  return '<div class="bot-order-title">'+(ar?'🛒 اختار الأداة اللي عايزها:':'🛒 Pick the tool you want:')+'</div><div class="chat-menu">'+TOOLS.map(function(t,i){var logo=t.logo?'<img class="bot-tool-logo" src="'+_esc(t.logo)+'" alt="">':('<span class="cmi-ic">'+(t.logoText||'🛠️')+'</span>');return '<div class="chat-menu-item" onclick="chatQuick(\''+(i+1)+'\')">'+logo+_esc(t.name)+'</div>';}).join('')+'</div>';
+}
+function _botPlansPickHtml(ar){
+  if(!botOrder||!botOrder.tool)return '';
+  var plans=getPlansAll(botOrder.tool.name);
+  if(!plans.length)return ar?'مفيش خطط متاحة للأداة دي حالياً.':'No plans available for this tool right now.';
+  return '<div class="bot-order-title">'+(ar?'⏱️ اختار المدة لـ '+botOrder.tool.name+':':'⏱️ Pick duration for '+botOrder.tool.name+':')+'</div><div class="bot-plans-list">'+plans.map(function(p,i){var dur=ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar);var price=p.price!=null?fmtEgp(p.price)+(ar?' ج.م':' EGP'):(ar?'بالواتساب':'WhatsApp');return '<div class="bot-plan-item" onclick="chatQuick(\''+(i+1)+'\')">'+'<span class="bp-num">'+(i+1)+'</span>'+'<span class="bp-dur">'+_esc(dur)+'</span>'+'<span class="bp-price">'+price+'</span>'+'</div>';}).join('')+'</div>';
+}
+function _botPayPickHtml(ar){
+  return '<div class="bot-order-title">'+(ar?'💳 اختار طريقة الدفع:':'💳 Pick payment method:')+'</div><div class="chat-menu">'+PAYMENTS.map(function(pm,i){var ic=pm.logo?'<img class="bot-pay-logo" src="'+_esc(pm.logo)+'" alt="">':'<span class="cmi-ic">'+pm.icon+'</span>';return '<div class="chat-menu-item" onclick="chatQuick(\''+(i+1)+'\')">'+ic+_esc(pm.name)+'</div>';}).join('')+'</div>';
+}
+function _botAccountPickHtml(ar){
+  return '<div class="bot-order-title">'+(ar?'🔑 نوع الحساب:':'🔑 Account type:')+'</div><div class="chat-menu"><div class="chat-menu-item" onclick="chatQuick(\''+(ar?'حساب جديد 🆕':'New account 🆕')+'\')"><span class="cmi-ic">🆕</span>'+(ar?'حساب جديد':'New account')+'</div><div class="chat-menu-item" onclick="chatQuick(\''+(ar?'تجديد 🔄':'Renewal 🔄')+'\')"><span class="cmi-ic">🔄</span>'+(ar?'تجديد':'Renewal')+'</div></div>';
+}
+function _botOrderSummaryHtml(ar){
+  if(!botOrder)return '';
+  var dur=ar?(botOrder.plan.duration_ar||botOrder.plan.duration_en):(botOrder.plan.duration_en||botOrder.plan.duration_ar);
+  var price=botOrder.plan.price!=null?fmtEgp(botOrder.plan.price)+(ar?' ج.م':' EGP'):(ar?'بالواتساب':'WhatsApp');
+  return '<div class="bot-order-title">'+(ar?'📋 ملخص الطلب:':'📋 Order summary:')+'</div><div class="bot-summary"><div class="bs-row"><span class="bs-label">'+(ar?'🛠️ الأداة':'🛠️ Tool')+'</span><span class="bs-val">'+_esc(botOrder.tool.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'⏱️ المدة':'⏱️ Duration')+'</span><span class="bs-val">'+_esc(dur)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💰 السعر':'💰 Price')+'</span><span class="bs-val">'+price+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'💳 الدفع':'💳 Payment')+'</span><span class="bs-val">'+_esc(botOrder.pay.name)+'</span></div><div class="bs-row"><span class="bs-label">'+(ar?'🔁 المحوّل':'🔁 Sender')+'</span><span class="bs-val">'+_esc(botOrder.sender)+'</span></div>'+(botOrder.accountType?'<div class="bs-row"><span class="bs-label">'+(ar?'🔑 الحساب':'🔑 Account')+'</span><span class="bs-val">'+(botOrder.accountType==='new'?(ar?'جديد':'New'):(ar?'تجديد':'Renewal'))+(botOrder.accountUser?' — '+_esc(botOrder.accountUser):'')+'</span></div>':'')+'</div>';
+}
+function _botOrderDoneHtml(ar){
+  if(!botOrder)return '';
+  return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div><a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
 }
 function openHelp(){
   document.getElementById('helpTitle').textContent='Alalmie Bot';
