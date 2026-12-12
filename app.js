@@ -1568,37 +1568,254 @@ function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classLi
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
 function openAccountFromNav(){closeStoreSocial();openAccount();}
 let OFFERS=[],_offersLoaded=false;
-const HELP_FAQ={
-  ar:[
-    ['إزاي أدفع؟','اختار الأداة والمدة وطريقة الدفع، وحوّل المبلغ اللي بيظهر في الشاشة على الرقم المكتوب. بعدين اكتب الرقم أو اليوزر نيم اللي حولت منه، وارفع صورة التحويل لو عندك عشان الطلب يتأكد أسرع.'],
-    ['امتى يتأكد طلبي؟','الطلب بيتراجع بعد ما نستلم التحويل. لو رفعت صورة التحويل بيكون أسرع. تقدر تتابع حالته من "تتبع الطلب" برقم الطلب اللي ظهر لك بعد الدفع.'],
-    ['رفعت صورة بس الطلب لسه قيد الانتظار؟','ده طبيعي لحد ما الطلب يتراجع. لو مضى وقت طويل بدون تغيير، تواصل معانا على واتساب وابعت رقم الطلب.'],
-    ['هيوصلني الكود إزاي؟','الكود بيظهر في حسابك تحت "أكواد مشترياتي" بعد ما الطلب يتجهز. لو مش مسجل حساب، تواصل معانا على واتساب برقم الطلب.'],
-    ['إزاي أتابع طلبي وأنا مش مسجل؟','من زرار "السجل" أو من شاشة "تتبع الطلب"، اكتب رقم الطلب اللي ظهر لك بعد الدفع.'],
-    ['نسيت كلمة المرور؟','من شاشة تسجيل الدخول اضغط "نسيت كلمة المرور؟"، وهنبعتلك كود على الإيميل تغيّر بيه كلمة المرور.'],
-    ['عايز أسترجع فلوسي؟','تواصل معانا على واتساب برقم الطلب، وهنراجع حالة الطلب ونرد عليك.']
-  ],
-  en:[
-    ['How do I pay?','Choose the tool, duration and payment method, transfer the amount shown on screen to the number listed, then enter the number or username you paid from. Upload the transfer screenshot if you have it so your order is confirmed faster.'],
-    ['When will my order be confirmed?','Orders are reviewed after we receive your transfer. Uploading the screenshot speeds this up. Track your order with the order number shown after payment.'],
-    ['I uploaded a screenshot but the order is still pending?','That is normal until the order is reviewed. If it takes too long, contact us on WhatsApp with your order number.'],
-    ['How do I receive my code?','The code appears in My account under "My access codes" once the order is ready. Without an account, contact us on WhatsApp with your order number.'],
-    ['How do I track my order without an account?','Use the History button or Track order, and enter the order number shown after payment.'],
-    ['Forgot my password?','On the sign-in screen tap "Forgot password?" and we will send a code to your email to reset it.'],
-    ['I want a refund?','Contact us on WhatsApp with your order number and we will review the order and reply.']
-  ]
-};
-function openHelp(){
+// ---- CHATBOT ----
+const chatMsgs=[];
+const BOT_KB=[
+  {kw:['مرحبا','اهلا','هلا','سلام','هاي','hi','hello','hey','مساء الخير','صباح الخير','ازيك','عامل ايه'],
+   ar:'أهلاً بيك في العالمي Store! 👋\nأنا مساعد المتجر. اسألني عن أي حاجة تخص أدوات السوفت وير، الطلبات، الأسعار، الدفع، أو أي خدمة عندنا.\n\nاختار سؤال من الأسفل أو اكتب سؤالك.',
+   en:'Welcome to Alalmie Store! 👋\nI\'m the store assistant. Ask me about software tools, orders, prices, payments, or any service.\n\nPick a question below or type yours.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب'],qr_en:['How to order?','Available tools','Payment methods','Track order']},
+  {kw:['ايه المتجر','ايه الموقع','بتبيعوا ايه','يعني ايه العالمي','what is this','what do you sell','about store','about the store','ايه ده'],
+   ar:'العالمي Store هو متجر متخصص في أدوات السوفت وير للموبايل 📱\n\nبنوفرلك أدوات الأنلوك، FRP، السكيماتك، التفعيلات، وخدمات تانية كتير — بأسعار أقل بكتير من الشراء المباشر.\n\nالأدوات بتتأجر بالساعة أو اليوم أو الشهر أو السنة حسب احتياجك.',
+   en:'Alalmie Store specializes in mobile software tools 📱\n\nWe offer unlock tools, FRP, schematics, activations, and more — at prices much lower than buying directly.\n\nTools can be rented by the hour, day, month, or year.',
+   qr_ar:['الأدوات المتاحة','إزاي أطلب؟','طرق الدفع'],qr_en:['Available tools','How to order?','Payment methods']},
+  {kw:['ازاي اطلب','عايز اطلب','خطوات الطلب','طريقة الطلب','بطلب ازاي','how to order','order steps','how do i order','i want to order','place order'],
+   ar:'خطوات الطلب سهلة جداً 🛒\n\n1️⃣ اختار الأداة اللي عايزها\n2️⃣ اختار المدة (ساعة / يوم / شهر / سنة)\n3️⃣ اختار طريقة الدفع\n4️⃣ حوّل المبلغ المطلوب\n5️⃣ اكتب الرقم أو اليوزر اللي حولت منه\n6️⃣ ارفع صورة التحويل (اختياري لكن بتسرّع التأكيد)\n7️⃣ اكتب إيميلك وأكد بالكود\n8️⃣ الطلب بيتسجل وتقدر تتابعه برقم الطلب\n\nجرّب دلوقتي! اضغط على أي أداة في الصفحة الرئيسية.',
+   en:'Ordering is very easy 🛒\n\n1️⃣ Choose your tool\n2️⃣ Choose duration (hour / day / month / year)\n3️⃣ Choose payment method\n4️⃣ Transfer the amount\n5️⃣ Enter the number or username you sent from\n6️⃣ Upload transfer screenshot (optional but speeds up confirmation)\n7️⃣ Enter your email and confirm with code\n8️⃣ Order is saved and you can track it\n\nTry now! Tap any tool on the main page.',
+   qr_ar:['طرق الدفع','الأدوات المتاحة','سياسة الإيجار'],qr_en:['Payment methods','Available tools','Rental policy']},
+  {kw:['طرق الدفع','ادفع ازاي','وسائل الدفع','payment methods','how to pay','payment options','ادفع بايه'],
+   ar:'طرق الدفع المتاحة 💳\n\n1️⃣ Vodafone Cash\n📱 الرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n2️⃣ InstaPay\n📱 الرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n3️⃣ Binance\n🆔 ID: 1101700094\n👤 Username: Youssef_alalmie\n\nحوّل المبلغ واكتب الرقم أو اليوزر اللي حولت منه.',
+   en:'Available payment methods 💳\n\n1️⃣ Vodafone Cash\n📱 Number: 01060121682\nName: يوسف ع ع ع ع\n\n2️⃣ InstaPay\n📱 Number: 01060121682\nName: يوسف ع ع ع ع\n\n3️⃣ Binance\n🆔 ID: 1101700094\n👤 Username: Youssef_alalmie\n\nTransfer the amount and enter the number or username you sent from.',
+   qr_ar:['إزاي أطلب؟','تتبع طلب','تواصل معانا'],qr_en:['How to order?','Track order','Contact us']},
+  {kw:['فودافون','فودا فون','vodafone','فودافون كاش','vodafone cash'],
+   ar:'Vodafone Cash 📱\n\nالرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n⚠️ بعد التحويل، اكتب رقم التليفون اللي حولت منه.',
+   en:'Vodafone Cash 📱\n\nNumber: 01060121682\nName: يوسف ع ع ع ع\n\n⚠️ After transfer, enter the phone number you sent from.',
+   qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['انستا باي','انستاباي','instapay','insta pay'],
+   ar:'InstaPay 📱\n\nالرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n⚠️ بعد التحويل، اكتب اليوزر نيم اللي حولت منه.',
+   en:'InstaPay 📱\n\nNumber: 01060121682\nName: يوسف ع ع ع ع\n\n⚠️ After transfer, enter the username you sent from.',
+   qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['بايننس','بينانس','binance','بايناس','كريبتو','crypto','usdt'],
+   ar:'Binance 💰\n\n🆔 Binance ID: 1101700094\n👤 Username: Youssef_alalmie\n\n⚠️ بعد التحويل، اكتب اليوزر نيم اللي حولت منه.',
+   en:'Binance 💰\n\n🆔 Binance ID: 1101700094\n👤 Username: Youssef_alalmie\n\n⚠️ After transfer, enter the username you sent from.',
+   qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['تتبع طلب','تتبع الطلب','فين طلبي','حالة الطلب','اتابع طلبي','track order','order status','where is my order','my order'],
+   ar:'تتبع طلبك 📦\n\n👤 لو عندك حساب:\nادخل حسابك ← "طلباتي" وهتلاقي كل طلباتك وحالتها.\n\n🔍 بدون حساب:\nمن زرار "حسابي" ← "تتبع الطلب"، اكتب رقم الطلب اللي ظهر لك بعد الدفع.\n\n📊 حالات الطلب:\nقيد الانتظار ← مدفوع ← قيد التنفيذ ← مكتمل',
+   en:'Track your order 📦\n\n👤 With an account:\nSign in → "My orders" to see all orders and status.\n\n🔍 Without an account:\nFrom "My account" → "Track order", enter the order number shown after payment.\n\n📊 Order statuses:\nWaiting → Paid → In progress → Completed',
+   qr_ar:['إزاي أسجل حساب؟','تواصل معانا'],qr_en:['How to register?','Contact us']},
+  {kw:['امتى يتأكد','الطلب لسه','طلبي لسه','قيد الانتظار','pending','waiting','when confirmed','order confirmation','how long','بياخد وقت'],
+   ar:'الطلب بيتراجع بعد ما نستلم التحويل ⏳\n\nلو رفعت صورة التحويل بيكون أسرع بكتير.\nلو مضى وقت طويل بدون تغيير، تواصل معانا على واتساب وابعت رقم الطلب.',
+   en:'Orders are reviewed after we receive the transfer ⏳\n\nUploading the transfer screenshot makes it much faster.\nIf it takes too long, contact us on WhatsApp with your order number.',
+   qr_ar:['تواصل معانا','تتبع طلب'],qr_en:['Contact us','Track order']},
+  {kw:['الكود','هيوصلني','فين الكود','اخد الكود','receive code','get code','access code','where is code','my code','الاكواد'],
+   ar:'الكود بيظهر في حسابك 🔑\n\nتحت "أكواد مشترياتي" بعد ما الطلب يتجهز (حالة "مكتمل").\n\nلو مش مسجل حساب، تواصل معانا على واتساب برقم الطلب وهنبعتهولك.',
+   en:'The code appears in your account 🔑\n\nUnder "My access codes" once the order is completed.\n\nIf you don\'t have an account, contact us on WhatsApp with your order number.',
+   qr_ar:['إزاي أسجل حساب؟','تواصل معانا'],qr_en:['How to register?','Contact us']},
+  {kw:['تسجيل حساب','اعمل حساب','انشاء حساب','سجل حساب','register','create account','sign up','signup','ازاي اسجل'],
+   ar:'تسجيل حساب جديد 👤\n\n1. اضغط "حسابي" من القائمة السفلية\n2. اختار "أنشئ حسابًا"\n3. اكتب بريدك الإلكتروني\n4. اختار اسم مستخدم (أحرف إنجليزي صغيرة وأرقام و _)\n5. اختار كلمة مرور (8 أحرف على الأقل)\n6. هنبعتلك كود تأكيد على الإيميل\n7. اكتب الكود وحسابك يتفعّل\n\nبالحساب تقدر تتابع طلباتك وتشوف أكواد مشترياتك.',
+   en:'Create a new account 👤\n\n1. Tap "My account" from the bottom nav\n2. Choose "Create one"\n3. Enter your email\n4. Choose a username (lowercase letters, numbers, _)\n5. Choose a password (8+ characters)\n6. We\'ll send a verification code to your email\n7. Enter the code to activate\n\nWith an account you can track orders and see your access codes.',
+   qr_ar:['إزاي أطلب؟','نسيت كلمة المرور'],qr_en:['How to order?','Forgot password']},
+  {kw:['تسجيل دخول','ادخل حسابي','login','sign in','signin','log in'],
+   ar:'تسجيل الدخول 🔐\n\nاضغط "حسابي" من القائمة السفلية، واكتب اسم المستخدم أو البريد الإلكتروني وكلمة المرور.\n\nتقدر تفعّل "تذكرني" على جهازك الشخصي فقط.',
+   en:'Sign in 🔐\n\nTap "My account" from the bottom nav, enter your username or email and password.\n\nYou can enable "Remember me" on your personal device only.',
+   qr_ar:['نسيت كلمة المرور','إزاي أسجل حساب؟'],qr_en:['Forgot password','How to register?']},
+  {kw:['نسيت كلمة المرور','نسيت الباسورد','استعادة','forgot password','reset password','recover','lost password'],
+   ar:'نسيت كلمة المرور؟ 🔄\n\n1. من شاشة تسجيل الدخول اضغط "نسيت كلمة المرور؟"\n2. اكتب بريدك الإلكتروني\n3. هنبعتلك كود على الإيميل\n4. اكتب الكود واختر كلمة مرور جديدة',
+   en:'Forgot password? 🔄\n\n1. On the sign-in screen tap "Forgot password?"\n2. Enter your email\n3. We\'ll send a code to your email\n4. Enter the code and choose a new password',
+   qr_ar:['تسجيل دخول','تواصل معانا'],qr_en:['Sign in','Contact us']},
+  {kw:['صورة التحويل','ارفع صورة','اثبات الدفع','upload proof','transfer screenshot','proof','بروف'],
+   ar:'صورة التحويل 📸\n\nرفع صورة التحويل اختياري لكنه بيسرّع تأكيد طلبك بشكل كبير.\n\n📋 الصيغ المسموحة: JPG, PNG, WEBP\n📋 الحجم الأقصى: 5 ميجا\n\nلو ما رفعتش صورة، تقدر تبعتها على الواتساب.',
+   en:'Transfer screenshot 📸\n\nUploading proof is optional but speeds up confirmation.\n\n📋 Allowed: JPG, PNG, WEBP\n📋 Max size: 5 MB\n\nIf you don\'t upload it, you can send it via WhatsApp.',
+   qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['استرجاع','رد فلوس','ريفاند','refund','return','money back','فلوسي','ترجيع'],
+   ar:'سياسة الاسترجاع 💰\n\nتواصل معانا على واتساب برقم الطلب، وهنراجع حالة الطلب ونرد عليك.\n\nواتساب: 01060121682',
+   en:'Refund policy 💰\n\nContact us on WhatsApp with your order number, and we\'ll review and reply.\n\nWhatsApp: 01060121682',
+   qr_ar:['تواصل معانا','تتبع طلب'],qr_en:['Contact us','Track order']},
+  {kw:['سياسة','الايجار','تنبيه','مسؤولية','rental policy','policy','responsibility','terms','شروط'],
+   ar:'⚠️ سياسة تأجير الأدوات (مهم جداً)\n\nإحنا بنوفرلك الأداة (Tool) عشان نوفر عليك تكلفتها الباهظة.\n\nلكن إحنا مش مسؤولين عن نجاح العملية على الهاتف.\n\nأنت "الفني" وأنت المسؤول عن تشخيص العطل وطريقة الحل.',
+   en:'⚠️ Tool Rental Policy (Important)\n\nWe provide the tool so you don\'t have to pay its high cost.\n\nBut we are NOT responsible for the success of the operation on the phone.\n\nYou are the technician and you are responsible for diagnosing the fault and the solution.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['عروض','خصم','تخفيض','offers','offer','discount','sale','خصومات'],
+   ar:'العروض والخصومات 🔥\n\nتقدر تشوف كل العروض الحالية من زرار "العروض" في القائمة السفلية.\n\nكمان ممكن يكون عندك كود خصم — تقدر تكتبه في خطوة الدفع قبل التأكيد وهيخصم من السعر مباشرة.\n\nتابعنا على واتساب وفيسبوك عشان تعرف العروض أول بأول.',
+   en:'Offers & Discounts 🔥\n\nCheck current offers from the "Offers" button in the bottom nav.\n\nYou can also enter a discount code during payment to get a price reduction.\n\nFollow us on WhatsApp and Facebook for the latest offers.',
+   qr_ar:['إزاي أطلب؟','تواصل معانا'],qr_en:['How to order?','Contact us']},
+  {kw:['كود خصم','كوبون','promo','coupon','discount code'],
+   ar:'كود الخصم 🎟️\n\nلو عندك كود خصم، اكتبه في خانة "عندك كود خصم؟" في خطوة الدفع.\nاضغط "تطبيق" وهيخصم المبلغ من السعر مباشرة.\n\nالكود لازم يكون ساري ومش منتهي.',
+   en:'Discount Code 🎟️\n\nIf you have a discount code, enter it in "Have a discount code?" during payment.\nTap "Apply" and it reduces the price.\n\nThe code must be valid and not expired.',
+   qr_ar:['العروض','إزاي أطلب؟'],qr_en:['Offers','How to order?']},
+  {kw:['تثبيت','تنزيل التطبيق','ثبت','install','download app','add to home','تطبيق'],
+   ar:'تثبيت التطبيق 📲\n\nالموقع ممكن تثبته كتطبيق على موبايلك:\n\n📱 أندرويد: قائمة المتصفح (3 نقاط) ← "إضافة إلى الشاشة الرئيسية"\n🍎 آيفون: زرار المشاركة ← "إضافة إلى الشاشة الرئيسية"\n\nأو اضغط على بانر التثبيت لو ظهر لك.',
+   en:'Install the App 📲\n\nYou can install this site as an app:\n\n📱 Android: Browser menu (3 dots) → "Add to Home Screen"\n🍎 iPhone: Share button → "Add to Home Screen"\n\nOr tap the install banner if it appears.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['اللغة','غير اللغة','انجليزي','عربي','language','change language','english','arabic'],
+   ar:'تغيير اللغة 🌍\n\nاضغط على زرار "EN" في أعلى يسار الصفحة للتبديل للإنجليزي.\nاو "عربي" للرجوع للعربي.',
+   en:'Change Language 🌍\n\nTap "عربي" at the top left to switch to Arabic.\nOr "EN" to switch to English.',
+   qr_ar:['إزاي أطلب؟'],qr_en:['How to order?']},
+  {kw:['تواصل','واتساب','رقم التليفون','كلمكم','contact','whatsapp','phone number','reach you','call','اتصل'],
+   ar:'تواصل معانا 📞\n\n📱 واتساب: 01060121682\n👥 جروب واتساب: من زرار التواصل في القائمة السفلية\n📘 فيسبوك: من زرار التواصل\n\nأو اضغط على أيقونة الواتساب الخضرا في الصفحة.',
+   en:'Contact Us 📞\n\n📱 WhatsApp: 01060121682\n👥 WhatsApp Group: from the contact button\n📘 Facebook: from the contact button\n\nOr tap the green WhatsApp icon on the page.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['جروب','المجموعة','group','جروب واتساب','whatsapp group'],
+   ar:'جروب الواتساب 👥\n\nانضم لمجموعة المتجر على واتساب عشان تعرف العروض والأخبار أول بأول.\n\nتقدر تدخل الجروب من زرار التواصل في القائمة السفلية.',
+   en:'WhatsApp Group 👥\n\nJoin the store group on WhatsApp for offers and news.\n\nJoin from the contact button in the bottom nav.',
+   qr_ar:['تواصل معانا','العروض'],qr_en:['Contact us','Offers']},
+  {kw:['فيسبوك','فيس بوك','facebook','fb','الصفحة'],
+   ar:'صفحتنا على فيسبوك 📘\n\nتابعنا على فيسبوك من زرار التواصل في القائمة السفلية.\nبننزل عروض ومحتوى مفيد باستمرار.',
+   en:'Our Facebook Page 📘\n\nFollow us on Facebook from the contact button in the bottom nav.\nWe regularly post offers and useful content.',
+   qr_ar:['تواصل معانا','العروض'],qr_en:['Contact us','Offers']},
+  {kw:['الاسعار','سعر','كام','بكام','تمن','prices','pricing','how much','cost'],
+   ar:'_prices_',en:'_prices_',qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['الادوات','الادوات المتاحة','ايه الادوات','tools','available tools','what tools','list tools','ادواتكم','عندكم ايه'],
+   ar:'_tools_',en:'_tools_',qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['الاقسام','التصنيفات','categories','sections'],
+   ar:'أقسام المتجر 📂\n\nالكل — إيجار — FRP — مخططات — سامسونج — شاومي — آبل — تفعيلات — خدمات — أخرى\n\nاضغط على أي قسم في الصفحة الرئيسية لتصفية الأدوات.',
+   en:'Store Categories 📂\n\nAll — Rental — FRP — Schematics — Samsung — Xiaomi — Apple — Activation — Services — Other\n\nTap any category on the main page to filter tools.',
+   qr_ar:['الأدوات المتاحة','إزاي أطلب؟'],qr_en:['Available tools','How to order?']},
+  {kw:['unlock tool','انلوك تول','unlocktool','انلوك'],
+   ar:'UnlockTool 🔓\n\nأداة أنلوك شهيرة لفك قفل الموبايلات.\nمتاحة بالساعة واليوم والشهر والسنة.\n\nلو اخترت مدة يوم أو أكتر، هيسألك لو حساب جديد أو تجديد:\n• حساب جديد: سجّل في موقع الأداة الأول\n• تجديد: اكتب اليوزر والإيميل بتاعك على الأداة\n\nالأداة ليها زراير تحميل وتسجيل مباشر في صفحة الطلب.',
+   en:'UnlockTool 🔓\n\nPopular unlock tool for phones.\nAvailable by hour, day, month, and year.\n\nFor daily or longer plans, you\'ll choose new account or renewal:\n• New: Register on the tool website first\n• Renewal: Enter your tool username and email\n\nDownload and register buttons are on the order page.',
+   qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
+  {kw:['sk','skulocker','sk unlocker','اس كي'],
+   ar:'SK.UNLOCKER 🔑\n\nأداة أنلوك متميزة.\nالأداة ليها زراير تسجيل وتحميل مباشر في صفحة الطلب.\n\nاختارها من الصفحة الرئيسية وشوف الأسعار والمدد المتاحة.',
+   en:'SK.UNLOCKER 🔑\n\nA premium unlock tool.\nRegister and download buttons are on the order page.\n\nSelect it from the main page to see prices and durations.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['mobiledit','موبايل اديت'],
+   ar:'MOBILedit 📲\n\nأداة لنقل البيانات والتعامل مع الموبايلات.\nالأداة ليها زرار تحميل مباشر في صفحة الطلب.\n\nاختارها من الصفحة الرئيسية وشوف الأسعار.',
+   en:'MOBILedit 📲\n\nA tool for data transfer and phone management.\nDownload button is on the order page.\n\nSelect it from the main page to see prices.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['حساب جديد','تجديد','new account','renewal','renew','جديد ولا تجديد'],
+   ar:'نوع الحساب (لبعض الأدوات) 🔄\n\nبعض الأدوات زي UnlockTool بتسأل:\n\n🆕 حساب جديد: سجّل حساب في موقع الأداة الأول، وبعدين ارجع كمّل الطلب.\n🔄 تجديد: لو عندك حساب، اكتب اليوزر نيم والإيميل بتاعك على الأداة.\n\nده بيظهر بس لما تختار مدة يوم أو أكتر.',
+   en:'Account Type (for some tools) 🔄\n\nSome tools like UnlockTool ask:\n\n🆕 New account: Register on the tool website first, then come back.\n🔄 Renewal: If you have an account, enter your tool username and email.\n\nThis only appears for daily or longer plans.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['شكرا','شكراً','تسلم','مشكور','thanks','thank you','thx'],
+   ar:'العفو! 😊 لو عندك أي سؤال تاني أنا هنا.',
+   en:'You\'re welcome! 😊 If you have any other questions, I\'m here.',
+   qr_ar:['إزاي أطلب؟','الأدوات المتاحة','تواصل معانا'],qr_en:['How to order?','Available tools','Contact us']},
+  {kw:['مواعيد','ساعات العمل','مفتوح','بتفتحوا','working hours','open','business hours'],
+   ar:'المتجر متاح أونلاين 24/7 🕐\n\nتقدر تتصفح وتطلب في أي وقت.\nتأكيد الطلبات بيتم في أقرب وقت بعد استلام التحويل.\n\nللتواصل السريع: واتساب 01060121682',
+   en:'The store is available online 24/7 🕐\n\nYou can browse and order anytime.\nOrders are confirmed ASAP after receiving the transfer.\n\nQuick contact: WhatsApp 01060121682',
+   qr_ar:['إزاي أطلب؟','تواصل معانا'],qr_en:['How to order?','Contact us']},
+  {kw:['رقم الطلب','نسيت رقم','order number','lost order','ضاع رقم','مش فاكر'],
+   ar:'رقم الطلب 🔢\n\nرقم الطلب بيظهر لك بعد ما تأكد الطلب مباشرة.\n\n📋 احفظه عشان تقدر تتابع طلبك.\n\nلو نسيت الرقم ومعاك حساب، هتلاقي كل طلباتك في "حسابي" ← "طلباتي".\n\nلو مش مسجل، تواصل معانا على واتساب وابعت الإيميل اللي طلبت بيه.',
+   en:'Order Number 🔢\n\nThe order number appears right after you confirm the order.\n\n📋 Save it to track your order.\n\nIf you forgot it and have an account, find all orders in "My account" → "My orders".\n\nIf not registered, contact us on WhatsApp with the email you used.',
+   qr_ar:['تتبع طلب','تواصل معانا'],qr_en:['Track order','Contact us']},
+  {kw:['schematics','سكيماتك','مخططات','مخطط'],
+   ar:'أدوات السكيماتك (المخططات) 📐\n\nبنوفر أدوات مخططات الموبايل لتشخيص الأعطال وتتبع المسارات.\n\nاختار قسم "مخططات" في الصفحة الرئيسية لتصفية الأدوات.',
+   en:'Schematics Tools 📐\n\nWe offer mobile schematic tools for diagnosis and circuit tracing.\n\nSelect "Schematics" category on the main page to filter tools.',
+   qr_ar:['الأدوات المتاحة','إزاي أطلب؟'],qr_en:['Available tools','How to order?']},
+  {kw:['frp','اف ار بي','جوجل لوك','google lock','factory reset'],
+   ar:'أدوات FRP 🔒\n\nبنوفر أدوات لإزالة قفل جوجل (FRP) من الموبايلات.\n\nاختار قسم "FRP" في الصفحة الرئيسية لتصفية الأدوات.',
+   en:'FRP Tools 🔒\n\nWe offer tools to remove Google lock (FRP) from phones.\n\nSelect "FRP" on the main page to filter tools.',
+   qr_ar:['الأدوات المتاحة','إزاي أطلب؟'],qr_en:['Available tools','How to order?']},
+  {kw:['البحث','ابحث','ادور','search','find','بدور على'],
+   ar:'البحث عن أداة 🔍\n\nاضغط على أيقونة البحث (العدسة) في أعلى الصفحة واكتب اسم الأداة.\nكمان تقدر تصفّي بالأقسام (FRP، مخططات، سامسونج، إلخ).',
+   en:'Search for a tool 🔍\n\nTap the search icon at the top and type the tool name.\nYou can also filter by categories.',
+   qr_ar:['الأدوات المتاحة','الاقسام'],qr_en:['Available tools','Categories']},
+  {kw:['دولار','dollar','usd','عملة','currency'],
+   ar:'بعض الأدوات ليها سعر بالدولار (USDT) كمان بجانب الجنيه المصري.\n\nتقدر تدفع بالدولار عن طريق Binance.\n\nالسعر بالجنيه والدولار بيظهر لما تختار الأداة والمدة.',
+   en:'Some tools show prices in both EGP and USD.\n\nYou can pay in USD via Binance.\n\nBoth prices appear when you select the tool and duration.',
+   qr_ar:['طرق الدفع','إزاي أطلب؟'],qr_en:['Payment methods','How to order?']}
+];
+function _botToolsList(){
   const ar=currentLang==='ar';
-  const title=document.getElementById('helpTitle');if(title)title.textContent=ar?'مساعدة':'Help';
-  const items=(ar?HELP_FAQ.ar:HELP_FAQ.en).map(([q,a])=>'<details class="faq-item"><summary>'+accountEsc(q)+'</summary><p>'+accountEsc(a)+'</p></details>').join('');
-  const waLabel=ar?'كلمنا على واتساب':'Chat with us on WhatsApp';
-  const accLabel=ar?'حسابي / تسجيل الدخول':'My account / Sign in';
-  document.getElementById('helpContent').innerHTML=
-    '<p class="account-note">'+(ar?'اختار سؤالك، ولو مالقيتش إجابته كلمنا.':'Pick your question, or message us if you do not find an answer.')+'</p>'+items+
-    '<div class="help-actions"><a class="primary" href="https://wa.me/'+WA_NUMBER+'" target="_blank" rel="noopener noreferrer">'+waLabel+'</a><button type="button" class="account-secondary" onclick="closeHelp();openAccountFromNav()">'+accLabel+'</button></div>';
+  if(!TOOLS.length)return ar?'الأدوات بتتحمل... جرب تاني بعد ثانية.':'Tools are loading... try again.';
+  const list=TOOLS.map(function(t,i){return(i+1)+'. '+t.name;}).join('\n');
+  return(ar?'الأدوات المتاحة حالياً 🛠️\n\n':'Available tools 🛠️\n\n')+list+'\n\n'+(ar?'اضغط على أي أداة في الصفحة الرئيسية عشان تشوف الأسعار والمدد.':'Tap any tool on the main page to see prices and durations.');
+}
+function _botPricesList(){
+  const ar=currentLang==='ar';
+  if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
+  var txt=ar?'أسعار الأدوات 💰\n':'Tool prices 💰\n';
+  for(var i=0;i<TOOLS.length;i++){
+    var t=TOOLS[i],plans=getPlansAllRaw(t.name),priced=plans.filter(function(p){return p.price!=null;});
+    if(priced.length){var min=Math.min.apply(null,priced.map(function(p){return Number(p.price);}));txt+='\n• '+t.name+': '+(ar?'من '+fmtEgp(min)+' ج.م':'from EGP '+fmtEgp(min));}
+    else txt+='\n• '+t.name+': '+(ar?'السعر على الواتساب':'Price on WhatsApp');
+  }
+  txt+='\n\n'+(ar?'اضغط على الأداة في الصفحة الرئيسية لتفاصيل كل المدد والأسعار.':'Tap a tool on the main page for full price details.');
+  return txt;
+}
+function _botToolPrice(norm){
+  for(var i=0;i<TOOLS.length;i++){
+    var t=TOOLS[i];
+    if(norm.indexOf(t.name.toLowerCase())!==-1||norm.indexOf(t.id.toLowerCase())!==-1){
+      var plans=getPlansAllRaw(t.name),ar=currentLang==='ar';
+      if(!plans.length)return ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.';
+      var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
+      for(var j=0;j<plans.length;j++){var p=plans[j],dur=ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar),price=p.price!=null?(fmtEgp(p.price)+(ar?' ج.م':' EGP')+(p.usd!=null?' | '+p.usd+'$':'')):(ar?'بالواتساب':'WhatsApp');txt+='\n• '+dur+': '+price;}
+      return txt;
+    }
+  }
+  return null;
+}
+function botMatch(input){
+  var norm=input.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim();
+  if(!norm)return null;
+  var tp=_botToolPrice(norm);
+  if(tp)return{text:tp,qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']};
+  var best=null,bestScore=0;
+  for(var i=0;i<BOT_KB.length;i++){
+    var entry=BOT_KB[i],score=0;
+    for(var j=0;j<entry.kw.length;j++){var k=entry.kw[j];if(norm.indexOf(k.toLowerCase())!==-1)score+=k.split(/\s+/).length+1;}
+    if(score>bestScore){bestScore=score;best=entry;}
+  }
+  if(best&&bestScore>0){
+    var ar=currentLang==='ar',text=ar?best.ar:best.en;
+    if(text==='_tools_')text=_botToolsList();
+    else if(text==='_prices_')text=_botPricesList();
+    return{text:text,qr_ar:best.qr_ar,qr_en:best.qr_en};
+  }
+  return null;
+}
+function _botWelcome(){
+  var ar=currentLang==='ar';
+  return{text:ar?'أهلاً بيك في العالمي Store! 👋\nأنا مساعد المتجر. اسألني عن أي حاجة تخص الأدوات، الأسعار، الطلبات، الدفع، أو أي خدمة.\n\nاختار سؤال من الأسفل أو اكتب سؤالك.':'Welcome to Alalmie Store! 👋\nI\'m the store assistant. Ask me about tools, prices, orders, payments, or any service.\n\nPick a question below or type yours.',
+    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
+    qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
+}
+function _botFallback(){
+  var ar=currentLang==='ar';
+  return{text:ar?'أنا مساعد العالمي Store 🏪\nبقدر أساعدك في:\n• أدوات السوفت وير والأسعار\n• طريقة الطلب والدفع\n• تتبع الطلبات\n• الحساب والتسجيل\n• العروض والخصومات\n\nجرب تسأل بطريقة تانية أو اختار من الأسئلة.\n\nأو تواصل معانا: واتساب 01060121682':'I\'m Alalmie Store assistant 🏪\nI can help with:\n• Software tools and prices\n• How to order and pay\n• Order tracking\n• Account and registration\n• Offers and discounts\n\nTry asking differently or pick a question.\n\nOr contact us: WhatsApp 01060121682',
+    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','تواصل معانا'],
+    qr_en:['How to order?','Available tools','Payment methods','Track order','Contact us']};
+}
+function _chatRender(){
+  var body=document.getElementById('chatBody'),chips=document.getElementById('chatChips'),ar=currentLang==='ar';
+  body.innerHTML=chatMsgs.map(function(m){
+    var cls=m.role==='bot'?'chat-msg chat-msg-bot':'chat-msg chat-msg-user';
+    var time=m.time.toLocaleTimeString(ar?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
+    return'<div class="'+cls+'">'+accountEsc(m.text).replace(/\n/g,'<br>')+'<span class="chat-time">'+time+'</span></div>';
+  }).join('');
+  var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
+  if(last&&last.qr){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
+  else chips.innerHTML='';
+  setTimeout(function(){body.scrollTop=body.scrollHeight;},50);
+}
+function botSend(e){
+  if(e)e.preventDefault();
+  var inp=document.getElementById('chatInput'),text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  chatMsgs.push({role:'user',text:text,time:new Date()});
+  _chatRender();
+  var body=document.getElementById('chatBody');
+  var typ=document.createElement('div');typ.className='chat-typing';typ.id='chatTyping';typ.innerHTML='<span></span><span></span><span></span>';body.appendChild(typ);body.scrollTop=body.scrollHeight;
+  setTimeout(function(){
+    var el=document.getElementById('chatTyping');if(el)el.remove();
+    var result=botMatch(text);if(!result)result=_botFallback();
+    chatMsgs.push({role:'bot',text:result.text,time:new Date(),qr:result});
+    _chatRender();
+  },400+Math.random()*400);
+}
+function chatQuick(text){document.getElementById('chatInput').value=text;botSend();}
+function openHelp(){
+  var ar=currentLang==='ar';
+  var title=document.getElementById('helpTitle');if(title)title.textContent=ar?'مساعد المتجر':'Store Assistant';
+  var online=document.querySelector('.chat-online');if(online)online.textContent=ar?'متصل':'Online';
+  document.getElementById('chatInput').placeholder=ar?'اكتب سؤالك...':'Type your question...';
+  if(!chatMsgs.length){var w=_botWelcome();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
   document.getElementById('helpOverlay').classList.add('on');
   document.body.style.overflow='hidden';
+  setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;try{document.getElementById('chatInput').focus();}catch(e){}},200);
 }
 function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
 async function loadOffers(){
