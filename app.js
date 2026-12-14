@@ -1105,7 +1105,6 @@ async function legacyCompleteOrder(){
   const price=selectedPlan&&selectedPlan.price!=null?priceLabel(selectedPlan):'غير محدد';
   if(!selectedTool||!dur||!selectedPay)return toast('اختار كل الخيارات الأول');
   if(!senderVal.trim())return toast('اكتب الرقم أو اليوزر اللي حولت منه');
-  const tab=window.open('about:blank','_blank');
   try{
   const saved=await saveStoreOrder();
   const msg=`* طلب جديد — العالمي Store*
@@ -1122,8 +1121,8 @@ _______________
 
 ✅ *أنا عايز أطلب الأداة دي*`;
   const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
-  if(tab&&!tab.closed)tab.location.href=link;else window.location.href=link;
-  }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
+  window.location.href=link;
+  }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
 }
 
 // show skeleton cards while catalog loads
@@ -2294,8 +2293,8 @@ function registerMarkup(ar){
     +'<input id="acEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com" value="'+accountEsc(accountEmail)+'" oninput="chkEmail(this)" required><small class="field-err" id="err-email"></small>'
     +'<input id="acUsername" autocomplete="username" maxlength="32" placeholder="'+(ar?'اسم المستخدم (a-z, 0-9, _)':'Username (a-z, 0-9, _)')+'" oninput="chkUsername(this)" required><small class="field-err" id="err-username"></small>'
     +pwField('acPassword',ar?'كلمة المرور (8 أحرف على الأقل)':'Password (8+ characters)','new-password',ar,'minlength="8" oninput="updatePwMeter(this)"')+pwMeterHtml()
-    +'<button class="primary" type="submit">'+(ar?'إرسال رمز التحقق':'Send verification code')+'</button><div id="accountError" class="account-error"></div></form>';
-    +'<button type="button" class="account-link-btn" onclick="showAccountMode(\'login\')">'+(ar?'عندي حساب بالفعل':'I already have an account')+'</button>'
+    +'<button class="primary" type="submit">'+(ar?'إرسال رمز التحقق':'Send verification code')+'</button><div id="accountError" class="account-error"></div></form>'
+    +'<button type="button" class="account-link-btn" onclick="showAccountMode(\'login\')">'+(ar?'عندي حساب بالفعل':'I already have an account')+'</button>';
 }
 function recoveryMarkup(ar){
   if(accountOtpReady){
@@ -2555,12 +2554,12 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('.wa-fab')&&!e.target.closest('.store-nav-contact')) closeWaMenu();
 });
 
-// Visit counter using localStorage
+// Visit counter (per-device session count)
 (function(){
   let count=parseInt(localStorage.getItem('alalmie_visits')||'0')+1;
   localStorage.setItem('alalmie_visits',count);
   const el=document.getElementById('visitCounter');
-  if(el) el.innerHTML='عدد زيارات الموقع: <span>'+count+'</span>';
+  if(el) el.innerHTML=(currentLang==='ar'?'زياراتك: ':'Your visits: ')+'<span>'+count+'</span>';
 })();
 
 // === OFFLINE / ONLINE INDICATOR ===
