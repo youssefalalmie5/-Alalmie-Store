@@ -2638,7 +2638,7 @@ document.addEventListener('pointerdown',_armGuard,true);
   const hint=document.getElementById('lampHint');
   const flash=document.getElementById('themeFlash');
   if(!lamp||!bead)return;
-  let isOn=false,pullY=0,startY=0,dragging=false;
+  let isOn=false,pullY=0,startY=0,dragging=false,skipNextClick=false;
 
   function setTheme(on){
     isOn=on;
@@ -2685,14 +2685,14 @@ document.addEventListener('pointerdown',_armGuard,true);
     const pulled=pullY>16;
     lamp.style.setProperty('--pull','0px');
     lamp.style.setProperty('--cord','.52');
-    if(pulled){setTheme(!isOn);if(navigator.vibrate)navigator.vibrate(15);}
+    if(pulled){skipNextClick=true;setTimeout(function(){skipNextClick=false;},400);setTheme(!isOn);if(navigator.vibrate)navigator.vibrate(15);}
     pullY=0;
   }
 
   bead.addEventListener('mousedown',onStart);
   bead.addEventListener('touchstart',onStart,{passive:true});
-  bead.addEventListener('click',function(e){if(e.detail===0)animatePull(()=>setTheme(!isOn));});
-  bead.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();animatePull(()=>setTheme(!isOn));}});
+  bead.addEventListener('click',function(){if(skipNextClick){skipNextClick=false;return;}animatePull(()=>setTheme(!isOn));});
+  bead.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();skipNextClick=true;setTimeout(function(){skipNextClick=false;},400);animatePull(()=>setTheme(!isOn));}});
 
   var saved=null;try{saved=localStorage.getItem('alalmie-theme');}catch(e){}
   var preferLight=saved?saved==='light':window.matchMedia('(prefers-color-scheme:light)').matches;
