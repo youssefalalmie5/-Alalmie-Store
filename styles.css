@@ -616,6 +616,7 @@ body.intro-on .container>*:not(.header),body.intro-on .header p,body.intro-on .l
     .fc0 .wa-fab-icon{background:#25D366!important}
     .fc1 .wa-fab-icon{background:#128C7E!important}
     .fc2 .wa-fab-icon{background:#1877F2!important}
+    .fc3 .wa-fab-icon{background:#7c4dff!important}
     .wa-fab-btn{position:relative;transition:transform 380ms cubic-bezier(.34,1.2,.64,1),background 380ms ease-out,box-shadow 380ms ease-out}
     .wa-fab-btn svg{transition:transform 380ms cubic-bezier(.34,1.2,.64,1),opacity 200ms}
     .fab-plus{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:300;line-height:1;color:#fff;opacity:0;transform:rotate(-45deg) scale(.5);transition:transform 380ms cubic-bezier(.34,1.2,.64,1),opacity 200ms}

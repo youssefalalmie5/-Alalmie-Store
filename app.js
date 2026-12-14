@@ -2571,6 +2571,22 @@ window.addEventListener('online',function(){
   toast(currentLang==='ar'?'تم الاتصال بالإنترنت':'Back online',true);
 });
 
+// === SHARE / INVITE FRIENDS ===
+function shareSite(){
+  const url='https://youssefalalmie5.github.io/-Alalmie-Store/';
+  const title=currentLang==='ar'?'العالمي Store — أدوات السوفت وير':'Alalmie Store — Software Tools';
+  const text=currentLang==='ar'?'جرب متجر العالمي — أدوات سوفت وير وتفعيل فوري بأسعار مميزة':'Check out Alalmie Store — software tools with instant activation at great prices';
+  if(navigator.share){
+    navigator.share({title:title,text:text,url:url}).catch(function(){});
+  }else{
+    navigator.clipboard.writeText(text+'\n'+url).then(function(){
+      toast(currentLang==='ar'?'✓ تم نسخ رابط الموقع':'✓ Link copied');
+    }).catch(function(){
+      toast(currentLang==='ar'?'انسخ الرابط: '+url:'Copy the link: '+url);
+    });
+  }
+}
+
 
 // ===================== phone Back button for every screen =====================
 // Each menu / screen that opens adds a history entry that remembers which screens are open
