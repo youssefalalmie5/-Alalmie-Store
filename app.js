@@ -2694,7 +2694,10 @@ document.addEventListener('pointerdown',_armGuard,true);
   bead.addEventListener('click',function(e){if(e.detail===0)animatePull(()=>setTheme(!isOn));});
   bead.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();animatePull(()=>setTheme(!isOn));}});
 
-  try{if(localStorage.getItem('alalmie-theme')==='light')setTheme(true);}catch(e){}
+  var saved=null;try{saved=localStorage.getItem('alalmie-theme');}catch(e){}
+  var preferLight=saved?saved==='light':window.matchMedia('(prefers-color-scheme:light)').matches;
+  if(preferLight)setTheme(true);
+  if(!saved)window.matchMedia('(prefers-color-scheme:light)').addEventListener('change',function(e){setTheme(e.matches);});
 })();
 
 // === SITE APPEARANCE (loaded from Supabase site_appearance table) ===
@@ -2749,6 +2752,8 @@ document.addEventListener('pointerdown',_armGuard,true);
       if(s.nav_bg)nav.style.background=s.nav_bg;
       if(s.nav_border)nav.style.borderColor=s.nav_border;
     }
+    var banner=document.querySelector('.offers-banner');
+    if(banner&&s.banner_border)banner.style.borderColor=s.banner_border;
   }
 
   function clearColors(){
@@ -2759,6 +2764,8 @@ document.addEventListener('pointerdown',_armGuard,true);
     if(overlay)overlay.remove();
     var nav=document.querySelector('.store-bottom-nav');
     if(nav){nav.style.background='';nav.style.borderColor='';}
+    var banner=document.querySelector('.offers-banner');
+    if(banner)banner.style.borderColor='';
   }
 
   function applyLayout(s){
@@ -2784,7 +2791,6 @@ document.addEventListener('pointerdown',_armGuard,true);
       if(s.banner_show===false)banner.style.display='none';
       else banner.style.display='';
       if(s.banner_radius!=null)banner.style.borderRadius=s.banner_radius+'px';
-      if(s.banner_border)banner.style.borderColor=s.banner_border;
     }
 
     var stick=document.querySelector('.stick-bar');
