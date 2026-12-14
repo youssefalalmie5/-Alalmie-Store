@@ -1135,6 +1135,14 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 .bod-msg{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5}
 .bot-wa-btn{display:inline-block;padding:10px 24px;border-radius:12px;background:#25d366;color:#fff;font-size:14px;font-weight:700;text-decoration:none;transition:all .15s}
 .bot-wa-btn:active{transform:scale(.96);background:#1da851}
+.bot-wa-link{color:#25d366;text-decoration:none;font-weight:600;border-bottom:1px dashed #25d366}
+.bot-wa-link:active{opacity:.7}
+.bot-copy-btn{display:inline-block;background:none;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:1px 6px;margin:0 4px;cursor:pointer;font-size:12px;vertical-align:middle;color:inherit;line-height:1.4;transition:all .15s}
+.bot-copy-btn:active{transform:scale(.9);background:rgba(255,255,255,.1)}
+.bot-val{font-weight:600;color:var(--accent,#58a6ff)}
+[data-theme=light] .bot-wa-link{color:#128c3e}
+[data-theme=light] .bot-copy-btn{border-color:rgba(0,0,0,.15)}
+[data-theme=light] .bot-val{color:#0366d6}
 [data-theme=light] .bot-plan-item{background:#fff;border-color:#e5e7eb}
 [data-theme=light] .bs-row{background:rgba(0,0,0,.03)}
 [data-theme=light] .bs-row:nth-child(even){background:rgba(0,0,0,.06)}

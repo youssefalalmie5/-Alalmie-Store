@@ -1673,16 +1673,16 @@ const BOT_KB=[
    en:'Change Language 🌍\n\nTap "عربي" at the top left to switch to Arabic.\nOr "EN" to switch to English.',
    qr_ar:['إزاي أطلب؟'],qr_en:['How to order?']},
   {kw:['تواصل','واتساب','رقم التليفون','كلمكم','contact','whatsapp','phone number','reach you','call','اتصل'],
-   ar:'تواصل معانا 📞\n\n📱 واتساب: 01060121682\n👥 جروب واتساب: من زرار التواصل في القائمة السفلية\n📘 فيسبوك: من زرار التواصل\n\nأو اضغط على أيقونة الواتساب الخضرا في الصفحة.',
-   en:'Contact Us 📞\n\n📱 WhatsApp: 01060121682\n👥 WhatsApp Group: from the contact button\n📘 Facebook: from the contact button\n\nOr tap the green WhatsApp icon on the page.',
+   ar:'تواصل معانا 📞\n\n📱 واتساب: 01060121682\n\nاضغط على الرقم فوق يفتحلك الواتساب مباشرة.\nأو اضغط 📋 عشان تنسخه.',
+   en:'Contact Us 📞\n\n📱 WhatsApp: 01060121682\n\nTap the number above to open WhatsApp directly.\nOr tap 📋 to copy it.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
   {kw:['جروب','المجموعة','group','جروب واتساب','whatsapp group'],
-   ar:'جروب الواتساب 👥\n\nانضم لمجموعة المتجر على واتساب عشان تعرف العروض والأخبار أول بأول.\n\nتقدر تدخل الجروب من زرار التواصل في القائمة السفلية.',
-   en:'WhatsApp Group 👥\n\nJoin the store group on WhatsApp for offers and news.\n\nJoin from the contact button in the bottom nav.',
+   ar:'جروب الواتساب 👥\n\nانضم لمجموعة المتجر على واتساب عشان تعرف العروض والأخبار أول بأول.\n\nاضغط على أيقونة التواصل (أعلى القائمة السفلية) واختار "مجموعة المتجر".',
+   en:'WhatsApp Group 👥\n\nJoin the store group on WhatsApp for offers and news.\n\nTap the social icon (top of bottom nav) and choose "Store Group".',
    qr_ar:['تواصل معانا','العروض'],qr_en:['Contact us','Offers']},
   {kw:['فيسبوك','فيس بوك','facebook','fb','الصفحة'],
-   ar:'صفحتنا على فيسبوك 📘\n\nتابعنا على فيسبوك من زرار التواصل في القائمة السفلية.\nبننزل عروض ومحتوى مفيد باستمرار.',
-   en:'Our Facebook Page 📘\n\nFollow us on Facebook from the contact button in the bottom nav.\nWe regularly post offers and useful content.',
+   ar:'صفحتنا على فيسبوك 📘\n\nتابعنا على فيسبوك عشان تعرف العروض والمحتوى الجديد.\n\nاضغط على أيقونة التواصل (أعلى القائمة السفلية) واختار "فيسبوك".',
+   en:'Our Facebook Page 📘\n\nFollow us on Facebook for offers and new content.\n\nTap the social icon (top of bottom nav) and choose "Facebook".',
    qr_ar:['تواصل معانا','العروض'],qr_en:['Contact us','Offers']},
   {kw:['الاسعار','سعر','كام','بكام','تمن','prices','pricing','how much','cost'],
    ar:'_prices_',en:'_prices_',qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']},
@@ -1800,6 +1800,13 @@ function _botFallback(){
     qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','تواصل معانا'],
     qr_en:['How to order?','Available tools','Payment methods','Track order','Contact us']};
 }
+function _botCopy(t,el){navigator.clipboard.writeText(t).then(function(){el.textContent='✓';setTimeout(function(){el.textContent='📋';},1200);}).catch(function(){});}
+function _botLinkify(html){
+  html=html.replace(/(01[0-9]{9})/g,function(m){return'<a href="https://wa.me/2'+m+'" target="_blank" rel="noopener" class="bot-wa-link">'+m+'</a><button class="bot-copy-btn" type="button" onclick="_botCopy(\''+m+'\',this)">📋</button>';});
+  html=html.replace(/Binance ID[:\s]*(\d{7,})/g,function(f,id){return'Binance ID: <span class="bot-val">'+id+'</span><button class="bot-copy-btn" type="button" onclick="_botCopy(\''+id+'\',this)">📋</button>';});
+  html=html.replace(/Username[:\s]*([A-Za-z0-9_]{3,})/g,function(f,u){return'Username: <span class="bot-val">'+u+'</span><button class="bot-copy-btn" type="button" onclick="_botCopy(\''+u+'\',this)">📋</button>';});
+  return html;
+}
 function _chatRender(){
   var body=document.getElementById('chatBody'),chips=document.getElementById('chatChips'),ar=(botLang||currentLang)==='ar';
   body.innerHTML=chatMsgs.map(function(m){
@@ -1821,7 +1828,7 @@ function _chatRender(){
     if(txt==='_bot_account_pick_'){return '<div class="'+cls+'">'+_botAccountPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
     if(txt==='_bot_order_summary_'){return '<div class="'+cls+'">'+_botOrderSummaryHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
     if(txt==='_bot_order_done_'){return '<div class="'+cls+'">'+_botOrderDoneHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
-    return'<div class="'+cls+'">'+accountEsc(txt).replace(/\n/g,'<br>')+'<span class="chat-time">'+time+'</span></div>';
+    return'<div class="'+cls+'">'+_botLinkify(accountEsc(txt).replace(/\n/g,'<br>'))+'<span class="chat-time">'+time+'</span></div>';
   }).join('');
   var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
   if(last&&last.qr){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
@@ -1914,7 +1921,8 @@ function _botPickPlan(idx){
   var plans=getPlansAll(botOrder.tool.name);
   var p=plans[idx];if(!p)return null;
   botOrder.plan=p;
-  if(needsAccountStage&&needsAccountStage()){botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}
+  if(botOrder.tool&&botOrder.tool.id==='unlocktool'&&botOrder.plan){var _bd=(botOrder.plan.duration_ar||'')+' '+(botOrder.plan.duration_en||'');if(!/ساع|hour/i.test(_bd)){botOrder.step='account';return{text:'_bot_account_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};}}
+
   botOrder.step='pay';
   return{text:'_bot_pay_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
 }
@@ -1933,7 +1941,7 @@ function _botPickPay(idx){
   return{text:ar?'حوّل على البيانات دي 👇\n\n'+info+'\n\n✅ وبعد التحويل اكتبلي اسم اليوزر نيم أو الرقم اللي حولت منه 💳':'Transfer to these details 👇\n\n'+info+'\n\n✅ After transfer, type the username or number you sent from 💳',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
 }
 function _botSetSender(val){
-  if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s-]/g,'');if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}}
+  if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s\-\+]/g,'');if(clean.indexOf('20')===0&&clean.length===12)clean=clean.slice(1);if(clean.indexOf('20')===0&&clean.length===12)clean='0'+clean.slice(2);if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}val=clean;}
   if(val.trim().length<3){var ar=(botLang||currentLang)==='ar';return{text:ar?'البيانات قصيرة أوي، اكتب الرقم أو اليوزر الصح:':'Too short, type the correct number or username:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}
   botOrder.sender=val.trim();botOrder.step='email';
   var ar=(botLang||currentLang)==='ar';
