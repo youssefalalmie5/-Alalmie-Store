@@ -2554,12 +2554,21 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('.wa-fab')&&!e.target.closest('.store-nav-contact')) closeWaMenu();
 });
 
-// Visit counter (per-device session count)
+// === SITE VIEW COUNTER (server-side via Supabase) ===
 (function(){
-  let count=parseInt(localStorage.getItem('alalmie_visits')||'0')+1;
-  localStorage.setItem('alalmie_visits',count);
-  const el=document.getElementById('visitCounter');
-  if(el) el.innerHTML=(currentLang==='ar'?'زياراتك: ':'Your visits: ')+'<span>'+count+'</span>';
+  const el=document.getElementById('viewCounter');
+  if(!el)return;
+  const lbl=document.getElementById('vcLabel');
+  const num=document.getElementById('vcNum');
+  if(lbl)lbl.textContent=currentLang==='ar'?'مشاهدات الموقع':'Site views';
+  fetch(SB_URL+'/rest/v1/rpc/increment_views',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(count){
+      if(count!=null){
+        num.textContent=Number(count).toLocaleString('en-US');
+        el.classList.add('on');
+      }
+    }).catch(function(){});
 })();
 
 // === OFFLINE / ONLINE INDICATOR ===
