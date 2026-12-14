@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alalmie-store-v28';
+const CACHE_NAME = 'alalmie-store-v29';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,6 @@ self.addEventListener('install', function(e) {
       return cache.addAll(STATIC_ASSETS);
     })
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', function(e) {
@@ -28,12 +27,14 @@ self.addEventListener('activate', function(e) {
       );
     }).then(function() {
       return self.clients.claim();
-    }).then(function() {
-      return self.clients.matchAll().then(function(clients) {
-        clients.forEach(function(c) { c.navigate(c.url); });
-      });
     })
   );
+});
+
+self.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', function(e) {

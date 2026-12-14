@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://youssefalalmie5.github.io/-Alalmie-Store/sitemap.xml

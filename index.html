@@ -18,13 +18,13 @@ window.__catalogReq=(function(){try{
 <meta property="og:type" content="website">
 <meta property="og:title" content="العالمي Store — أدوات السوفت وير">
 <meta property="og:description" content="أدوات السوفت وير — تفعيل فوري بأسعار مميزة. أنلوك، تفعيل، سكيماتك والمزيد.">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://youssefalalmie5.github.io/-Alalmie-Store/icon-512.png">
 <meta property="og:url" content="https://youssefalalmie5.github.io/-Alalmie-Store/">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="العالمي Store — أدوات السوفت وير">
 <meta name="twitter:description" content="أدوات السوفت وير — تفعيل فوري بأسعار مميزة">
-<meta name="twitter:image" content="icon-512.png">
+<meta name="twitter:image" content="https://youssefalalmie5.github.io/-Alalmie-Store/icon-512.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -33,7 +33,7 @@ window.__catalogReq=(function(){try{
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store — أدوات السوفت وير</title>
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <div id="intro"><div id="inBar"><i></i></div></div>
@@ -157,6 +157,11 @@ window.__catalogReq=(function(){try{
   </button>
 </div>
 <div class="toast" id="toast"></div>
+<div class="sw-update-banner" id="swUpdateBanner">
+  <span id="swUpdateMsg">تحديث جديد متاح</span>
+  <button id="swUpdateBtn" onclick="swDoUpdate()">تحديث</button>
+  <button class="sw-ub-close" onclick="swDismissUpdate()">&times;</button>
+</div>
 <div id="toolModal" class="tm-overlay" style="display:none">
   <div class="tm-box">
     <button class="tm-x" type="button" onclick="closeTool()" aria-label="close">&times;</button>
@@ -200,7 +205,7 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<script src="app.js?v=20" defer></script>
+<script src="app.js?v=21" defer></script>
 <nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
   <div class="store-nav-social-menu" id="storeSocialMenu">
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>

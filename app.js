@@ -89,11 +89,13 @@ const PAY_INFO={
 };
 
 let _toastTimer=null;
-function toast(msg){
+function toast(msg,variant){
   const t=document.getElementById('toast');
-  const good=/✓/.test(msg);
+  const good=variant===true||/✓/.test(msg);
   t.textContent=msg;
-  t.classList.toggle('ok',good);
+  t.className='toast';
+  if(good)t.classList.add('ok');
+  else if(typeof variant==='string')t.classList.add(variant);
   t.classList.add('on');
   clearTimeout(_toastTimer);
   _toastTimer=setTimeout(()=>t.classList.remove('on'),2800);
@@ -202,8 +204,8 @@ async function loadCatalog(){
   sbLoaded=true;
   if(changed){renderCatsAny();filterTools();} // nothing new from the admin = no second redraw
   _catalogReadyRes();
-  // ?tool=<key> opens that tool directly (used by the admin "preview" button)
-  const want=new URLSearchParams(location.search).get('tool');
+  // ?tool=<key> or #tool=<key> opens that tool directly
+  const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
   if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;setTimeout(()=>selectTool(want),300);}
 }
 
@@ -958,11 +960,13 @@ function closeTool(){
   {const sb=document.getElementById('summaryBox');if(sb)sb.style.display='none';}
   selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
   document.body.style.overflow='';
+  if(location.hash.startsWith('#tool='))history.replaceState(null,'',location.pathname+location.search);
 }
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';
+  if(history.replaceState)history.replaceState(null,'','#tool='+id);for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
   document.getElementById('summaryBox').style.display='none';
@@ -1122,6 +1126,13 @@ _______________
   }catch(e){if(tab&&!tab.closed)tab.close();toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
 }
 
+// show skeleton cards while catalog loads
+(function(){
+  if(TOOLS.length)return;
+  const grid=document.getElementById('toolsGrid');
+  if(!grid)return;
+  grid.innerHTML=Array.from({length:9},()=>'<div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div>').join('');
+})();
 renderCats();filterTools();loadCatalog();loadOffers().then(renderOffersBanner);
 
 let _bannerInterval=null,_bannerIdx=0,_bannerCount=0;
@@ -1495,9 +1506,30 @@ function toggleLang(){
 })();
 
 // === SERVICE WORKER (needed for install prompt) ===
+let _pendingSW=null;
+function swDoUpdate(){
+  if(_pendingSW)_pendingSW.postMessage({type:'SKIP_WAITING'});
+  document.getElementById('swUpdateBanner').classList.remove('on');
+}
+function swDismissUpdate(){document.getElementById('swUpdateBanner').classList.remove('on');}
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+      reg.addEventListener('updatefound',function(){
+        const nw=reg.installing;
+        if(!nw)return;
+        nw.addEventListener('statechange',function(){
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){
+            _pendingSW=nw;
+            const b=document.getElementById('swUpdateBanner');
+            document.getElementById('swUpdateMsg').textContent=currentLang==='ar'?'تحديث جديد متاح':'New update available';
+            document.getElementById('swUpdateBtn').textContent=currentLang==='ar'?'تحديث':'Update';
+            b.classList.add('on');
+          }
+        });
+      });
+    }).catch(function(){});
+    navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload();});
   });
 }
 
@@ -2530,6 +2562,14 @@ document.addEventListener('click',function(e){
   const el=document.getElementById('visitCounter');
   if(el) el.innerHTML='عدد زيارات الموقع: <span>'+count+'</span>';
 })();
+
+// === OFFLINE / ONLINE INDICATOR ===
+window.addEventListener('offline',function(){
+  toast(currentLang==='ar'?'انت مش متصل بالإنترنت':'You are offline','offline');
+});
+window.addEventListener('online',function(){
+  toast(currentLang==='ar'?'تم الاتصال بالإنترنت':'Back online',true);
+});
 
 
 // ===================== phone Back button for every screen =====================

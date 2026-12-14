@@ -1146,3 +1146,24 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 [data-theme=light] .bot-plan-item{background:#fff;border-color:#e5e7eb}
 [data-theme=light] .bs-row{background:rgba(0,0,0,.03)}
 [data-theme=light] .bs-row:nth-child(even){background:rgba(0,0,0,.06)}
+
+/* === loading skeleton shimmer === */
+.skel-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px 6px;text-align:center;overflow:hidden;position:relative}
+.skel-card::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.04) 50%,transparent 70%);animation:shimmer 1.4s infinite}
+.skel-ic{width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.06);margin:0 auto 6px}
+.skel-nm{width:60%;height:12px;border-radius:6px;background:rgba(255,255,255,.06);margin:4px auto 0}
+.skel-pr{width:40%;height:10px;border-radius:6px;background:rgba(255,255,255,.04);margin:6px auto 0}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+[data-theme=light] .skel-ic,[data-theme=light] .skel-nm{background:rgba(0,0,0,.07)}
+[data-theme=light] .skel-pr{background:rgba(0,0,0,.05)}
+[data-theme=light] .skel-card::after{background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%)}
+
+/* === SW update banner === */
+.sw-update-banner{position:fixed;top:0;left:0;right:0;z-index:4000;background:linear-gradient(135deg,#2979ff,#7c4dff);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;font-size:13px;font-weight:600;transform:translateY(-100%);transition:transform .35s ease;direction:rtl}
+.sw-update-banner.on{transform:translateY(0)}
+.sw-update-banner button{background:rgba(255,255,255,.2);border:none;border-radius:8px;color:#fff;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.sw-update-banner button:active{opacity:.8}
+.sw-update-banner .sw-ub-close{background:none;font-size:18px;padding:4px 8px;line-height:1}
+
+/* === offline indicator === */
+.toast.offline{background:#78350f;color:#fbbf24}
