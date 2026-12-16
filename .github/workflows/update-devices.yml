@@ -1,0 +1,32 @@
+name: Update UnlockTool supported devices
+
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes to Supabase (otherwise dry run)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync finder_devices
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ "$APPLY" = "true" ]; then
+            python3 scripts/update_unlocktool_devices.py --apply
+          else
+            echo "No SUPABASE_SERVICE_ROLE_KEY secret (or apply=false): dry run only."
+            python3 scripts/update_unlocktool_devices.py
+          fi

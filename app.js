@@ -2143,7 +2143,7 @@ function _botOrderDoneHtml(ar){
   return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div><a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
 }
 // ---- DEVICE FINDER: is my phone supported? (finder_devices table) ----
-const FINDER_CACHE='alalmie_finder_v1',FINDER_TTL=12*3600*1000,FINDER_SRC_DATE='2 Sep 2026';
+const FINDER_CACHE='alalmie_finder_v1',FINDER_TTL=3600*1000,FINDER_SRC_DATE='2 Sep 2026';
 let FD=null,_fdLoading=null,botFinder=null;
 function _fdBuild(rows){
   return rows.map(function(r){
