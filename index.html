@@ -33,7 +33,7 @@ window.__catalogReq=(function(){try{
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store — أدوات السوفت وير</title>
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 <div id="intro"><div id="inBar"><i></i></div></div>
@@ -70,15 +70,17 @@ window.__catalogReq=(function(){try{
     <p>أدوات السوفت وير — تفعيل فوري</p>
   </div>
 
+  <div class="sd-title" id="sdTitle"><span aria-hidden="true">📱</span> <b>جهازك مدعوم؟</b> <span class="sd-title-sub">اكتب الموديل وهنقولك فوراً</span></div>
   <div class="stick-bar">
-  <div class="search-wrap" id="searchWrap">
-    <button class="search-icon" type="button" onclick="openSearch()" aria-label="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-    <input class="search-input" type="text" id="searchInput" placeholder="ابحث عن أداة..." oninput="filterTools()" onblur="searchBlur()" onkeydown="if(event.key==='Escape')closeSearch(true)" autocomplete="off" enterkeyhint="search">
-    <button class="search-x" type="button" onclick="closeSearch(true)" aria-label="close">&times;</button>
+  <div class="sd-search" id="searchWrap">
+    <svg class="sd-search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input class="sd-search-input" type="text" id="searchInput" placeholder="ابحث عن أداة أو موديل جهازك..." oninput="filterTools();sdInput()" onkeydown="if(event.key==='Escape')closeSearch(true)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ابحث عن أداة أو موديل جهازك">
+    <span class="sd-badge" id="sdBadge" hidden></span>
+    <button class="sd-search-x" type="button" onclick="closeSearch(true)" aria-label="مسح">&times;</button>
   </div>
-
-  <div class="cat-tabs" id="catTabs"></div>
   </div>
+  <div class="sd-chips" id="sdChips"></div>
+  <div class="sd-wrap" id="sdPanel" aria-live="polite"></div>
 
   <div class="offers-banner" id="offersBanner" style="display:none">
     <div class="banner-track"></div>
@@ -87,6 +89,7 @@ window.__catalogReq=(function(){try{
 
   <div class="sec">
     <div class="sec-t">&#9655; ١. اختار الأداة</div>
+    <div class="cat-tabs" id="catTabs"></div>
     <div class="tools-count" id="toolsCount"></div>
     <div class="tools-grid" id="toolsGrid"></div>
     <div class="no-results" id="noResults" style="display:none">مفيش نتائج — جرب كلمة تانية</div>
@@ -214,7 +217,7 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<script src="app.js?v=25" defer></script>
+<script src="app.js?v=26" defer></script>
 <nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
   <div class="store-nav-social-menu" id="storeSocialMenu">
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>
