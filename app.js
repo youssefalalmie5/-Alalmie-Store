@@ -910,7 +910,7 @@ function openSearch(){
 }
 function closeSearch(clear){
   const w=document.getElementById('searchWrap'),i=document.getElementById('searchInput');
-  if(clear&&i.value){i.value='';filterTools();sdInput(true);}
+  if(clear&&i.value){i.value='';mdInput(true);}
   w.classList.remove('open'); i.blur();
 }
 function searchBlur(){
@@ -946,11 +946,11 @@ function closeTool(){
   const box=tm.querySelector('.tm-box');
   // the box shrinks back into the tool card it came from
   const card=selectedTool&&document.getElementById('tc_'+selectedTool.id);
-  if(card){
+  if(card&&card.offsetParent){
     const c=card.getBoundingClientRect(), bb=box.getBoundingClientRect();
     box.style.setProperty('--ox',(c.left+c.width/2-(bb.left+bb.width/2))+'px');
     box.style.setProperty('--oy',(c.top+c.height/2-(bb.top+bb.height/2))+'px');
-  }
+  }else{box.style.setProperty('--ox','0px');box.style.setProperty('--oy','0px');}
   box.classList.remove('open-zoom','close-zoom');
   void box.offsetWidth;
   box.classList.add('close-zoom');
@@ -980,13 +980,13 @@ function selectTool(id){
   // the panel grows out of the tool card that was tapped
   const card=document.getElementById('tc_'+id);
   box.classList.remove('open-zoom');
-  if(card){
+  if(card&&card.offsetParent){
     const c=card.getBoundingClientRect(), bb=box.getBoundingClientRect();
     box.style.setProperty('--ox',(c.left+c.width/2-(bb.left+bb.width/2))+'px');
     box.style.setProperty('--oy',(c.top+c.height/2-(bb.top+bb.height/2))+'px');
     void box.offsetWidth; box.classList.add('open-zoom');
     setTimeout(()=>box.classList.remove('open-zoom'),500);
-  }
+  }else{box.style.setProperty('--ox','0px');box.style.setProperty('--oy','0px');}
   document.body.style.overflow='hidden';
   pushTm();
   cascadeNext=true;
@@ -1268,8 +1268,8 @@ function applyLang(){
   const bottomNav=d.querySelector('.store-bottom-nav');if(bottomNav)bottomNav.setAttribute('aria-label',currentLang==='ar'?'التنقل الرئيسي':'Main navigation');
   
   // Steps
-  const steps = d.querySelectorAll('.sec-t');
-  if(steps[0]) steps[0].innerHTML = T('step1');
+  const step1 = d.querySelector('#toolSec .sec-t');
+  if(step1) step1.innerHTML = T('step1');
   
   const durSec = d.getElementById('durSec');
   if(durSec){
@@ -2490,58 +2490,238 @@ function _fdHandle(text){
   }
   return null;
 }
+// ---- MODE CARDS: "بدوّر على أداة" / "بدوّر لجهازي" ----
+// Device mode swaps the tools section for a device browser: brand tabs (like the tool categories),
+// brand tiles under "All", device boxes per brand, and the search box searches the device list.
+// Tapping a device opens a full card (sheet) with chipset, connection mode, functions and method.
+var _md={mode:'tool',tab:'all',shown:30,T:null,logT:null,logged:'',stats:null,statsFor:null};
+var MD_JUNK=/^(sc\d|please$|j2$|generic$)/i,MD_MERGE={Fpt:'FPT',Mi:'Xiaomi',Zenfone:'ASUS',Vllaon:'Villaon'},MD_TOP=14,MD_PAGE=30;
+var MD_SHORT={frp:'FRP',mi:'Mi',apple:'iCloud',vendor:['حساب الشركة','Vendor ID'],reset:['فورمات','Reset'],flash:['تفليش','Flash'],efs:'IMEI',bl:'Bootloader',demo:'Demo'};
+function _mdBrand(d){return MD_JUNK.test(d.brand)?'':(MD_MERGE[d.brand]||d.brand);}
+function _mdStats(){
+  if(_md.statsFor===FD)return _md.stats;
+  var cnt={},junk=0;
+  FD.forEach(function(d){var b=_mdBrand(d);if(!b){junk++;return;}cnt[b]=(cnt[b]||0)+1;});
+  var brands=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b);});
+  _md.statsFor=FD;_md.stats={cnt:cnt,brands:brands,top:brands.slice(0,MD_TOP),rest:brands.slice(MD_TOP),junk:junk};
+  return _md.stats;
+}
+function _mdIn(d,tab,S){
+  if(tab==='all')return true;
+  var b=_mdBrand(d);
+  if(tab==='_other')return !b||S.rest.indexOf(b)>=0;
+  if(tab==='_misc')return !b;
+  return b===tab;
+}
+function _mdTabLabel(t,ar){return t==='all'?(ar?'الكل':'All'):t==='_other'?(ar?'أخرى':'Others'):t==='_misc'?(ar?'غير محددة':'Unlisted'):t;}
+function _mdHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
+function _mdMono(b,cls){var h=_mdHue(b||'?');return '<span class="md-mono'+(cls?' '+cls:'')+'" style="--h1:'+h+';--h2:'+((h+40)%360)+'" aria-hidden="true">'+(b?_esc(b.charAt(0).toUpperCase()):'…')+'</span>';}
+function _mdCodes(d){return String(d.codes||'').split(/\s*[|,;]\s*/).map(function(x){return x.trim();}).filter(Boolean);}
+function _mdFnTags(d,ar,max){
+  var g=_fdGroup(d.fn),out=[];
+  FD_CATS.forEach(function(c){if(g.groups[c.k]){var s=MD_SHORT[c.k]||c.k;out.push(Array.isArray(s)?s[ar?0:1]:s);}});
+  return out.slice(0,max);
+}
+function _mdPlaceholder(){
+  var i=document.getElementById('searchInput');if(!i)return;
+  var ar=_sdAr(),t=_md.tab;
+  if(_md.mode==='dev'){
+    i.placeholder=t==='all'?(ar?'ابحث في كل الأجهزة… مثلاً A02s':'Search all phones… e.g. A02s')
+      :(t==='_other'||t==='_misc')?(ar?'ابحث في الماركات التانية…':'Search other brands…')
+      :(ar?'ابحث في أجهزة '+t+'…':'Search '+t+' phones…');
+    i.setAttribute('aria-label',ar?'ابحث عن موديل جهازك':'Search your phone model');
+  }else{
+    i.placeholder=ar?'ابحث عن أداة… مثلاً UnlockTool':'Search a tool… e.g. UnlockTool';
+    i.setAttribute('aria-label',ar?'ابحث عن أداة':'Search a tool');
+  }
+}
+function mdApplyLang(){
+  var ar=_sdAr(),c=document.getElementById('mdCards');if(!c)return;
+  c.setAttribute('aria-label',ar?'بتدوّر على إيه؟':'What are you looking for?');
+  var t=document.getElementById('mdTool'),v=document.getElementById('mdDev');
+  t.querySelector('b').textContent=ar?'بدوّر على أداة':'Find a tool';
+  v.querySelector('b').textContent=ar?'بدوّر لجهازي':'Check my phone';
+  v.querySelector('small').textContent=ar?'اكتب الموديل واعرف المدعوم':'See if your model is supported';
+  var dt=document.getElementById('devTitle');if(dt)dt.innerHTML='&#9655; '+(ar?'اختار ماركة جهازك':'Pick your phone brand');
+  _mdPlaceholder();
+  if(_md.mode==='dev')mdRender(true);
+  if(_dvCur&&document.getElementById('devSheet').classList.contains('on'))_dvFill(_dvCur);
+}
+function mdMode(m){
+  m=m==='dev'?'dev':'tool';
+  if(_md.mode===m)return;
+  _md.mode=m;
+  document.querySelectorAll('#mdCards .md-card').forEach(function(b){var on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+  var ts=document.getElementById('toolSec'),ds=document.getElementById('devSec'),panel=document.getElementById('sdPanel');
+  if(ts)ts.hidden=m==='dev';
+  if(ds)ds.hidden=m!=='dev';
+  if(panel)panel.innerHTML='';
+  _sdSel=null;
+  _mdPlaceholder();
+  mdInput(true,true);
+}
+function mdInput(now,noLog){
+  if(_md.mode!=='dev'){filterTools();sdInput(now,noLog);return;}
+  var i=document.getElementById('searchInput'),w=document.getElementById('searchWrap');
+  if(w)w.classList.toggle('has',!!i.value);
+  clearTimeout(_md.T);clearTimeout(_md.logT);_md.shown=MD_PAGE;
+  if(now)mdRender(noLog);else _md.T=setTimeout(function(){mdRender(noLog);},140);
+}
+function mdTab(t,scroll){
+  _md.tab=t||'all';_md.shown=MD_PAGE;
+  _mdPlaceholder();mdRender(true);
+  var a=document.querySelector('#devTabs .cat-tab.active');
+  if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center',behavior:_sdCalm()?'auto':'smooth'});
+  if(scroll)_mdScrollTo(document.getElementById('devSec'));
+}
+function mdMore(){_md.shown+=MD_PAGE;mdRender(true);}
+function _mdScrollTo(el){
+  if(!el)return;
+  var h=document.querySelector('.header'),sb=document.querySelector('.stick-bar');
+  var y=el.getBoundingClientRect().top+window.scrollY-((h?h.offsetHeight:0)+(sb?sb.offsetHeight:0)+10);
+  window.scrollTo({top:Math.max(0,y),behavior:_sdCalm()?'auto':'smooth'});
+}
+function _mdBox(d,ar,strip){
+  var b=_mdBrand(d),code=_mdCodes(d)[0]||d.chip||'',nm=d.name;
+  // inside one brand the brand word is repeated on every box: drop it so the model shows in full
+  if(strip&&b&&nm.toLowerCase().indexOf(b.toLowerCase()+' ')===0)nm=nm.slice(b.length+1);
+  return '<button type="button" class="md-d" onclick="openDevice('+d.id+')" title="'+_esc(d.name)+'"><span class="md-d-top">'+_mdMono(b,'sm')+'<b dir="ltr">'+_esc(nm)+'</b></span>'
+    +(code?'<small dir="ltr">'+_esc(code)+'</small>':'')
+    +'<span class="md-fn">'+_mdFnTags(d,ar,3).map(function(x){return '<i>✓ '+_esc(x)+'</i>';}).join('')+'</span></button>';
+}
+function _mdFind(q,S){
+  var p=_fdParse(q),L;
+  if(p.q.length)L=_fdSearch(p);
+  else if(p.brand)L=FD.filter(function(d){return d.brand===p.brand||d.set.has(p.brand.toLowerCase());});
+  else if(p.problem)L=FD.slice();
+  else L=[];
+  if(p.q.length||!L.length){
+    // partial typing ("a02" -> A02s, "cph25"): exact matches first, then every device whose name or
+    // model codes contain all the typed tokens
+    var toks=p.q.length?p.q:[q.toLowerCase()],seen={};
+    toks=toks.map(function(t){return t.replace(/[\s\-_]+/g,'');}).filter(function(t){return t.length>=2;});
+    L.forEach(function(d){seen[d.id]=1;});
+    if(toks.length)L=L.concat(FD.filter(function(d){
+      if(seen[d.id])return false;
+      if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))return false;
+      var hay=(d.name+' '+d.codes).toLowerCase().replace(/[\s\-_]+/g,'');
+      return toks.every(function(t){return hay.indexOf(t)>=0;});
+    }));
+  }
+  if(p.problem&&FD_CATS.some(function(c){return c.k===p.problem;})){
+    var L2=L.filter(function(d){return !!_fdGroup(d.fn).groups[p.problem];});if(L2.length)L=L2;
+  }
+  return{p:p,list:L.filter(function(d){return _mdIn(d,_md.tab,S);})};
+}
+function mdRender(noLog){
+  var ar=_sdAr(),tabs=document.getElementById('devTabs'),cnt=document.getElementById('devCount'),G=document.getElementById('devGrid');
+  if(!G||_md.mode!=='dev')return;
+  if(!FD){
+    tabs.innerHTML='';cnt.textContent='';G.className='';
+    G.innerHTML='<div class="md-state">⏳ '+(ar?'بحمّل قائمة الأجهزة...':'Loading the device list...')+'</div>';
+    _fdEnsure().then(function(F){
+      if(_md.mode!=='dev')return;
+      if(F){mdRender(noLog);return;}
+      G.innerHTML='<div class="md-state">'+(ar?'مقدرتش أحمّل قائمة الأجهزة دلوقتي.':'Couldn\'t load the device list right now.')+' <button type="button" class="md-retry" onclick="mdRender()">'+(ar?'حاول تاني':'Retry')+'</button></div>';
+    });
+    return;
+  }
+  var S=_mdStats(),q=document.getElementById('searchInput').value.trim(),t=_md.tab,num=function(n){return n.toLocaleString('en-US');};
+  var row=['all'].concat(S.top,['_other']);if(row.indexOf(t)<0)row.push(t);
+  tabs.innerHTML=row.map(function(x){
+    var n=x==='all'?FD.length:x==='_other'?S.rest.reduce(function(s,b){return s+S.cnt[b];},S.junk):x==='_misc'?S.junk:(S.cnt[x]||0);
+    return '<button type="button" role="tab" class="cat-tab'+(x===t?' active':'')+'" aria-selected="'+(x===t)+'" data-t="'+_esc(x)+'" onclick="mdTab(this.dataset.t)">'+_esc(_mdTabLabel(x,ar))+'<small>'+num(n)+'</small></button>';
+  }).join('');
+  if(!q&&(t==='all'||t==='_other')){
+    var bs=t==='all'?S.top:S.rest;
+    cnt.textContent=t==='all'?(ar?num(FD.length)+' جهاز مدعوم من '+S.brands.length+' ماركة':num(FD.length)+' supported phones from '+S.brands.length+' brands'):(ar?S.rest.length+' ماركة تانية':S.rest.length+' more brands');
+    var tile=function(key,b,label,sub){return '<button type="button" class="md-brand" data-t="'+_esc(key)+'" onclick="mdTab(this.dataset.t,1)">'+_mdMono(b)+'<b>'+_esc(label)+'</b><small>'+sub+'</small></button>';};
+    G.className='md-bgrid';
+    G.innerHTML=bs.map(function(b){return tile(b,b,b,num(S.cnt[b])+(ar?' جهاز':' phones'));}).join('')
+      +(t==='all'?tile('_other','',ar?'ماركات تانية':'Other brands',S.rest.length+(ar?' ماركة':' brands'))
+        :(S.junk?tile('_misc','',ar?'غير محددة':'Unlisted',num(S.junk)+(ar?' جهاز':' phones')):''));
+    return;
+  }
+  var L,p=null;
+  if(q){var f=_mdFind(q,S);L=f.list;p=f.p;}
+  else L=FD.filter(function(d){return _mdIn(d,t,S);}).sort(function(a,b){return a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'});});
+  var scope=t==='all'?'':_mdTabLabel(t,ar);
+  if(q&&!L.length){
+    cnt.textContent='';G.className='';
+    G.innerHTML=_sdHtml({q:q,p:p},[],ar)+(t!=='all'?'<button type="button" class="md-more" data-t="all" onclick="mdTab(this.dataset.t)">'+(ar?'🔍 دوّر في كل الماركات':'🔍 Search all brands')+'</button>':'');
+  }else{
+    cnt.textContent=q?(ar?num(L.length)+' نتيجة'+(scope?' في '+scope:''):num(L.length)+' result'+(L.length===1?'':'s')+(scope?' in '+scope:''))
+                    :(ar?num(L.length)+' جهاز — '+scope:num(L.length)+' phones — '+scope);
+    G.className='md-dgrid';
+    var strip=t!=='all'&&t!=='_other'&&t!=='_misc';
+    G.innerHTML=L.slice(0,_md.shown).map(function(d){return _mdBox(d,ar,strip);}).join('')
+      +(L.length>_md.shown?'<button type="button" class="md-more" onclick="mdMore()">'+(ar?'عرض المزيد ('+num(L.length-_md.shown)+')':'Show more ('+num(L.length-_md.shown)+')')+'</button>':'');
+  }
+  if(q&&!noLog){
+    var n=L.length,one=n===1?L[0].id:null;
+    _md.logT=setTimeout(function(){
+      var q2=document.getElementById('searchInput').value.trim();
+      if(_md.mode!=='dev'||q2!==q||_md.logged===q.toLowerCase())return;
+      _md.logged=q.toLowerCase();
+      _fdLog({query:q,brand:p.brand,problem:p.problem,matched:n,device_id:one});
+    },1500);
+  }
+}
+// ---- full device card (sheet) ----
+var _dvCur=null;
+function _dvConn(fam,ar){return {MediaTek:'BROM / Preloader',Qualcomm:'EDL 9008',Unisoc:'SPD Boot',Kirin:ar?'بالملفات (File)':'File-based',Exynos:'Download (Odin) / ADB',Apple:'Ramdisk'}[fam]||'';}
+function _dvFill(d){
+  var ar=_sdAr(),g=_fdGroup(d.fn),b=_mdBrand(d),codes=_mdCodes(d),conn=_dvConn(d.fam,ar);
+  var n=d.fn.filter(function(f){return !FD_MODE_RE.test(f);}).length;
+  var wa='https://wa.me/201060121682?text='+encodeURIComponent((ar?'السلام عليكم، عايز أستفسر عن جهاز: ':'Hi, I have a question about this phone: ')+d.name+(codes.length?' ('+codes[0]+')':''));
+  var cell=function(ic,l,v,wide){return v?'<div class="dv-i'+(wide?' wide':'')+'"><span>'+ic+' '+l+'</span><b dir="ltr">'+v+'</b></div>':'';};
+  var h='<div class="dv-head">'+_mdMono(b,'lg')+'<div class="dv-ht"><span class="sd-ok">✓ '+(ar?'مدعوم على UnlockTool':'Supported by UnlockTool')+'</span><h3 id="dvName" dir="ltr">'+_esc(d.name)+'</h3>'+(b?'<small>'+_esc(b)+'</small>':'')+'</div></div>';
+  h+='<div class="dv-info">'
+    +cell('🔢',ar?'كود الموديل':'Model code',codes.map(_esc).join(' · '),1)
+    +cell('🧠',ar?'المعالج':'Chipset',_esc(d.chip||''),0)
+    +cell('🏷',ar?'نوع المعالج':'Platform',d.fam&&d.fam!=='Other'?_esc(d.fam):'',0)
+    +cell('🔌',ar?'وضع التوصيل':'Connection mode',_esc(conn),0)
+    +cell('🛠',ar?'عدد الوظائف':'Functions',String(n),0)
+    +'</div>';
+  h+='<div class="sd-fns dv-fns">'+_sdFnChips(d,null,ar)+'</div>';
+  h+='<div class="sd-det dv-det">'+_sdDetHtml(d,g,ar)+'</div>';
+  document.getElementById('dvBody').innerHTML=h;
+  document.getElementById('dvActs').innerHTML='<button type="button" class="sd-btn main" onclick="dvOrder()">🛒 '+(ar?'اطلب UnlockTool':'Order UnlockTool')+'</button><a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a>';
+  var x=document.querySelector('#devSheet .dv-x');if(x)x.setAttribute('aria-label',ar?'إغلاق':'Close');
+}
+function openDevice(id){
+  if(!FD)return;
+  var d=FD.find(function(x){return x.id===id;});if(!d)return;
+  _dvCur=d;_sdSel=d;_dvFill(d);
+  var ov=document.getElementById('devSheet');
+  ov.classList.add('on');document.body.style.overflow='hidden';
+  document.getElementById('dvBody').scrollTop=0;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  var q=document.getElementById('searchInput').value.trim();
+  if(q)_fdLog({query:q,brand:d.brand,problem:_fdParse(q).problem,matched:1,device_id:d.id});
+}
+function closeDevice(){
+  var ov=document.getElementById('devSheet');if(!ov||!ov.classList.contains('on'))return;
+  ov.classList.remove('on');document.body.style.overflow='';
+}
+function dvOrder(){
+  closeDevice();
+  // let the Back-button history settle before the order popup adds its own entry
+  var wait=(typeof _navBusy!=='undefined'&&_navBusy)||Promise.resolve();
+  wait.then(function(){sdOrder();});
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('devSheet')?.classList.contains('on'))closeDevice();});
+
 // ---- SMART SEARCH: the main search box also checks phone models against finder_devices ----
 // Tool names keep filtering the grid; a model / brand+problem query shows a device panel under the box.
-var _sdReady=false,_sdT=null,_sdLogT=null,_sdLogged='',_sdSel=null,_sdTyT=null,_sdTyStop=false,_sdTyI=0,_sdTyC=0,_sdTyDel=false,_sdCount=0;
+var _sdReady=false,_sdT=null,_sdLogT=null,_sdLogged='',_sdSel=null;
 function _sdAr(){return currentLang!=='en';}
-function _sdEx(){return _sdAr()?['Samsung A02s','ريدمي نوت 12','CPH2565','Oppo A16']:['Samsung A02s','Redmi Note 12','CPH2565','Oppo A16'];}
-function _sdChipsEx(){return _sdAr()?['Samsung A02s','ريدمي نوت 12','Oppo A16','Infinix Hot 30']:['Samsung A02s','Redmi Note 12','Oppo A16','Infinix Hot 30'];}
 function _sdCalm(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function sdApplyLang(){
-  var ar=_sdAr(),t=document.getElementById('sdTitle'),c=document.getElementById('sdChips'),i=document.getElementById('searchInput');
-  if(!t||!c||!i)return;
-  t.innerHTML='<span aria-hidden="true">📱</span> <b>'+(ar?'جهازك مدعوم؟':'Is your phone supported?')+'</b> <span class="sd-title-sub">'+(ar?'اكتب الموديل وهنقولك فوراً':'Type the model and we\'ll tell you instantly')+'</span>';
-  c.innerHTML='<span class="sd-chips-lbl">'+(ar?'جرّب:':'Try:')+'</span>'+_sdChipsEx().map(function(x){return '<button type="button" class="sd-chip" onclick="sdTry(this.textContent)">'+_esc(x)+'</button>';}).join('');
-  i.setAttribute('aria-label',ar?'ابحث عن أداة أو موديل جهازك':'Search a tool or your phone model');
+  var ar=_sdAr(),i=document.getElementById('searchInput');if(!i)return;
   var x=document.querySelector('.sd-search-x');if(x)x.setAttribute('aria-label',ar?'مسح':'Clear');
-  _sdBadge();
-  _sdTyI=0;_sdTyC=0;_sdTyDel=false;
-  if(document.activeElement===i)i.placeholder=ar?'مثال: Samsung A02s أو SM-A025F':'e.g. Samsung A02s or SM-A025F';
-  else _sdTypeStart();
-  if(i.value.trim())sdInput(true);
-}
-// animated placeholder: types real examples, stops while the box is focused or filled
-function _sdTypeStart(){
-  var i=document.getElementById('searchInput');if(!i)return;
-  clearTimeout(_sdTyT);
-  var pre=_sdAr()?'مثلاً: ':'e.g. ';
-  if(_sdCalm()){i.placeholder=pre+_sdEx()[0];return;}
-  _sdTyStop=false;
-  (function tick(){
-    if(_sdTyStop)return;
-    if(document.hidden||i.value){_sdTyT=setTimeout(tick,800);return;}
-    var ex=_sdEx(),w=Array.from(ex[_sdTyI%ex.length]);
-    if(!_sdTyDel){_sdTyC++;i.placeholder=pre+w.slice(0,_sdTyC).join('');if(_sdTyC>=w.length){_sdTyDel=true;_sdTyT=setTimeout(tick,1700);return;}_sdTyT=setTimeout(tick,85);return;}
-    _sdTyC--;i.placeholder=pre+w.slice(0,Math.max(_sdTyC,0)).join('');
-    if(_sdTyC<=0){_sdTyDel=false;_sdTyI++;_sdTyT=setTimeout(tick,350);return;}
-    _sdTyT=setTimeout(tick,35);
-  })();
-}
-function _sdBadge(){
-  var b=document.getElementById('sdBadge');if(!b)return;
-  var n=_sdCount||(FD?FD.length:0);
-  if(!n){b.hidden=true;return;}
-  b.textContent='✓ '+n.toLocaleString('en-US')+(_sdAr()?' جهاز':' phones');b.hidden=false;
-}
-function _sdLoadCount(){
-  try{var c=JSON.parse(localStorage.getItem(FINDER_CACHE)||'null');if(c&&c.rows&&c.rows.length){_sdCount=c.rows.length;_sdBadge();return;}}catch(e){}
-  fetch(SB_URL+'/rest/v1/finder_devices?select=id&active=eq.true&limit=1',{headers:{apikey:SB_KEY,Prefer:'count=exact'}})
-    .then(function(r){var m=/\/(\d+)$/.exec(r.headers.get('content-range')||'');if(m){_sdCount=+m[1];_sdBadge();}}).catch(function(){});
-}
-function sdTry(q){
-  var i=document.getElementById('searchInput');if(!i)return;
-  i.value=q;filterTools();sdInput(true,true);
-  var w=document.getElementById('searchWrap');if(w)w.classList.add('has');
+  mdApplyLang();
+  if(_md.mode!=='dev'&&i.value.trim())sdInput(true,true);
 }
 function sdInput(now,noLog){
   var i=document.getElementById('searchInput'),w=document.getElementById('searchWrap');
@@ -2565,7 +2745,6 @@ function _sdRender(noLog){
     el.innerHTML='<div class="sd-panel sd-loading">⏳ '+(ar?'بدوّر في قائمة الأجهزة...':'Searching the device list...')+'</div>';
     _fdEnsure().then(function(F){
       if(!F){el.innerHTML='<div class="sd-panel">'+(ar?'مقدرتش أحمّل قائمة الأجهزة دلوقتي، جرّب تاني بعد شوية.':'Couldn\'t load the device list right now, try again shortly.')+'</div>';return;}
-      _sdCount=F.length;_sdBadge();
       var Q2=_sdQuery();if(Q2&&Q2.q===Q.q)_sdRender(noLog);
     });
     return;
@@ -2664,6 +2843,7 @@ function sdDetails(){
     setTimeout(function(){var r=det.getBoundingClientRect();if(r.top<90||r.top>innerHeight-140)window.scrollBy({top:r.top-110,behavior:'smooth'});},60);
   }
 }
+function _sdQAny(){var q=document.getElementById('searchInput').value.trim();return q.length>=2?{q:q,p:_fdParse(q)}:null;}
 function sdNotify(){
   var f=document.getElementById('sdNotify'),b=document.getElementById('sdNotifyBtn');if(!f)return;
   f.hidden=false;if(b)b.hidden=true;
@@ -2671,7 +2851,7 @@ function sdNotify(){
 }
 function sdNotifySubmit(e){
   if(e)e.preventDefault();
-  var Q=_sdQuery(),ar=_sdAr(),i=document.getElementById('sdPhone'),msg=document.getElementById('sdNotifyMsg');if(!Q||!i)return false;
+  var Q=_sdQuery()||_sdQAny(),ar=_sdAr(),i=document.getElementById('sdPhone'),msg=document.getElementById('sdNotifyMsg');if(!Q||!i)return false;
   var ph=_fdPhone(i.value);
   if(!ph){msg.className='sd-notify-msg bad';msg.textContent=ar?'الرقم مش صح — اكتبه 11 رقم يبدأ بـ 01':'Invalid number — include your country code';i.focus();return false;}
   _fdLog({query:Q.q,brand:Q.p.brand,problem:Q.p.problem,matched:0,phone:ph});
@@ -2680,11 +2860,9 @@ function sdNotifySubmit(e){
 }
 (function _sdInit(){
   var i=document.getElementById('searchInput'),w=document.getElementById('searchWrap');if(!i||!w)return;
-  i.addEventListener('focus',function(){_sdTyStop=true;clearTimeout(_sdTyT);i.placeholder=_sdAr()?'مثال: Samsung A02s أو SM-A025F':'e.g. Samsung A02s or SM-A025F';_fdEnsure();});
-  i.addEventListener('blur',function(){if(!i.value){_sdTyI=0;_sdTyC=0;_sdTyDel=false;_sdTypeStart();}});
+  i.addEventListener('focus',function(){_fdEnsure();});
   _sdReady=true;
   sdApplyLang();
-  _sdLoadCount();
   // one soft glow on the box once the intro is gone (once per visit)
   var seen=false;try{seen=!!sessionStorage.getItem('alalmie_sd_glow');}catch(e){}
   if(!seen&&!_sdCalm()){
@@ -3168,7 +3346,8 @@ const LAYERS=[
   {name:'wa', isOpen:()=>document.querySelector('.wa-fab')?.classList.contains('is-open'), close:()=>_origLayer.closeWaMenu()},
   {name:'help', isOpen:()=>document.getElementById('helpOverlay')?.classList.contains('on'), close:()=>_origLayer.closeHelp()},
   {name:'offers', isOpen:()=>document.getElementById('offersPage')?.classList.contains('on'), close:()=>_origLayer.closeOffers()},
-  {name:'account', isOpen:()=>document.getElementById('accountOverlay')?.classList.contains('on'), close:()=>_origLayer.closeAccount()}
+  {name:'account', isOpen:()=>document.getElementById('accountOverlay')?.classList.contains('on'), close:()=>_origLayer.closeAccount()},
+  {name:'device', isOpen:()=>document.getElementById('devSheet')?.classList.contains('on'), close:()=>_origLayer.closeDevice()}
 ];
 const _origLayer={};
 let _layerFromPop=false,_ignorePop=0,_navBusy=null,_navBusyRes=null,_guardOn=false,_exitArmed=false;
@@ -3250,6 +3429,7 @@ document.addEventListener('pointerdown',_armGuard,true);
   wrapOpen('openHelp','help');               wrapClose('closeHelp','help');
   wrapOpen('openOffers','offers');           wrapClose('closeOffers','offers');
   wrapOpen('openAccount','account');         wrapClose('closeAccount','account');
+  wrapOpen('openDevice','device',()=>document.getElementById('devSheet')?.classList.contains('on')); wrapClose('closeDevice','device');
   // account steps (home -> sign in -> register / track ...)
   const sam=window.showAccountMode;_origLayer.showAccountMode=sam;
   window.showAccountMode=function(mode){
