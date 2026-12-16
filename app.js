@@ -1881,8 +1881,8 @@ function botSend(e){
     var result;
     if(!botLang){
       var norm=text.replace(/[^\w؀-ۿ\s]/g,'').trim().toLowerCase();
-      if(/عربي|عربى/.test(norm)){botLang='ar';result=_botWelcomeAfterLang();_updateBotUI();}
-      else if(/english|انجليزي|انجلش|eng/.test(norm)){botLang='en';result=_botWelcomeAfterLang();_updateBotUI();}
+      if(/عربي|عربى/.test(norm)){botLang='ar';result=_fdAfterLang();_updateBotUI();}
+      else if(/english|انجليزي|انجلش|eng/.test(norm)){botLang='en';result=_fdAfterLang();_updateBotUI();}
       else{result={text:'اضغط "عربي 🇪🇬" أو "English 🇬🇧" الأول 😊\nPlease pick "عربي 🇪🇬" or "English 🇬🇧" first.',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};}
     }else if(botOrder&&botOrder.step!=='done'){
       if(botOrder.step==='tool'){var op=_fdParse(text);if(op.modelish){botOrder=null;_fdReply(_fdAnswer(text,op,false),text);return;}}
@@ -2479,7 +2479,78 @@ function _fdHandle(text){
   }
   return null;
 }
+// ---- FINDER TEASER: animated bubble above the help button ----
+// Once per visit, ~4s after the page is idle; dismissed or bot opened => hidden for 24h.
+const FD_TZ_OFF='alalmie_fd_teaser_off',FD_TZ_SEEN='alalmie_fd_teaser_seen';
+let _fdTzTimers=[],_fdTzTick=null,_fdPendingFinder=false;
+function _fdTzBlocked(){
+  var h=document.getElementById('helpOverlay'),ib=document.getElementById('installBanner');
+  return (ib&&getComputedStyle(ib).display!=='none')||document.body.classList.contains('intro-on')||document.body.style.overflow==='hidden'||(h&&h.classList.contains('on'))||document.hidden;
+}
+function _fdTzAllowed(){
+  try{if(sessionStorage.getItem(FD_TZ_SEEN))return false;return Date.now()-(+localStorage.getItem(FD_TZ_OFF)||0)>864e5;}catch(e){return false;}
+}
+function _fdAfterLang(){
+  if(_fdPendingFinder){_fdPendingFinder=false;return _fdStartResult();}
+  return _botWelcomeAfterLang();
+}
+function fdTeaserHide(off){
+  _fdTzTimers.forEach(clearTimeout);_fdTzTimers=[];
+  if(_fdTzTick){clearInterval(_fdTzTick);_fdTzTick=null;}
+  if(off){try{localStorage.setItem(FD_TZ_OFF,String(Date.now()));}catch(e){}}
+  var b=document.querySelector('.store-nav-help');if(b)b.classList.remove('fd-pulse');
+  var el=document.getElementById('fdTeaser');if(!el)return;
+  el.id='';el.classList.remove('show');el.classList.add('out');
+  setTimeout(function(){el.remove();},320);
+}
+function fdTeaserOpen(){
+  fdTeaserHide(true);
+  if(botLang){
+    openHelp();
+    chatMsgs.push({role:'user',text:botLang==='ar'?'🔍 بدور على أداة لجهازي':'🔍 Find a tool for my phone',time:new Date()});
+    finderStart(false);
+  }else{_fdPendingFinder=true;openHelp();}
+}
+function _fdTzShow(){
+  if(document.getElementById('fdTeaser')||!_fdTzAllowed())return;
+  var nav=document.querySelector('.store-bottom-nav'),btn=document.querySelector('.store-nav-help');
+  if(!nav||!btn||!btn.offsetWidth)return;
+  try{sessionStorage.setItem(FD_TZ_SEEN,'1');}catch(e){}
+  var ar=currentLang!=='en',txt=ar?'جهازك مدعوم ولا لأ؟ 📱':'Is your phone supported? 📱';
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var el=document.createElement('div');
+  el.id='fdTeaser';el.className='fd-teaser'+(calm?' calm':'');el.dir=ar?'rtl':'ltr';
+  el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',txt);
+  el.innerHTML='<span class="fdt-av" aria-hidden="true">🤖</span><span class="fdt-txt" aria-hidden="true"><span class="fdt-ghost"></span><span class="fdt-typed"></span><span class="fdt-dots"><i></i><i></i><i></i></span></span><button class="fdt-x" type="button" aria-label="'+(ar?'إغلاق':'Close')+'">✕</button>';
+  el.querySelector('.fdt-ghost').textContent=txt;
+  el.style.setProperty('--ax',(btn.offsetLeft+btn.offsetWidth/2)+'px');
+  el.addEventListener('click',function(e){if(e.target.closest('.fdt-x')){e.stopPropagation();fdTeaserHide(true);return;}fdTeaserOpen();});
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fdTeaserOpen();}else if(e.key==='Escape')fdTeaserHide(true);});
+  nav.appendChild(el);
+  var typed=el.querySelector('.fdt-typed'),chars=Array.from(txt);
+  function later(f,ms){_fdTzTimers.push(setTimeout(f,ms));}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show');btn.classList.add('fd-pulse');});});
+  if(calm){typed.textContent=txt;el.classList.add('done');}
+  else{
+    el.classList.add('typing-dots');
+    later(function(){
+      el.classList.remove('typing-dots');el.classList.add('typing');
+      var i=0;(function step(){typed.textContent=chars.slice(0,++i).join('');if(i<chars.length)later(step,55);else{el.classList.remove('typing');el.classList.add('done');}})();
+    },1300);
+  }
+  later(function(){fdTeaserHide(false);},12000);
+  _fdTzTick=setInterval(function(){if(_fdTzBlocked())fdTeaserHide(false);},400);
+}
+(function _fdTzInit(){
+  if(!_fdTzAllowed())return;
+  var idle=0,t=setInterval(function(){
+    if(!_fdTzAllowed()){clearInterval(t);return;}
+    idle=_fdTzBlocked()?0:idle+250;
+    if(idle>=4000){clearInterval(t);_fdTzShow();}
+  },250);
+})();
 function openHelp(){
+  fdTeaserHide(true);
   document.getElementById('helpTitle').textContent='Alalmie Bot';
   _updateBotUI();
   if(!chatMsgs.length){var w=botLang?_botWelcomeAfterLang():_botLangPicker();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
@@ -2487,7 +2558,7 @@ function openHelp(){
   document.body.style.overflow='hidden';
   setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;},200);
 }
-function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
+function closeHelp(){_fdPendingFinder=false;document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
 async function loadOffers(){
   try{
     const r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,offer_usd,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,usd,usd_unit,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
