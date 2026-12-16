@@ -1271,3 +1271,22 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.sd-search.glow,.sd-panel{animation:none}}
 [dir=rtl] .sd-name,[dir=rtl] .sd-sub,[dir=rtl] .sd-row b,[dir=rtl] .sd-row small{text-align:right}
 [dir=ltr] .sd-name,[dir=ltr] .sd-sub,[dir=ltr] .sd-row b,[dir=ltr] .sd-row small{text-align:left}
+/* search card: inline details + notify (no bot) */
+.sd-det{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:8px}
+.sd-det[hidden]{display:none}
+.sd-det.sd-open{animation:sdDetIn .3s ease}
+@keyframes sdDetIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+[dir=rtl] .sd-det .fd-ops small{text-align:right}
+.sd-notify{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.sd-notify[hidden]{display:none}
+.sd-notify label{font-size:12.5px;color:var(--dim)}
+.sd-notify-row{display:flex;gap:8px}
+.sd-notify-row input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--bright);font-size:16px;font-family:inherit;outline:none}
+.sd-notify-row input:focus{border-color:#8b66ff}
+.sd-notify-row .sd-btn{flex:0 0 auto;min-width:84px}
+.sd-notify-msg{font-size:12px;min-height:0}
+.sd-notify-msg.bad{color:#ef4444}
+.sd-notify-done{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(0,200,83,.12);color:#22c55e;font-size:13px;font-weight:700}
+[data-theme=light] .sd-notify-row input{background:#fff}
+@media (prefers-reduced-motion:reduce){.sd-det.sd-open{animation:none}}
+.sd-btn[hidden]{display:none}
