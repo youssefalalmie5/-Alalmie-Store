@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alalmie-store-v32';
+const CACHE_NAME = 'alalmie-store-v33';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -1844,6 +1844,7 @@ function _chatRender(){
     var cls=m.role==='bot'?'chat-msg chat-msg-bot':'chat-msg chat-msg-user';
     var time=m.time.toLocaleTimeString(ar?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
     var txt=m.text;
+    if(m.html)return '<div class="'+cls+' chat-msg-wide">'+m.html+'<span class="chat-time">'+time+'</span></div>';
     if(txt==='_langpicker_'){
       return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Alalmie Bot 👋</div><div class="cw-sub">'+(ar?'مساعدك الشخصي في المتجر':'Your personal store assistant')+'</div></div><br>'+(ar?'اختار اللغة':'Choose your language')+':<div class="chat-lang-row"><button class="chat-lang-btn" onclick="chatQuick(\'عربي 🇪🇬\')"><span class="lang-flag">🇪🇬</span> عربي</button><button class="chat-lang-btn" onclick="chatQuick(\'English 🇬🇧\')"><span class="lang-flag">🇬🇧</span> English</button></div><span class="chat-time">'+time+'</span></div>';
     }
@@ -1884,6 +1885,7 @@ function botSend(e){
       else if(/english|انجليزي|انجلش|eng/.test(norm)){botLang='en';result=_botWelcomeAfterLang();_updateBotUI();}
       else{result={text:'اضغط "عربي 🇪🇬" أو "English 🇬🇧" الأول 😊\nPlease pick "عربي 🇪🇬" or "English 🇬🇧" first.',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};}
     }else if(botOrder&&botOrder.step!=='done'){
+      if(botOrder.step==='tool'){var op=_fdParse(text);if(op.modelish){botOrder=null;_fdReply(_fdAnswer(text,op,false),text);return;}}
       result=_botHandleOrderInput(text);
       if(!result)result=_botFallback();
       if(botOrder&&(botOrder.step==='sending_otp'||botOrder.step==='verifying_otp'||botOrder.step==='saving')){
@@ -1897,10 +1899,14 @@ function botSend(e){
         return;
       }
     }else{
+      var fr=_fdHandle(text);
+      if(!fr&&!botFinder){var fp=_fdParse(text);if(fp.modelish||(fp.brand&&(fp.problem||fp.q.length)))fr=_fdAnswer(text,fp,false);}
+      if(fr&&typeof fr.then==='function'){_fdReply(fr,text);return;}
       var normCheck=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
-      if(/عايز اطلب|عاوز اطلب|عاوز افعل|عايز افعل|عاوز اشتري|عايز اشتري|ابدا طلب|اطلب|طلب جديد|افعل|اشتري|اشترك|start.*order|new order|place order|order now|i want to order/.test(normCheck)){
+      if(fr){result=fr;}
+      else if(/عايز اطلب|عاوز اطلب|عاوز افعل|عايز افعل|عاوز اشتري|عايز اشتري|ابدا طلب|اطلب|طلب جديد|افعل|اشتري|اشترك|start.*order|new order|place order|order now|i want to order/.test(normCheck)){
         result=_botStartOrder();
-      }else if(/القائمة|main menu|الرئيسية/.test(normCheck)){
+      }else if(/القايمه|main menu|الرييسيه/.test(normCheck)){
         botOrder=null;result=_botWelcomeAfterLang();
       }else{
         result=botMatch(text);if(!result)result=_botFallback();
@@ -1915,11 +1921,12 @@ function _botLangPicker(){
   return{text:'_langpicker_',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};
 }
 function _botWelcomeAfterLang(){
+  botFinder=null;
   if(botLang==='en')return{text:'_welcome_en_',
-    qr_ar:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us'],
-    qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
+    qr_ar:['🔍 Find a tool for my phone','How to order?','Available tools','Payment methods','Track order','Offers','Contact us'],
+    qr_en:['🔍 Find a tool for my phone','How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
   return{text:'_welcome_ar_',
-    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
+    qr_ar:['🔍 بدور على أداة لجهازي','إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
     qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
 }
 function _botMenuHtml(ar){
@@ -1930,7 +1937,8 @@ function _botMenuHtml(ar){
     ['🛒','Start new order'],['🛠️','Available tools'],['💳','Payment methods'],['📦','Track order'],
     ['🔥','Offers'],['📞','Contact us'],['👤','Register'],['❓','Rental policy']
   ];
-  return '<div class="chat-menu">'+items.map(function(it){return '<div class="chat-menu-item" onclick="chatQuick(\''+it[1].replace(/'/g,"\\'")+'\')"><span class="cmi-ic">'+it[0]+'</span>'+it[1]+'</div>';}).join('')+'</div>';
+  var fd=ar?'🔍 بدور على أداة لجهازي':'🔍 Find a tool for my phone';
+  return '<div class="chat-menu"><div class="chat-menu-item cmi-finder" onclick="chatQuick(\''+fd+'\')"><span class="cmi-ic">📱</span><span><b>'+(ar?'جهازك مدعوم ولا لأ؟':'Is your phone supported?')+'</b><small>'+(ar?'اكتب الموديل والمشكلة وأنا أقولك الأداة والوظائف والطريقة':'Type the model and problem; I\'ll show the tool, functions and method')+'</small></span></div>'+items.map(function(it){return '<div class="chat-menu-item" onclick="chatQuick(\''+it[1].replace(/'/g,"\\'")+'\')"><span class="cmi-ic">'+it[0]+'</span>'+it[1]+'</div>';}).join('')+'</div>';
 }
 function _updateBotUI(){
   var ar=(botLang||currentLang)==='ar';
@@ -2058,7 +2066,7 @@ function _botHandleOrderInput(text){
   var norm=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
   if(/الغ|cancel|إلغاء|الغاء/.test(norm))return _botCancelOrder();
   if(/رجوع|back/.test(norm)){var b=_botOrderBack();if(b)return b;}
-  if(/القائمة|main menu|الرئيسية/.test(norm)){botOrder=null;return _botWelcomeAfterLang();}
+  if(/القايمه|main menu|الرييسيه/.test(norm)){botOrder=null;return _botWelcomeAfterLang();}
   if(botOrder.step==='tool'){
     for(var i=0;i<TOOLS.length;i++){if(norm.indexOf(TOOLS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickTool(i);}
     return{text:ar?'اختار أداة من القائمة أو اكتب رقمها 👆':'Pick a tool from the list or type its number 👆',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};
@@ -2133,6 +2141,343 @@ function _botOrderSummaryHtml(ar){
 function _botOrderDoneHtml(ar){
   if(!botOrder)return '';
   return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div><a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
+}
+// ---- DEVICE FINDER: is my phone supported? (finder_devices table) ----
+const FINDER_CACHE='alalmie_finder_v1',FINDER_TTL=12*3600*1000,FINDER_SRC_DATE='2 Sep 2026';
+let FD=null,_fdLoading=null,botFinder=null;
+function _fdBuild(rows){
+  return rows.map(function(r){
+    var nt=_fdTokens(r.name),ct=[];
+    String(r.model_codes||'').toLowerCase().split(/[|\/,;\s]+/).forEach(function(c){
+      c=c.replace(/[^a-z0-9]/g,'');if(c.length<2)return;ct.push(c);if(/^sm[a-z]\d/.test(c))ct.push(c.slice(2));
+    });
+    var set=new Set(nt.concat(ct,_fdTokens(r.brand)));
+    for(var i=0;i<nt.length-1;i++)set.add(nt[i]+nt[i+1]);
+    return{id:r.id,tool:r.tool_key,brand:r.brand,name:r.name,codes:r.model_codes||'',chip:r.chipset||'',fam:r.chipset_family||'Other',fn:r.functions||[],nt:nt,ct:ct,set:set,base:r.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()};
+  });
+}
+async function _fdFetchAll(){
+  var q=SB_URL+'/rest/v1/finder_devices?select=id,tool_key,brand,name,model_codes,chipset,chipset_family,functions&active=eq.true&order=id&limit=1000&offset=';
+  var get=function(o){return fetch(q+o,{headers:{apikey:SB_KEY}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});};
+  var pages=await Promise.all([0,1000,2000,3000].map(get)),rows=[].concat.apply([],pages),off=4000;
+  while(pages[pages.length-1].length===1000){pages=[await get(off)];rows=rows.concat(pages[0]);off+=1000;}
+  return rows;
+}
+function _fdEnsure(){
+  if(FD)return Promise.resolve(FD);
+  if(_fdLoading)return _fdLoading;
+  var cached=null;
+  try{var c=JSON.parse(localStorage.getItem(FINDER_CACHE)||'null');if(c&&c.rows&&c.rows.length)cached=c;}catch(e){}
+  var fresh=function(){return _fdFetchAll().then(function(rows){
+    if(rows.length){FD=_fdBuild(rows);try{localStorage.setItem(FINDER_CACHE,JSON.stringify({t:Date.now(),rows:rows}));}catch(e){}}
+    return FD;
+  });};
+  if(cached){
+    FD=_fdBuild(cached.rows);
+    if(Date.now()-(cached.t||0)>FINDER_TTL)fresh().catch(function(e){console.warn('finder refresh failed',e);});
+    return Promise.resolve(FD);
+  }
+  _fdLoading=fresh().catch(function(e){console.error('finder load failed',e);return null;}).finally(function(){_fdLoading=null;});
+  return _fdLoading;
+}
+const FD_ALIASES=[
+  ['سامسونج|سامسونغ|سمسونج|سامسونق|سامسنج','samsung'],['جالاكسي|جلاكسي|جالكسي|جلكسي|galaxy',''],
+  ['شاومي|شومي|شاوومي|اكسياومي','xiaomi'],['ريدمي|ردمي|رد مي|ريد مي','redmi'],['بوكو','poco'],
+  ['اوبو','oppo'],['فيفو','vivo'],['ريلمي|ريل مي','realme'],['تكنو|تيكنو','tecno'],
+  ['انفنكس|انفينكس|انفينيكس|انفنيكس','infinix'],['ايتل','itel'],['هواوي','huawei'],['هونر|هونور|اونر','honor'],
+  ['نوكيا','nokia'],['موتورولا','motorola'],['لينوفو','lenovo'],['ون بلس|وان بلس','oneplus'],
+  ['ايفون|ايفن|اي فون','iphone'],['ايباد|اي باد','ipad'],['ابل','apple'],
+  ['نوت','note'],['سبارك','spark'],['هوت','hot'],['كامون','camon'],['بوفا','pova'],['سمارت','smart'],
+  ['نوفا','nova'],['رينو','reno'],['برو','pro'],['ماكس','max'],['بلس','plus'],['لايت','lite'],['ميني','mini'],['الترا','ultra'],['برايم','prime']
+].map(function(a){return[new RegExp('(^|\\s)(?:ال|و|ب|لل)?(?:'+a[0]+')(?=\\s|$)','g'),'$1 '+a[1]+' '];});
+const FD_PROBLEMS=[
+  ['frp',/\bfrp\b|اف ار بي|اف ار بى|جوجل|google|gmail|جيميل|بايباس|bypass/g],
+  ['mi',/مي اكونت|مي كلاود|مي كلود|مي اكاونت|micloud|mi cloud|mi account|حساب شاومي|حساب مي/g],
+  ['apple',/icloud|ايكلاود|اي كلاود|passcode|باسكود|هالو|\bhello\b/g],
+  ['vendor',/oppo id|huawei id|hwid|hnid|flyme|vivo id|حساب اوبو|حساب هواوي|حساب فيفو/g],
+  ['reset',/فورمات|فرمته|فورمت|\bformat\b|factory|\breset\b|ريست|ضبط المصنع|باسورد|باسوورد|password|pattern|نمط|قفل الشاشه|screen ?lock|\bpin\b/g],
+  ['flash',/تفليش|فلاشه|فلاش|\bflash\b|سوفت|firmware|فيرموير|\brom\b|معلق|بوت لوب|bootloop|\bdead\b/g],
+  ['efs',/\befs\b|imei|ايمي|شبكه|network|baseband|بيز باند|سيريال|oeminfo/g],
+  ['bl',/بوتلودر|بوت لودر|bootloader|روت|\broot\b|twrp/g],
+  ['demo',/ديمو|\bdemo\b|\bmdm\b|تحديثات|\bota\b/g]
+];
+const FD_STOP=new Set(['the','my','phone','device','mobile','is','does','do','support','supported','supports','can','i','for','with','on','have','has','it','work','works','tool','unlocktool','unlock','model','and','or','to','in','of','what','about','check','find','please','pls','plz']);
+const FD_SERIES=new Set(['note','redmi','poco','spark','hot','camon','pova','pop','smart','nova','mate','reno','iphone','ipad','tab','zero','pixel']);
+const FD_BRANDS={samsung:'Samsung',xiaomi:'Xiaomi',redmi:'Xiaomi',poco:'Xiaomi',oppo:'Oppo',vivo:'Vivo',realme:'Realme',tecno:'Tecno',infinix:'Infinix',itel:'itel',huawei:'Huawei',honor:'Huawei',nokia:'Nokia',motorola:'Motorola',lenovo:'Lenovo',oneplus:'OnePlus',apple:'Apple',iphone:'Apple',ipad:'Apple',lg:'LG',zte:'ZTE',tcl:'TCL',asus:'ASUS',alcatel:'Alcatel',meizu:'Meizu',wiko:'Wiko',hisense:'Hisense',umidigi:'Umidigi',oukitel:'Oukitel',ulefone:'Ulefone',cubot:'Cubot'};
+function _fdTokens(s){
+  s=String(s||'').toLowerCase().replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);});
+  return s.replace(/[^a-z0-9+\s]/g,' ').split(/\s+/).filter(Boolean);
+}
+function _fdParse(text){
+  var s=' '+_normAr(String(text||'').toLowerCase()).replace(/[؟?!.,،:؛()\[\]{}"'`]/g,' ')+' ';
+  var problem=null;
+  FD_PROBLEMS.forEach(function(p){if(p[1].test(s)){if(!problem)problem=p[0];s=s.replace(p[1],' ');}p[1].lastIndex=0;});
+  FD_ALIASES.forEach(function(a){s=s.replace(a[0],a[1]);});
+  s=s.replace(/([a-z0-9])[-_]([a-z0-9])/gi,'$1$2');
+  var raw=_fdTokens(s),toks=[];
+  for(var i=0;i<raw.length;i++){
+    var t=raw[i],nx=raw[i+1]||'';
+    if(/^[a-z]$/.test(t)&&/^\d+[a-z]*$/.test(nx)){toks.push(t+nx);i++;continue;}
+    if(t==='sm'&&/^[a-z]\d/.test(nx)){toks.push(t+nx);i++;continue;}
+    toks.push(t);
+  }
+  toks=toks.filter(function(t){return !FD_STOP.has(t);});
+  var brand=null;toks.forEach(function(t){if(!brand&&FD_BRANDS[t])brand=FD_BRANDS[t];});
+  var q=toks.filter(function(t){return !(FD_BRANDS[t]&&['redmi','poco','honor','iphone','ipad'].indexOf(t)===-1);});
+  var modelish=q.some(function(t){return /[a-z]/.test(t)&&/\d/.test(t);})||q.some(function(t){return FD_SERIES.has(t);});
+  return{brand:brand,problem:problem,q:q,modelish:modelish};
+}
+function _fdTokMatch(d,t){
+  if(d.set.has(t))return true;
+  if(t.length>=4&&/\d/.test(t))for(var i=0;i<d.ct.length;i++)if(d.ct[i].indexOf(t)===0)return true;
+  return false;
+}
+function _fdSearch(p){
+  if(!FD||!p.q.length)return[];
+  var res=[];
+  for(var i=0;i<FD.length;i++){
+    var d=FD[i];
+    if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))continue;
+    var ok=true;for(var j=0;j<p.q.length;j++)if(!_fdTokMatch(d,p.q[j])){ok=false;break;}
+    if(ok){var bl=d.brand.toLowerCase(),bt=_fdTokens(d.base).filter(function(t){return t!==bl;});res.push({d:d,extra:Math.max(0,bt.length-p.q.length)+(d.name!==d.base?0.5:0)});}
+  }
+  res.sort(function(a,b){return a.extra-b.extra||a.d.id-b.d.id;});
+  return res.map(function(r){return r.d;});
+}
+function _fdLev(a,b){
+  if(Math.abs(a.length-b.length)>1)return 9;
+  var m=[],i,j;for(i=0;i<=a.length;i++){m[i]=[i];}for(j=0;j<=b.length;j++)m[0][j]=j;
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return m[a.length][b.length];
+}
+function _fdSuggest(p){
+  if(!FD)return[];
+  var key=p.q.filter(function(t){return /\d/.test(t);}).sort(function(a,b){return b.length-a.length;})[0];
+  if(!key||key.length<2)return[];
+  var seen={},out=[];
+  for(var i=0;i<FD.length&&out.length<6;i++){
+    var d=FD[i];
+    if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))continue;
+    if(seen[d.base])continue;
+    if(d.nt.some(function(t){return t!==key&&t[0]===key[0]&&_fdLev(t,key)<=1;})){seen[d.base]=1;out.push(d);}
+  }
+  return out;
+}
+const FD_CATS=[
+  {k:'frp',re:/frp/i,ar:'شيل حساب جوجل (FRP)',en:'Google account removal (FRP)'},
+  {k:'mi',re:/micloud|mi cloud/i,ar:'حساب Mi (Mi Cloud)',en:'Mi Account (Mi Cloud)'},
+  {k:'apple',re:/passcode|ramdisk|read account|hidden account|read ios|hw info/i,ar:'آيفون: باسكود / حساب / معلومات',en:'iPhone: passcode / account / info'},
+  {k:'vendor',re:/oppo id|hwid|hnid|huawei id|flyme|vinid|knox/i,ar:'حسابات الشركة (Oppo ID / Huawei ID ...)',en:'Vendor accounts (Oppo ID / Huawei ID ...)'},
+  {k:'reset',re:/factory reset|safe format|privacy password/i,ar:'فورمات / ضبط المصنع (Factory Reset)',en:'Factory reset / format'},
+  {k:'flash',re:/auth flash|testpoint flash|firmware|samsung odin|fix dl|repair mtk boot|file eu/i,ar:'تفليش وإصلاح السوفت',en:'Flashing / software repair'},
+  {k:'efs',re:/efs|oeminfo|oem info|baseband|network|nv data|simlock|sim unlock|wifi/i,ar:'EFS / IMEI / الشبكة',en:'EFS / IMEI / network'},
+  {k:'bl',re:/bootloader|twrp|engroot|switchslot/i,ar:'بوتلودر وروت',en:'Bootloader / root'},
+  {k:'demo',re:/demo|disable ota|enable adb/i,ar:'ديمو والتحديثات و ADB',en:'Demo / OTA / ADB'}
+];
+const FD_MODE_RE=/^(mtk preloader|mtk bypass|mtk meta|mtk force brom|customda|testpoint|skip pbl|no read ack|beta test|please call me|pwnd required)$/i;
+function _fdGroup(fns){
+  var groups={},modes=[],other=[];
+  fns.forEach(function(f){
+    if(FD_MODE_RE.test(f)){modes.push(f);return;}
+    for(var i=0;i<FD_CATS.length;i++)if(FD_CATS[i].re.test(f)){(groups[FD_CATS[i].k]=groups[FD_CATS[i].k]||[]).push(f);return;}
+    other.push(f);
+  });
+  return{groups:groups,modes:modes,other:other};
+}
+function _fdMethod(d,g,ar){
+  var has=function(re){return d.fn.some(function(f){return re.test(f);});},L=[];
+  if(d.fam==='MediaTek'){
+    L.push(ar?'معالج MediaTek — الشغل بوضع BROM / Preloader: اقفل الجهاز خالص، ودوس زراير الصوت ووصّل الكابل. في أغلب الأجهزة بتدوس Vol+ و Vol- مع بعض.':'MediaTek: works in BROM / Preloader mode. Power the phone off, hold the volume keys (Vol+ and Vol- together on most models) and plug the cable.');
+    if(has(/mtk bypass/i))L.push(ar?'الجهاز عليه حماية، والأداة بتعدّيها بـ MTK Bypass.':'The device is protected; the tool uses MTK Bypass.');
+    if(has(/customda/i))L.push(ar?'الأداة بتستخدم Custom DA للجهاز ده.':'Uses a Custom DA.');
+    if(has(/mtk meta/i))L.push(ar?'وكمان بيدعم وضع META.':'META mode is also supported.');
+  }else if(d.fam==='Qualcomm'){
+    L.push(ar?'معالج Qualcomm — الشغل بوضع EDL 9008.':'Qualcomm: works in EDL mode (Qualcomm 9008).');
+    if(has(/auth flash/i))L.push(ar?'متاح Auth Flash، وده للأجهزة اللي الـ EDL فيها محتاج تصريح Auth.':'Auth Flash is available for devices whose EDL needs authorization.');
+    if(has(/testpoint/i))L.push(ar?'ممكن الجهاز يحتاج Testpoint عشان يدخل EDL.':'May need a testpoint to enter EDL.');
+  }else if(d.fam==='Unisoc'){
+    L.push(ar?'معالج Unisoc / Spreadtrum — الشغل بوضع SPD Boot: اقفل الجهاز، ودوس زرار البوت ووصّل الكابل. زرار البوت بيكون واحد من زراير الصوت حسب الموديل.':'Unisoc / Spreadtrum: works in SPD boot mode. Power off, hold the boot key (a volume key, depends on the model) and plug the cable.');
+  }else if(d.fam==='Kirin'){
+    L.push(ar?'معالج Huawei Kirin — العمليات هنا بالملفات: Firmware و File Remove FRP.':'Huawei Kirin: file-based operations (Firmware / File Remove FRP).');
+    if(has(/testpoint/i))L.push(ar?'الجهاز ده محتاج Testpoint في وظايف التفليش.':'This device needs a testpoint for flashing functions.');
+  }else if(d.fam==='Exynos'){
+    L.push(ar?'معالج Samsung Exynos — العمليات المتاحة بتتم من وضع Download أو Odin أو ADB حسب الوظيفة.':'Samsung Exynos: available operations run from Download (Odin) mode or ADB, depending on the function.');
+  }else if(d.fam==='Apple'){
+    L.push(has(/pwnd/i)?(ar?'أجهزة Apple A12 / A13 — الشغل بـ Boot Ramdisk، ومحتاج جهاز PWND وهو USBLiter8 بـ RP2350 USB-A، مع ملف الـ ramdisk المناسب.':'Apple A12 / A13: boot ramdisk. Requires a PWND device (USBLiter8 with RP2350 USB-A) plus the matching ramdisk file.'):(ar?'أجهزة Apple — الشغل بـ Ramdisk Bypass.':'Apple: Ramdisk Bypass.'));
+  }
+  if(d.brand==='Samsung'&&d.fam!=='Exynos'&&has(/samsung odin/i))L.push(ar?'وكمان بيدعم وضع Download بالـ Odin.':'Download (Odin) mode is also supported.');
+  return L;
+}
+function _fdCardHtml(d,problem,ar){
+  var g=_fdGroup(d.fn),h='<div class="fd-card">';
+  h+='<div class="fd-ok">✅ '+(ar?'مدعوم على UnlockTool':'Supported by UnlockTool')+'</div><div class="fd-name">'+_esc(d.name)+'</div>';
+  h+='<div class="fd-meta">';
+  if(d.codes)h+='<div><span>📱 '+(ar?'الكود':'Model')+'</span><b dir="ltr">'+_esc(d.codes)+'</b></div>';
+  if(d.chip)h+='<div><span>⚙️ '+(ar?'المعالج':'Chipset')+'</span><b dir="ltr">'+_esc(d.chip)+(d.fam&&d.fam!=='Other'&&d.chip.toLowerCase().indexOf(d.fam.toLowerCase())===-1?' · '+_esc(d.fam):'')+'</b></div>';
+  h+='</div>';
+  if(problem){
+    var cat=FD_CATS.find(function(c){return c.k===problem;}),fs=g.groups[problem]||[];
+    var label=cat?(ar?cat.ar:cat.en):problem;
+    h+=fs.length?'<div class="fd-ask yes">✅ '+_esc(label)+': '+(ar?'متاح':'available')+' <small dir="ltr">'+_esc(fs.join(' · '))+'</small></div>'
+                :'<div class="fd-ask no">❌ '+_esc(label)+': '+(ar?'مش ضمن الوظائف المتاحة للجهاز ده على UnlockTool':'not among this device\'s functions on UnlockTool')+'</div>';
+  }
+  h+='<div class="fd-sec">🛠 '+(ar?'كل الوظائف المتاحة للجهاز':'All functions for this device')+'</div><ul class="fd-ops">';
+  FD_CATS.forEach(function(c){if(g.groups[c.k])h+='<li><span>'+_esc(ar?c.ar:c.en)+'</span><small dir="ltr">'+_esc(g.groups[c.k].join(' · '))+'</small></li>';});
+  if(g.other.length)h+='<li><span>'+(ar?'وظائف تانية':'Other')+'</span><small dir="ltr">'+_esc(g.other.join(' · '))+'</small></li>';
+  h+='</ul>';
+  var m=_fdMethod(d,g,ar);
+  if(m.length||g.modes.length){
+    h+='<div class="fd-sec">🔌 '+(ar?'الطريقة':'Method')+'</div><div class="fd-method">'+m.map(function(x){return '<p>'+_esc(x)+'</p>';}).join('');
+    if(g.modes.length)h+='<div class="fd-tags" dir="ltr">'+g.modes.map(function(x){return '<span>'+_esc(x)+'</span>';}).join('')+'</div>';
+    h+='</div>';
+  }
+  h+='<div class="fd-note">⚠️ '+(ar?'الوظائف بتختلف حسب إصدار السوفت والـ security patch. إحنا بنأجرلك الأداة، ونجاح العملية على الجهاز مسؤولية الفني.':'Functions vary with firmware and security patch. We rent you the tool; the result on the phone is the technician\'s responsibility.')+'<br><small>'+(ar?'المصدر: قائمة أجهزة UnlockTool — تحديث ':'Source: UnlockTool supported list — updated ')+FINDER_SRC_DATE+'</small></div>';
+  h+='<div class="fd-actions"><button type="button" class="fd-btn fd-btn-main" onclick="finderOrder()">🛒 '+(ar?'اطلب UnlockTool':'Order UnlockTool')+'</button><button type="button" class="fd-btn" onclick="finderStart(true)">🔍 '+(ar?'جهاز تاني':'Another device')+'</button></div>';
+  return h+'</div>';
+}
+function _fdPickHtml(items,title,ar,kind){
+  return '<div class="bot-order-title">'+_esc(title)+'</div><div class="fd-pick">'+items.map(function(it,i){
+    return '<button type="button" class="fd-pick-item" onclick="finderPick(\''+kind+'\','+i+')"><b>'+_esc(it.label)+'</b>'+(it.sub?'<small dir="ltr">'+_esc(it.sub)+'</small>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function _fdLog(o){
+  try{
+    fetch(SB_URL+'/rest/v1/finder_searches',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({lang:(botLang||currentLang)==='en'?'en':'ar',query:String(o.query||'').trim().slice(0,200)||'-',brand:o.brand||null,problem:o.problem||null,matched_count:o.matched||0,device_id:o.device_id||null,notify_phone:o.phone||null})}).catch(function(){});
+  }catch(e){}
+}
+const FD_QR_AR=['🔍 جهاز تاني','القائمة الرئيسية'],FD_QR_EN=['🔍 Another device','Main menu'];
+function _fdShowDevices(list,p,ar){
+  var groups=[],byBase={};
+  list.forEach(function(d){if(!byBase[d.base]){byBase[d.base]=[];groups.push(d.base);}byBase[d.base].push(d);});
+  if(groups.length===1){
+    var rows=byBase[groups[0]];
+    if(rows.length===1){botFinder={step:'done',last:p};return{html:_fdCardHtml(rows[0],p.problem,ar),qr_ar:FD_QR_AR,qr_en:FD_QR_EN};}
+    botFinder={step:'pick',kind:'row',items:rows,last:p};
+    return{html:_fdPickHtml(rows.map(function(d){return{label:d.name,sub:[d.codes,d.chip].filter(Boolean).join(' · ')};}),(ar?'لقيت '+rows.length+' إصدارات من '+groups[0]+'، اختار اللي معاك (بص على الكود ورا الجهاز أو في الإعدادات):':'Found '+rows.length+' versions of '+groups[0]+'. Pick yours (check the model code in Settings or on the back):'),ar,'row'),qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
+  }
+  var shown=groups.slice(0,10);
+  botFinder={step:'pick',kind:'group',items:shown.map(function(b){return byBase[b];}),last:p};
+  var title=ar?(groups.length>10?'لقيت أجهزة كتير ('+groups.length+'). دي أقرب 10، ولو جهازك مش فيهم اكتب الموديل بالتفصيل أو الكود:':'لقيت '+groups.length+' أجهزة، تقصد أنهي واحد؟'):(groups.length>10?'Many matches ('+groups.length+'). Here are the closest 10; if yours isn\'t here, type the full model or code:':'Found '+groups.length+' devices. Which one?');
+  return{html:_fdPickHtml(shown.map(function(b){var r=byBase[b];return{label:b,sub:r.length>1?(ar?r.length+' إصدارات':r.length+' versions'):[r[0].codes,r[0].chip].filter(Boolean).join(' · ')};}),title,ar,'group'),qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
+}
+function _fdNoResult(p,query,ar){
+  var sug=_fdSuggest(p);
+  botFinder={step:'none',last:p,query:query};
+  var h='<div class="fd-card fd-none"><div class="fd-name">😕 '+(ar?'الجهاز ده مش لاقيه في قائمة UnlockTool':'I couldn\'t find this device in the UnlockTool list')+'</div><p class="fd-q" dir="auto">'+_esc(query)+'</p>';
+  if(sug.length){
+    botFinder.step='pick';botFinder.kind='group';botFinder.items=sug.map(function(d){return FD.filter(function(x){return x.base===d.base;});});
+    h+='<div class="fd-sec">'+(ar?'يمكن تقصد:':'Did you mean:')+'</div><div class="fd-pick">'+sug.map(function(d,i){return '<button type="button" class="fd-pick-item" onclick="finderPick(\'group\','+i+')"><b>'+_esc(d.base)+'</b><small dir="ltr">'+_esc(d.chip)+'</small></button>';}).join('')+'</div>';
+  }
+  h+='<p class="fd-hint">'+(ar?'جرّب تكتب كود الموديل (موجود في الإعدادات ← حول الهاتف، زي SM-A025F أو CPH2565)، أو ابعتلنا على واتساب ونأكدلك قبل ما تطلب.':'Try the model code (Settings → About phone, e.g. SM-A025F or CPH2565), or message us on WhatsApp and we\'ll confirm before you order.')+'</p>';
+  h+='<div class="fd-actions"><a class="fd-btn fd-btn-main" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent((ar?'عايز أتأكد إن UnlockTool بيدعم الجهاز ده: ':'Is this device supported by UnlockTool: ')+query)+'" target="_blank" rel="noopener">📲 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a><button type="button" class="fd-btn" onclick="finderNotify()">🔔 '+(ar?'بلغني لما يتضاف':'Notify me when added')+'</button></div></div>';
+  return{html:h,qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
+}
+async function _fdAnswer(text,p,fromFinder){
+  var ar=(botLang||currentLang)==='ar';
+  var data=await _fdEnsure();
+  if(!data)return{text:ar?'معلش مقدرتش أحمّل قائمة الأجهزة دلوقتي 😕\nجرب كمان شوية أو ابعتلنا الموديل على واتساب: '+WA_NUMBER.slice(1):'Couldn\'t load the device list right now 😕\nTry again shortly or send us the model on WhatsApp: '+WA_NUMBER.slice(1),qr_ar:['🔍 جهاز تاني','تواصل معانا'],qr_en:['🔍 Another device','Contact us']};
+  if(!p.q.length){
+    botFinder={step:'model',brand:p.brand,problem:p.problem};
+    return{text:ar?'تمام'+(p.brand?' — '+p.brand:'')+' 👌\nاكتبلي الموديل بالظبط (زي A02s أو Redmi Note 12 أو كود زي SM-A025F):':'Got it'+(p.brand?' — '+p.brand:'')+' 👌\nType the exact model (e.g. A02s, Redmi Note 12, or a code like SM-A025F):',qr_ar:['القائمة الرئيسية'],qr_en:['Main menu']};
+  }
+  var list=_fdSearch(p);
+  if(!list.length&&!fromFinder&&!p.brand)return null;
+  _fdLog({query:text,brand:p.brand,problem:p.problem,matched:list.length,device_id:list.length===1?list[0].id:null});
+  if(!list.length)return _fdNoResult(p,text,ar);
+  return _fdShowDevices(list,p,ar);
+}
+function _fdReply(promise,q){
+  var ar=(botLang||currentLang)==='ar';
+  var msg={role:'bot',text:ar?'⏳ بدوّر في قائمة الأجهزة...':'⏳ Searching the device list...',time:new Date()};
+  chatMsgs.push(msg);_chatRender();
+  Promise.resolve(promise).then(function(r){
+    if(!r)r=botMatch(q||'')||_botFallback();
+    msg.text=r.text||'';msg.html=r.html||'';msg.qr=r;_chatRender();
+  }).catch(function(e){console.error(e);msg.text=ar?'حصلت مشكلة، جرب تاني 😕':'Something went wrong, try again 😕';_chatRender();});
+  return msg;
+}
+const FD_BRAND_CHIPS=['Samsung','Xiaomi','Oppo','Vivo','Realme','Tecno','Infinix','itel','Huawei','Apple','Nokia'];
+function _fdStartResult(){
+  var ar=(botLang||currentLang)==='ar';
+  botFinder={step:'brand'};
+  _fdEnsure();
+  return{text:ar?'🔍 تمام، هشوفلك جهازك مدعوم على UnlockTool ولا لأ.\n\nاختار الماركة، أو اكتبلي الموديل والمشكلة مرة واحدة.\nمثال: "Samsung A02s FRP" أو "ريدمي نوت 12 مي اكونت"':'🔍 Let\'s check if your phone is supported by UnlockTool.\n\nPick the brand, or type the model and the problem in one go.\nExample: "Samsung A02s FRP" or "Redmi Note 12 Mi account"',
+    qr_ar:FD_BRAND_CHIPS.concat(['ماركة تانية','القائمة الرئيسية']),qr_en:FD_BRAND_CHIPS.concat(['Other brand','Main menu'])};
+}
+function finderStart(fromBtn){
+  var ar=(botLang||currentLang)==='ar';
+  if(fromBtn)chatMsgs.push({role:'user',text:ar?'🔍 جهاز تاني':'🔍 Another device',time:new Date()});
+  botOrder=null;
+  var r=_fdStartResult();chatMsgs.push({role:'bot',text:r.text,time:new Date(),qr:r});_chatRender();
+}
+function finderPick(kind,i){
+  if(!botFinder||botFinder.step!=='pick'||botFinder.kind!==kind)return;
+  var ar=(botLang||currentLang)==='ar',it=botFinder.items[i];if(!it)return;
+  var p=botFinder.last||{problem:null},r;
+  if(kind==='row'){
+    chatMsgs.push({role:'user',text:it.name+(it.codes?' — '+it.codes:''),time:new Date()});
+    _fdLog({query:it.name+' '+it.codes,brand:it.brand,problem:p.problem,matched:1,device_id:it.id});
+    botFinder={step:'done',last:p};r={html:_fdCardHtml(it,p.problem,ar),qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
+  }else{
+    chatMsgs.push({role:'user',text:it[0].base,time:new Date()});
+    if(it.length===1)_fdLog({query:it[0].name+' '+it[0].codes,brand:it[0].brand,problem:p.problem,matched:1,device_id:it[0].id});
+    r=_fdShowDevices(it,p,ar);
+  }
+  chatMsgs.push({role:'bot',text:'',html:r.html,time:new Date(),qr:r});_chatRender();
+}
+function finderOrder(){
+  var ar=(botLang||currentLang)==='ar';
+  chatMsgs.push({role:'user',text:ar?'🛒 اطلب UnlockTool':'🛒 Order UnlockTool',time:new Date()});
+  var r=_fdOrderResult();chatMsgs.push({role:'bot',text:r.text,time:new Date(),qr:r});_chatRender();
+}
+function _fdOrderResult(){
+  var ar=(botLang||currentLang)==='ar',idx=TOOLS.findIndex(function(t){return t.id==='unlocktool';});
+  botFinder=null;
+  if(idx<0)return{text:ar?'UnlockTool مش متاح للطلب أونلاين دلوقتي، كلمنا واتساب: 01060121682':'UnlockTool isn\'t available to order online right now. WhatsApp us: 01060121682',qr_ar:['تواصل معانا','القائمة الرئيسية'],qr_en:['Contact us','Main menu']};
+  _botStartOrder();
+  return _botPickTool(idx);
+}
+function finderNotify(){
+  var ar=(botLang||currentLang)==='ar';
+  var last=botFinder&&botFinder.last,q=botFinder&&botFinder.query;
+  chatMsgs.push({role:'user',text:ar?'🔔 بلغني لما يتضاف':'🔔 Notify me when added',time:new Date()});
+  botFinder={step:'notify',last:last,query:q};
+  chatMsgs.push({role:'bot',text:ar?'اكتبلي رقم الواتساب بتاعك (11 رقم يبدأ بـ 01)، وأول ما الجهاز يتضاف هنبلغك 📲':'Type your WhatsApp number (with country code), and we\'ll let you know once it\'s added 📲',time:new Date(),qr:{qr_ar:['إلغاء','القائمة الرئيسية'],qr_en:['Cancel','Main menu']}});
+  _chatRender();
+}
+function _fdIsStart(norm){return /دور علي اداه|بدور علي اداه|ادور علي جهاز|جهازي مدعوم|جهاز تاني|find a tool for my|check my (phone|device)|another device|is my (phone|device) supported/.test(norm);}
+function _fdIsOrder(norm){return /اطلب unlocktool|order unlocktool/.test(norm);}
+function _fdHandle(text){
+  var ar=(botLang||currentLang)==='ar';
+  var norm=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛🔍🛒🔔]/g,'').trim());
+  if(_fdIsStart(norm))return _fdStartResult();
+  if(_fdIsOrder(norm))return _fdOrderResult();
+  if(/القايمه|main menu|الرييسيه/.test(norm)){botFinder=null;return _botWelcomeAfterLang();}
+  if(!botFinder)return null;
+  if(botFinder.step==='notify'){
+    if(/^(الغاء|cancel)$/.test(norm)){var l=botFinder.last;botFinder={step:'none',last:l};return{text:ar?'تمام، اتلغى.':'OK, cancelled.',qr_ar:FD_QR_AR,qr_en:FD_QR_EN};}
+    var ph=text.replace(/[\s\-()]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);});
+    if(/^01[0-9]{9}$/.test(ph))ph='+2'+ph;else if(/^00[1-9]\d{7,13}$/.test(ph))ph='+'+ph.slice(2);else if(!/^\+[1-9]\d{7,14}$/.test(ph))ph='';
+    if(!ph)return{text:ar?'الرقم مش صح 😅 اكتبه 11 رقم يبدأ بـ 01':'Invalid number 😅 include your country code',qr_ar:['إلغاء'],qr_en:['Cancel']};
+    var lp=botFinder.last||{};
+    _fdLog({query:botFinder.query||'-',brand:lp.brand,problem:lp.problem,matched:0,phone:ph});
+    botFinder={step:'done',last:lp};
+    return{text:ar?'تمام ✅ سجلنا رقمك، وأول ما الجهاز يتضاف هنبلغك على واتساب.':'Done ✅ We saved your number and will message you once the device is added.',qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
+  }
+  if(botFinder.step==='brand'){
+    var b=FD_BRAND_CHIPS.find(function(x){return x.toLowerCase()===norm;});
+    if(b){botFinder={step:'model',brand:b};return{text:ar?'اكتبلي موديل الـ '+b+' بتاعك 📱\nمثال: '+(b==='Samsung'?'A02s أو SM-A025F':b==='Xiaomi'?'Redmi Note 12':b==='Apple'?'iPhone 11':'اسم الموديل أو الكود')+'\nولو عايز تحدد المشكلة اكتبها معاه (FRP، فورمات، مي اكونت...)':'Type your '+b+' model 📱\nExample: '+(b==='Samsung'?'A02s or SM-A025F':b==='Xiaomi'?'Redmi Note 12':b==='Apple'?'iPhone 11':'model name or code')+'\nAdd the problem too if you want (FRP, reset, Mi account...)',qr_ar:['القائمة الرئيسية'],qr_en:['Main menu']};}
+  }
+  if(/ماركه تانيه|other brand/.test(norm)){botFinder={step:'model',brand:null};return{text:ar?'اكتبلي الماركة والموديل 📱 (زي Lenovo K10 أو Nokia G11)':'Type the brand and model 📱 (e.g. Lenovo K10 or Nokia G11)',qr_ar:['القائمة الرئيسية'],qr_en:['Main menu']};}
+  if(botFinder.step==='brand'||botFinder.step==='model'||botFinder.step==='none'||botFinder.step==='pick'||botFinder.step==='done'){
+    var p=_fdParse(text);
+    if(!p.brand&&botFinder.step==='model'&&botFinder.brand)p.brand=botFinder.brand;
+    if(!p.problem&&botFinder.problem)p.problem=botFinder.problem;
+    if(botFinder.step==='model'||botFinder.step==='brand'||p.modelish||p.brand)return _fdAnswer(text,p,true);
+    botFinder=null;
+  }
+  return null;
 }
 function openHelp(){
   document.getElementById('helpTitle').textContent='Alalmie Bot';
