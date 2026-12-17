@@ -1730,3 +1730,17 @@ html[dir="rtl"] #helpOverlay .chat-send-btn svg{transform:scaleX(-1)}
 .md-blogo.sm{width:32px;height:24px}.md-blogo.sm img{max-height:18px}
 .md-blogo.lg{width:84px;height:54px}.md-blogo.lg img{max-height:42px}
 :root:not([data-theme="light"]) .md-blogo.dk img{filter:brightness(0) invert(1)}
+/* brand cards: same glow as tool cards (--tc = brand colour) */
+.md-brand{--tc:#7c4dff;position:relative;overflow:hidden;border-radius:16px}
+.md-brand::before{content:'';position:absolute;left:50%;top:-18px;width:120px;height:96px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 32%,transparent),transparent);pointer-events:none;opacity:.9}
+.md-brand>*{position:relative}
+.md-brand .md-blogo,.md-brand .md-mono{animation:floatLogoSm 4s ease-in-out infinite}
+.md-brand:nth-child(3n+2) .md-blogo,.md-brand:nth-child(3n+2) .md-mono{animation-delay:-1.3s}
+.md-brand:nth-child(3n) .md-blogo,.md-brand:nth-child(3n) .md-mono{animation-delay:-2.6s}
+.md-brand .md-blogo img{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--tc) 45%,transparent))}
+:root:not([data-theme="light"]) .md-brand .md-blogo.dk img{filter:brightness(0) invert(1) drop-shadow(0 0 8px color-mix(in srgb,var(--tc) 45%,transparent))}
+.md-brand:active{border-color:color-mix(in srgb,var(--tc) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 30%,transparent)}
+@media(hover:hover){.md-brand:hover{border-color:color-mix(in srgb,var(--tc) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 30%,transparent)}}
+:root[data-theme="light"] .md-brand::before{opacity:.6}
+:root[data-theme="light"] .md-brand .md-blogo img{filter:none}
+@media (prefers-reduced-motion:reduce){.md-brand .md-blogo,.md-brand .md-mono{animation:none}}

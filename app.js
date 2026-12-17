@@ -2759,6 +2759,8 @@ function _mdTabLabel(t,ar){return t==='all'?(ar?'الكل':'All'):t==='_other'?(
 function _mdHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
 // brand logos: logos/brands/<file>.svg (simple-icons CC0 + Wikimedia Commons); 'd' = recolor to white in dark theme
 var MD_BLOGO={Samsung:'samsung|d',Oppo:'oppo',Huawei:'huawei',Vivo:'vivo',Xiaomi:'xiaomi',ZTE:'zte',Realme:'realme',Tecno:'tecno',Lenovo:'lenovo',Infinix:'infinix|d',itel:'itel',Apple:'apple|d',LG:'lg',Nokia:'nokia',Motorola:'motorola',TCL:'tcl',OnePlus:'oneplus',ASUS:'asus|d',Hisense:'hisense',Wiko:'wiko',Alcatel:'alcatel',Meizu:'meizu',Micromax:'micromax',HTC:'htc',Sharp:'sharp',Honor:'honor|d','T-Mobile':'t-mobile',Philips:'philips'};
+var MD_BCOL={Samsung:'#3d6bff',Oppo:'#1E9E5A',Huawei:'#E4002B',Vivo:'#415FFF',Xiaomi:'#FF6900',ZTE:'#00b4ff',Realme:'#FFC915',Tecno:'#0a5cff',Lenovo:'#E2231A',Infinix:'#7DF221',itel:'#E60012',Apple:'#c8c8d0',LG:'#C4004A',Nokia:'#005AFF',Motorola:'#5C92FA',TCL:'#E4002B',OnePlus:'#F5010C',ASUS:'#00a3ff',Hisense:'#00A9A5',Wiko:'#00B2A9',Alcatel:'#1ba1e2',Meizu:'#FF4132',Micromax:'#f26522',HTC:'#69A031',Sharp:'#E60012',Honor:'#8a7dff','T-Mobile':'#E20074',Philips:'#0b5ed7'};
+function _mdBCol(b){if(!b)return '#8bc34a';if(MD_BCOL[b])return MD_BCOL[b];var h=_mdHue(b);return 'hsl('+h+' 75% 55%)';}
 function _mdMono(b,cls){var lg=b&&MD_BLOGO[b];if(lg){lg=lg.split('|');return '<span class="md-blogo'+(cls?' '+cls:'')+(lg[1]?' dk':'')+'" aria-hidden="true"><img src="logos/brands/'+lg[0]+'.svg" alt="" loading="lazy" decoding="async"></span>';}var h=_mdHue(b||'?');return '<span class="md-mono'+(cls?' '+cls:'')+'" style="--h1:'+h+';--h2:'+((h+40)%360)+'" aria-hidden="true">'+(b?_esc(b.charAt(0).toUpperCase()):'…')+'</span>';}
 function _mdCodes(d){return String(d.codes||'').split(/\s*[|,;]\s*/).map(function(x){return x.trim();}).filter(Boolean);}
 function _mdFnTags(d,ar,max){
@@ -2883,7 +2885,7 @@ function mdRender(noLog){
   if(!q&&(t==='all'||t==='_other')){
     var bs=t==='all'?S.top:S.rest;
     cnt.textContent=t==='all'?(ar?num(FD.length)+' جهاز مدعوم من '+S.brands.length+' ماركة':num(FD.length)+' supported phones from '+S.brands.length+' brands'):(ar?S.rest.length+' ماركة تانية':S.rest.length+' more brands');
-    var tile=function(key,b,label,sub){return '<button type="button" class="md-brand" data-t="'+_esc(key)+'" onclick="mdTab(this.dataset.t,1)">'+_mdMono(b)+'<b>'+_esc(label)+'</b><small>'+sub+'</small></button>';};
+    var tile=function(key,b,label,sub){return '<button type="button" class="md-brand" style="--tc:'+_mdBCol(b)+'" data-t="'+_esc(key)+'" onclick="mdTab(this.dataset.t,1)">'+_mdMono(b)+'<b>'+_esc(label)+'</b><small>'+sub+'</small></button>';};
     G.className='md-bgrid';
     G.innerHTML=bs.map(function(b){return tile(b,b,b,num(S.cnt[b])+(ar?' جهاز':' phones'));}).join('')
       +(t==='all'?tile('_other','',ar?'ماركات تانية':'Other brands',S.rest.length+(ar?' ماركة':' brands'))
