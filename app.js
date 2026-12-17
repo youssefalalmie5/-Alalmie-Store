@@ -2732,7 +2732,7 @@ function _fdHandle(text){
   }
   return null;
 }
-// ---- MODE CARDS: "بدوّر على أداة" / "الأجهزة المدعومة" ----
+// ---- MODE CARDS: "تفعيل الأدوات" / "الأجهزة المدعومة" ----
 // Device mode swaps the tools section for a device browser: brand tabs (like the tool categories),
 // brand tiles under "All", device boxes per brand, and the search box searches the device list.
 // Tapping a device opens a full card (sheet) with chipset, connection mode, functions and method.
@@ -2781,7 +2781,7 @@ function mdApplyLang(){
   var ar=_sdAr(),c=document.getElementById('mdCards');if(!c)return;
   c.setAttribute('aria-label',ar?'بتدوّر على إيه؟':'What are you looking for?');
   var t=document.getElementById('mdTool'),v=document.getElementById('mdDev');
-  t.querySelector('b').textContent=ar?'بدوّر على أداة':'Find a tool';
+  t.querySelector('b').textContent=ar?'تفعيل الأدوات':'Tool activation';
   v.querySelector('b').textContent=ar?'الأجهزة المدعومة':'Supported devices';
   v.querySelector('small').textContent=ar?'اكتب الموديل واعرف الأداة المناسبة':'Type your model, find the right tool';
   var dt=document.getElementById('devTitle');if(dt)dt.innerHTML='&#9655; '+(ar?'اختار ماركة جهازك':'Pick your phone brand');
