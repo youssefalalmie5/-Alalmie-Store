@@ -125,7 +125,7 @@ function renderCats(){
     `<div class="cat-tab${c.id===activeCat?' active':''}" onclick="setCat('${c.id}')">${c.name}</div>`
   ).join('');
 }
-function setCat(id){activeCat=id;renderCats();filterTools()}
+function setCat(id){activeCat=id;if(currentLang==='en'&&typeof renderCatsLang==='function')renderCatsLang();else renderCats();filterTools()}
 
 const HOUR_RE=/ساعة|ساعه|ساعات|يوم|أيام|ايام|hour|day/i;
 function hasHourPlan(name){
@@ -901,7 +901,7 @@ function filterToolsBase(){
   const cnt=document.getElementById('toolsCount');
   if(!list.length){grid.innerHTML='';nr.style.display='';cnt.textContent='';return}
   nr.style.display='none';
-  cnt.textContent=list.length+' أداة';
+  cnt.textContent=currentLang==='en'?list.length+' tools':list.length+' أداة';
   const ar=currentLang==='ar';
   grid.innerHTML=list.map(t=>{
     const icHtml=toolIcHtml(t);
@@ -1448,6 +1448,15 @@ function toggleLang(){
   window.addEventListener('resize',setHdr);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(setHdr);
 })();
+
+// the saved language was read at start-up but never applied: the page opened in Arabic with some English parts.
+// Here (before the intro measures the header) only direction + title; the full applyLang() runs at the end of
+// this file, once every variable it touches exists.
+if(currentLang!=='ar'){
+  document.documentElement.lang='en';document.documentElement.dir='ltr';
+  const _h1=document.querySelector('.header h1');if(_h1)_h1.innerHTML=T('siteTitle')+' <span>'+T('storeSuffix')+'</span>';
+  const _lb=document.getElementById('langBtn');if(_lb)_lb.textContent='عربي';
+}
 
 // === INTRO: logo + name in the middle with a loading bar, then they rise to their place and the tools line up ===
 (function(){
@@ -3783,3 +3792,6 @@ document.addEventListener('pointerdown',_armGuard,true);
   nav.addEventListener('click',function(e){if(e.target.closest('.store-nav-item')&&navigator.vibrate)try{navigator.vibrate(8);}catch(_){}},true);
   requestAnimationFrame(sync);setTimeout(sync,600);
 })();
+
+// saved language (see the note above the intro)
+if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at start failed',e);}}
