@@ -1381,3 +1381,38 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 .ip-btn.ip-has-offer{border-color:rgba(239,68,68,.45);overflow:visible}
 .ip-p s{opacity:.55;font-weight:600;color:var(--dim)}
 .ip-off{position:absolute;top:-8px;left:6px;z-index:2;padding:1px 5px;border-radius:6px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:9px;font-weight:800;line-height:1.5;direction:ltr}
+
+/* ===== bottom nav: notch for the WhatsApp button, active tab, offers count, hide on scroll ===== */
+.store-bottom-nav{direction:inherit;background:none;border:0;box-shadow:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .25s}
+.store-bottom-nav::before{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(180deg,#1b1828,#131119);border:1px solid rgba(168,85,247,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);-webkit-mask:radial-gradient(circle 38px at 50% 0,#0000 97%,#000 100%);mask:radial-gradient(circle 38px at 50% 0,#0000 97%,#000 100%);pointer-events:none}
+.store-bottom-nav.nav-hidden{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
+@media(min-width:768px){.store-bottom-nav.nav-hidden{transform:translate(-50%,calc(100% + 40px))}}
+.store-nav-item{color:#9d9aae;transition:color .25s}
+.store-nav-item svg{transition:transform .3s cubic-bezier(.3,1.4,.5,1),stroke .25s}
+.store-nav-item.active{color:#fff}
+.store-nav-item.active svg{stroke:#b794ff;transform:translateY(-2px) scale(1.08)}
+.store-nav-item:active,.store-nav-item:hover{background:none}
+.nav-ind{position:absolute;left:0;bottom:6px;width:6px;height:6px;border-radius:50%;background:#a78bfa;box-shadow:0 0 10px 2px rgba(167,139,250,.7);opacity:0;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .2s;pointer-events:none}
+.nav-ind.on{opacity:1}
+.nav-count{position:absolute;top:3px;left:calc(50% + 3px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 0 0 2px #14121e}
+.nav-count[hidden]{display:none}
+.store-nav-contact{flex:0 0 72px;width:72px;height:68px;margin-top:0;border:0;border-radius:0;background:none;box-shadow:none;justify-content:flex-end;padding-bottom:9px;color:#c9f5d9}
+.store-nav-contact::before{content:'';position:absolute;left:50%;top:-30px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:linear-gradient(145deg,#37e77b,#079b51);box-shadow:0 6px 22px rgba(37,211,102,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .38s cubic-bezier(.34,1.2,.64,1),background .25s}
+.store-nav-contact svg{position:absolute;left:50%;top:-14px;margin-left:-14px;width:28px;height:28px;z-index:1}
+.store-nav-contact .fab-plus{inset:auto;left:50%;top:-30px;width:60px;height:60px;margin-left:-30px;z-index:1}
+.store-nav-contact:active,.store-nav-contact:hover{background:none;transform:none}
+.store-nav-contact:active::before{transform:scale(.94)}
+.store-bottom-nav.contact-open .store-nav-contact{transform:none;background:none;box-shadow:none}
+.store-bottom-nav.contact-open .store-nav-contact::before{background:linear-gradient(180deg,#f87171,#ef4444);box-shadow:0 8px 22px rgba(239,68,68,.45)}
+.store-bottom-nav.contact-open .store-nav-contact .fab-plus{transform:rotate(45deg) scale(1)}
+:root[data-theme="light"] .store-bottom-nav{background:none;box-shadow:none}
+:root[data-theme="light"] .store-bottom-nav::before{background:#fff;border-color:rgba(124,58,237,.18)}
+:root[data-theme="light"] .store-nav-item{color:#6b6880}
+:root[data-theme="light"] .store-nav-item:active,:root[data-theme="light"] .store-nav-item:hover{background:none}
+:root[data-theme="light"] .store-nav-item.active{color:#1f1b2e}
+:root[data-theme="light"] .store-nav-item.active svg{stroke:#7c3aed}
+:root[data-theme="light"] .nav-count{box-shadow:0 0 0 2px #fff}
+:root[data-theme="light"] .store-nav-contact{color:#0f7a3f}
+@media (prefers-reduced-motion:reduce){.store-bottom-nav,.nav-ind,.store-nav-item svg{transition:none}}
+
+:root[data-theme="light"] .store-bottom-nav{filter:drop-shadow(0 8px 20px rgba(60,40,120,.12))}

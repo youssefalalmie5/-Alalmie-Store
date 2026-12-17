@@ -1199,7 +1199,7 @@ _______________
   if(!grid)return;
   grid.innerHTML=Array.from({length:9},()=>'<div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div>').join('');
 })();
-renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();});
+renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();if(window.updateNavOffersCount)updateNavOffersCount();});
 
 // slim strip above the tools: how many offers are live + the best discount; tapping it opens the offers page
 function renderOffersBanner(){
@@ -1306,7 +1306,7 @@ function applyLang(){
   // Search
   const si = d.getElementById('searchInput');
     if(si&&_sdReady) sdApplyLang();
-  const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',help:currentLang==='ar'?'مساعدة':'Help'};
+  const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',help:currentLang==='ar'?'مساعدة':'Help',tools:currentLang==='ar'?'الأدوات':'Tools',account:currentLang==='ar'?'حسابي':'Account'};
   d.querySelectorAll('.store-bottom-nav [data-nav-label]').forEach(el=>{el.textContent=navLabels[el.dataset.navLabel]||el.textContent;el.closest('.store-nav-item')?.setAttribute('aria-label',navLabels[el.dataset.navLabel]||el.textContent);});
   const contactNav=d.querySelector('.store-nav-contact');if(contactNav)contactNav.setAttribute('aria-label',currentLang==='ar'?'تواصل معنا على واتساب':'Contact us on WhatsApp');
   d.querySelectorAll('.store-bottom-nav [data-social-label]').forEach(el=>{el.textContent=el.dataset.socialLabel==='group'?(currentLang==='ar'?'مجموعة المتجر':'Store group'):(currentLang==='ar'?'فيسبوك':'Facebook');});
@@ -3692,4 +3692,41 @@ document.addEventListener('pointerdown',_armGuard,true);
   })();
 
   window._applyAppearance=applyAppearance;
+})();
+
+// ===== bottom nav: active tab, live offers count, hide while scrolling down =====
+(function(){
+  const nav=document.querySelector('.store-bottom-nav');if(!nav)return;
+  const items={};nav.querySelectorAll('[data-nav]').forEach(b=>{items[b.dataset.nav]=b;});
+  const ind=document.createElement('span');ind.className='nav-ind';ind.setAttribute('aria-hidden','true');nav.appendChild(ind);
+  const isOn=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
+  function current(){return isOn('helpOverlay')?'help':isOn('accountOverlay')?'account':isOn('offersPage')?'offers':'tools';}
+  function showNav(){nav.classList.remove('nav-hidden');}
+  let last='';
+  function sync(){
+    const cur=current();
+    Object.keys(items).forEach(k=>{const on=k===cur;items[k].classList.toggle('active',on);if(on)items[k].setAttribute('aria-current','page');else items[k].removeAttribute('aria-current');});
+    const b=items[cur];if(b){ind.style.transform='translateX('+(b.offsetLeft+b.offsetWidth/2-3)+'px)';ind.classList.add('on');}
+    if(cur!==last){last=cur;showNav();}
+  }
+  const mo=new MutationObserver(sync);
+  ['offersPage','accountOverlay','helpOverlay'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['class']});});
+  window.addEventListener('resize',sync);
+  // language switch flips the bar (RTL/LTR): move the dot with it
+  new MutationObserver(()=>requestAnimationFrame(sync)).observe(document.documentElement,{attributes:true,attributeFilter:['dir']});
+  window.updateNavOffersCount=function(){
+    const el=document.getElementById('navOffersCount');if(!el)return;
+    const now=new Date();const n=(typeof OFFERS!=='undefined'?OFFERS:[]).filter(o=>!o.expires_at||new Date(o.expires_at)>now).length;
+    el.textContent=n>9?'9+':String(n);el.hidden=!n;
+  };
+  let y0=window.scrollY,acc=0;
+  window.addEventListener('scroll',function(){
+    const y=window.scrollY,dy=y-y0;y0=y;
+    if(nav.classList.contains('contact-open')||document.getElementById('storeSocialMenu')?.classList.contains('open')||current()!=='tools'){showNav();acc=0;return;}
+    if(y<120){showNav();acc=0;return;}
+    acc=(dy>0)===(acc>0)?acc+dy:dy;
+    if(acc>24)nav.classList.add('nav-hidden');else if(acc<-16)showNav();
+  },{passive:true});
+  nav.addEventListener('click',function(e){if(e.target.closest('.store-nav-item')&&navigator.vibrate)try{navigator.vibrate(8);}catch(_){}},true);
+  requestAnimationFrame(sync);setTimeout(sync,600);
 })();
