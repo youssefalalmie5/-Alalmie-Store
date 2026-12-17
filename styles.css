@@ -1592,6 +1592,7 @@ html[dir="rtl"] .acg-track i{transform:scaleX(-1)}
 .bot-off-p s{font-size:10px;color:var(--dim)}
 .bot-off-p b{font-size:14px;font-weight:900;color:var(--green);white-space:nowrap}
 .bot-off-p b small{font-size:9.5px}
+.bot-off-p em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--dim);direction:ltr}
 .bot-off .og-btn{padding:7px 11px}
 .bot-fb{display:grid;gap:10px}
 .bot-fb p{margin:0;white-space:normal}
