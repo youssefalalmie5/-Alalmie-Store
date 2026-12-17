@@ -572,6 +572,8 @@ body:not(.intro-on) .header .logo-svg::after{display:none}
     [data-stage="details"] .swipe-cta{margin-top:10px}
     .sel-ring::after{display:none}
     .sel-ring.has::after{display:grid}
+    /* nothing picked yet: the empty ring (0x0 + 2px border) showed as a white dot in the corner */
+    .sel-ring:not(.has){visibility:hidden}
 
     /* copy button: icon morphs into a check, label rolls to "Copied" */
     .copy-btn.cm{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 14px;direction:ltr;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .35s,border-color .35s,color .35s,transform .15s}
