@@ -2319,7 +2319,7 @@ function _botOrderDoneHtml(ar){
   return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div><a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
 }
 // ---- DEVICE FINDER: is my phone supported? (finder_devices table) ----
-const FINDER_CACHE='alalmie_finder_v1',FINDER_TTL=3600*1000,FINDER_SRC_DATE='2 Sep 2026';
+const FINDER_CACHE='alalmie_finder_v2',FINDER_TTL=3600*1000,FINDER_SRC_DATE='2 Sep 2026';
 let FD=null,_fdLoading=null,botFinder=null;
 // UnlockTool lists Unisoc chips by loader name (e.g. "TIGER T760_64_2_BYPASS"); show the chip itself
 function _fdChip(c,fam){
@@ -2333,7 +2333,35 @@ function _fdPhone(text){
   if(/^00[1-9]\d{7,13}$/.test(ph))return '+'+ph.slice(2);
   return /^\+[1-9]\d{7,14}$/.test(ph)?ph:'';
 }
+// which service a finder device belongs to: badge text, order-button text, and the catalog tool it opens
+var FD_TOOL={
+  unlocktool:{ok:['مدعوم على UnlockTool','Supported by UnlockTool'],order:['اطلب UnlockTool','Order UnlockTool'],tool:'unlocktool'},
+  umt:{ok:['مدعوم على Haafedk A12','Supported by Haafedk A12'],order:['اطلب Haafedk A12','Order Haafedk A12'],tool:'umt'}
+};
+function _fdTools(d){return (d&&d.tools&&d.tools.length)?d.tools:['unlocktool'];}
+function _fdT(k){return FD_TOOL[k]||FD_TOOL.unlocktool;}
+function _fdHas(d,k){return _fdTools(d).indexOf(k)>=0;}
+// one key for the same Apple model written two ways ("iPad Gen 7 (2019)" / "iPad 7th Gen", "iPhone SE 2020" / "iPhone SE (2nd Gen)")
+function _fdCanon(n){
+  return String(n||'').toLowerCase().replace(/^apple\s+/,'').replace(/-inch/g,'')
+    .replace(/\b(wi-?fi|cellular|gsm|cdma|global)\b/g,'').replace(/\bse\s*2020\b/,'se 2nd gen').replace(/\bse\s*2022\b/,'se 3rd gen')
+    .replace(/\(\s*(19|20)\d\d\s*\)/g,'').replace(/\bgen(?:eration)?\s*(\d+)\b/g,'$1')
+    .replace(/\b(\d+)(?:st|nd|rd|th)\s*gen(?:eration)?\b/g,'$1').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
+}
 function _fdBuild(rows){
+  var L=_fdBuildRows(rows),byKey={},out=[];
+  L.forEach(function(d){if(d.tool!=='umt'&&d.brand==='Apple'){var k=_fdCanon(d.name);if(!byKey[k])byKey[k]=d;}});
+  L.forEach(function(d){
+    var t=d.tool==='umt'&&byKey[_fdCanon(d.name)];
+    if(!t){out.push(d);return;}
+    // same model already listed (UnlockTool): one card with both services
+    if(t.tools.indexOf('umt')<0)t.tools.push('umt');
+    t.fn=t.fn.concat(d.fn);d.nt.concat(d.ct).forEach(function(x){t.set.add(x);});
+    if(!t.alias)t.alias=d.name;
+  });
+  return out;
+}
+function _fdBuildRows(rows){
   return rows.map(function(r){
     var nt=_fdTokens(r.name),ct=[];
     String(r.model_codes||'').toLowerCase().split(/[|\/,;\s]+/).forEach(function(c){
@@ -2341,7 +2369,7 @@ function _fdBuild(rows){
     });
     var set=new Set(nt.concat(ct,_fdTokens(r.brand)));
     for(var i=0;i<nt.length-1;i++)set.add(nt[i]+nt[i+1]);
-    return{id:r.id,tool:r.tool_key,brand:r.brand,name:r.name,codes:r.model_codes||'',chip:_fdChip(r.chipset,r.chipset_family),fam:r.chipset_family||'Other',fn:r.functions||[],nt:nt,ct:ct,set:set,base:r.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()};
+    return{id:r.id,tool:r.tool_key,tools:[r.tool_key||'unlocktool'],brand:r.brand,name:r.name,codes:r.model_codes||'',chip:_fdChip(r.chipset,r.chipset_family),fam:r.chipset_family||'Other',fn:r.functions||[],nt:nt,ct:ct,set:set,base:r.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()};
   });
 }
 async function _fdFetchAll(){
@@ -2452,6 +2480,7 @@ function _fdSuggest(p){
   return out;
 }
 const FD_CATS=[
+  {k:'icloud',re:/icloud bypass/i,ar:'تخطي الآيكلود (Hello)',en:'iCloud bypass (Hello)'},
   {k:'frp',re:/frp/i,ar:'شيل حساب جوجل (FRP)',en:'Google account removal (FRP)'},
   {k:'mi',re:/micloud|mi cloud/i,ar:'حساب Mi (Mi Cloud)',en:'Mi Account (Mi Cloud)'},
   {k:'apple',re:/passcode|ramdisk|read account|hidden account|read ios|hw info/i,ar:'آيفون: باسكود / حساب / معلومات',en:'iPhone: passcode / account / info'},
@@ -2473,6 +2502,7 @@ function _fdGroup(fns){
   return{groups:groups,modes:modes,other:other};
 }
 function _fdMethod(d,g,ar){
+  if(!_fdHas(d,'unlocktool'))return[];
   var has=function(re){return d.fn.some(function(f){return re.test(f);});},L=[];
   if(d.fam==='MediaTek'){
     L.push(ar?'معالج MediaTek — الشغل بوضع BROM / Preloader: اقفل الجهاز خالص، ودوس زراير الصوت ووصّل الكابل. في أغلب الأجهزة بتدوس Vol+ و Vol- مع بعض.':'MediaTek: works in BROM / Preloader mode. Power the phone off, hold the volume keys (Vol+ and Vol- together on most models) and plug the cable.');
@@ -2496,9 +2526,18 @@ function _fdMethod(d,g,ar){
   if(d.brand==='Samsung'&&d.fam!=='Exynos'&&has(/samsung odin/i))L.push(ar?'وكمان بيدعم وضع Download بالـ Odin.':'Download (Odin) mode is also supported.');
   return L;
 }
+function _fdOkHtml(d,ar,cls){return _fdTools(d).map(function(k){return '<'+(cls==='fd-ok'?'div':'span')+' class="'+cls+'">'+(cls==='fd-ok'?'✅ ':'✓ ')+_fdT(k).ok[ar?0:1]+'</'+(cls==='fd-ok'?'div':'span')+'>';}).join(cls==='fd-ok'?'':' ');}
+function _fdNoteHtml(d,ar){
+  var h='';
+  if(_fdHas(d,'umt'))h+='<div class="fd-note">⚠️ '+(ar?'تخطي الآيكلود على Haafedk A12 مؤكد على إصدارات iOS معيّنة جوّه النطاق المكتوب، مش كل إصدار فيه. ابعتلنا إصدار الـ iOS على الواتساب قبل الطلب علشان نأكدلك. إحنا بنأجرلك الأداة، ونجاح العملية على الجهاز مسؤولية الفني.':'iCloud bypass on Haafedk A12 is confirmed on specific iOS versions within the listed range, not every one. Send us your iOS version on WhatsApp before ordering. We rent you the tool; the result on the phone is the technician\'s responsibility.')+'</div>';
+  if(_fdHas(d,'unlocktool'))h+='<div class="fd-note">⚠️ '+(ar?'الوظائف بتختلف حسب إصدار السوفت والـ security patch. إحنا بنأجرلك الأداة، ونجاح العملية على الجهاز مسؤولية الفني.':'Functions vary with firmware and security patch. We rent you the tool; the result on the phone is the technician\'s responsibility.')+'<br><small>'+(ar?'المصدر: قائمة أجهزة UnlockTool — تحديث ':'Source: UnlockTool supported list — updated ')+FINDER_SRC_DATE+'</small></div>';
+  return h;
+}
+var _fdLastDev=null;
 function _fdCardHtml(d,problem,ar){
+  _fdLastDev=d;
   var g=_fdGroup(d.fn),h='<div class="fd-card">';
-  h+='<div class="fd-ok">✅ '+(ar?'مدعوم على UnlockTool':'Supported by UnlockTool')+'</div><div class="fd-name">'+_esc(d.name)+'</div>';
+  h+=_fdOkHtml(d,ar,'fd-ok')+'<div class="fd-name">'+_esc(d.name)+'</div>';
   h+='<div class="fd-meta">';
   if(d.codes)h+='<div><span>📱 '+(ar?'الكود':'Model')+'</span><b dir="ltr">'+_esc(d.codes)+'</b></div>';
   if(d.chip)h+='<div><span>⚙️ '+(ar?'المعالج':'Chipset')+'</span><b dir="ltr">'+_esc(d.chip)+(d.fam&&d.fam!=='Other'&&d.chip.toLowerCase().indexOf(d.fam.toLowerCase())===-1?' · '+_esc(d.fam):'')+'</b></div>';
@@ -2507,7 +2546,7 @@ function _fdCardHtml(d,problem,ar){
     var cat=FD_CATS.find(function(c){return c.k===problem;}),fs=g.groups[problem]||[];
     var label=cat?(ar?cat.ar:cat.en):problem;
     h+=fs.length?'<div class="fd-ask yes">✅ '+_esc(label)+': '+(ar?'متاح':'available')+' <small dir="ltr">'+_esc(fs.join(' · '))+'</small></div>'
-                :'<div class="fd-ask no">❌ '+_esc(label)+': '+(ar?'مش ضمن الوظائف المتاحة للجهاز ده على UnlockTool':'not among this device\'s functions on UnlockTool')+'</div>';
+                :'<div class="fd-ask no">❌ '+_esc(label)+': '+(ar?'مش ضمن الوظائف المتاحة للجهاز ده':'not among this device\'s functions')+'</div>';
   }
   h+='<div class="fd-sec">🛠 '+(ar?'كل الوظائف المتاحة للجهاز':'All functions for this device')+'</div><ul class="fd-ops">';
   FD_CATS.forEach(function(c){if(g.groups[c.k])h+='<li><span>'+_esc(ar?c.ar:c.en)+'</span><small dir="ltr">'+_esc(g.groups[c.k].join(' · '))+'</small></li>';});
@@ -2519,8 +2558,8 @@ function _fdCardHtml(d,problem,ar){
     if(g.modes.length)h+='<div class="fd-tags" dir="ltr">'+g.modes.map(function(x){return '<span>'+_esc(x)+'</span>';}).join('')+'</div>';
     h+='</div>';
   }
-  h+='<div class="fd-note">⚠️ '+(ar?'الوظائف بتختلف حسب إصدار السوفت والـ security patch. إحنا بنأجرلك الأداة، ونجاح العملية على الجهاز مسؤولية الفني.':'Functions vary with firmware and security patch. We rent you the tool; the result on the phone is the technician\'s responsibility.')+'<br><small>'+(ar?'المصدر: قائمة أجهزة UnlockTool — تحديث ':'Source: UnlockTool supported list — updated ')+FINDER_SRC_DATE+'</small></div>';
-  h+='<div class="fd-actions"><button type="button" class="fd-btn fd-btn-main" onclick="finderOrder()">🛒 '+(ar?'اطلب UnlockTool':'Order UnlockTool')+'</button><button type="button" class="fd-btn" onclick="finderStart(true)">🔍 '+(ar?'جهاز تاني':'Another device')+'</button></div>';
+  h+=_fdNoteHtml(d,ar);
+  h+='<div class="fd-actions">'+_fdTools(d).map(function(k){return '<button type="button" class="fd-btn fd-btn-main" onclick="finderOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+'</button>';}).join('')+'<button type="button" class="fd-btn" onclick="finderStart(true)">🔍 '+(ar?'جهاز تاني':'Another device')+'</button></div>';
   return h+'</div>';
 }
 function _fdPickHtml(items,title,ar,kind){
@@ -2552,13 +2591,13 @@ function _fdShowDevices(list,p,ar){
 function _fdNoResult(p,query,ar){
   var sug=_fdSuggest(p);
   botFinder={step:'none',last:p,query:query};
-  var h='<div class="fd-card fd-none"><div class="fd-name">😕 '+(ar?'الجهاز ده مش لاقيه في قائمة UnlockTool':'I couldn\'t find this device in the UnlockTool list')+'</div><p class="fd-q" dir="auto">'+_esc(query)+'</p>';
+  var h='<div class="fd-card fd-none"><div class="fd-name">😕 '+(ar?'الجهاز ده مش لاقيه في قائمة الأجهزة المدعومة':'I couldn\'t find this device in the supported list')+'</div><p class="fd-q" dir="auto">'+_esc(query)+'</p>';
   if(sug.length){
     botFinder.step='pick';botFinder.kind='group';botFinder.items=sug.map(function(d){return FD.filter(function(x){return x.base===d.base;});});
     h+='<div class="fd-sec">'+(ar?'يمكن تقصد:':'Did you mean:')+'</div><div class="fd-pick">'+sug.map(function(d,i){return '<button type="button" class="fd-pick-item" onclick="finderPick(\'group\','+i+')"><b>'+_esc(d.base)+'</b><small dir="ltr">'+_esc(d.chip)+'</small></button>';}).join('')+'</div>';
   }
   h+='<p class="fd-hint">'+(ar?'جرّب تكتب كود الموديل (موجود في الإعدادات ← حول الهاتف، زي SM-A025F أو CPH2565)، أو ابعتلنا على واتساب ونأكدلك قبل ما تطلب.':'Try the model code (Settings → About phone, e.g. SM-A025F or CPH2565), or message us on WhatsApp and we\'ll confirm before you order.')+'</p>';
-  h+='<div class="fd-actions"><a class="fd-btn fd-btn-main" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent((ar?'عايز أتأكد إن UnlockTool بيدعم الجهاز ده: ':'Is this device supported by UnlockTool: ')+query)+'" target="_blank" rel="noopener">📲 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a><button type="button" class="fd-btn" onclick="finderNotify()">🔔 '+(ar?'بلغني لما يتضاف':'Notify me when added')+'</button></div></div>';
+  h+='<div class="fd-actions"><a class="fd-btn fd-btn-main" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent((ar?'عايز أتأكد إن الجهاز ده مدعوم: ':'Is this device supported: ')+query)+'" target="_blank" rel="noopener">📲 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a><button type="button" class="fd-btn" onclick="finderNotify()">🔔 '+(ar?'بلغني لما يتضاف':'Notify me when added')+'</button></div></div>';
   return{html:h,qr_ar:FD_QR_AR,qr_en:FD_QR_EN};
 }
 async function _fdAnswer(text,p,fromFinder){
@@ -2590,7 +2629,7 @@ function _fdStartResult(){
   var ar=(botLang||currentLang)==='ar';
   botFinder={step:'brand'};
   _fdEnsure();
-  return{text:ar?'🔍 تمام، هشوفلك جهازك مدعوم على UnlockTool ولا لأ.\n\nاختار الماركة، أو اكتبلي الموديل والمشكلة مرة واحدة.\nمثال: "Samsung A02s FRP" أو "ريدمي نوت 12 مي اكونت"':'🔍 Let\'s check if your phone is supported by UnlockTool.\n\nPick the brand, or type the model and the problem in one go.\nExample: "Samsung A02s FRP" or "Redmi Note 12 Mi account"',
+  return{text:ar?'🔍 تمام، هشوفلك جهازك مدعوم عندنا ولا لأ.\n\nاختار الماركة، أو اكتبلي الموديل والمشكلة مرة واحدة.\nمثال: "Samsung A02s FRP" أو "ريدمي نوت 12 مي اكونت"':'🔍 Let\'s check if your phone is supported by UnlockTool.\n\nPick the brand, or type the model and the problem in one go.\nExample: "Samsung A02s FRP" or "Redmi Note 12 Mi account"',
     qr_ar:FD_BRAND_CHIPS.concat(['ماركة تانية','القائمة الرئيسية']),qr_en:FD_BRAND_CHIPS.concat(['Other brand','Main menu'])};
 }
 function finderStart(fromBtn){
@@ -2614,15 +2653,16 @@ function finderPick(kind,i){
   }
   chatMsgs.push({role:'bot',text:'',html:r.html,time:new Date(),qr:r});_chatRender();
 }
-function finderOrder(){
-  var ar=(botLang||currentLang)==='ar';
-  chatMsgs.push({role:'user',text:ar?'🛒 اطلب UnlockTool':'🛒 Order UnlockTool',time:new Date()});
-  var r=_fdOrderResult();chatMsgs.push({role:'bot',text:r.text,time:new Date(),qr:r});_chatRender();
+function finderOrder(k){
+  var ar=(botLang||currentLang)==='ar';k=k||_fdTools(_fdLastDev)[0];
+  chatMsgs.push({role:'user',text:'🛒 '+_fdT(k).order[ar?0:1],time:new Date()});
+  var r=_fdOrderResult(k);chatMsgs.push({role:'bot',text:r.text,time:new Date(),qr:r});_chatRender();
 }
-function _fdOrderResult(){
-  var ar=(botLang||currentLang)==='ar',idx=TOOLS.findIndex(function(t){return t.id==='unlocktool';});
+function _fdOrderResult(k){
+  k=k||_fdTools(_fdLastDev)[0];
+  var ar=(botLang||currentLang)==='ar',key=_fdT(k).tool,idx=TOOLS.findIndex(function(t){return t.id===key;});
   botFinder=null;
-  if(idx<0)return{text:ar?'UnlockTool مش متاح للطلب أونلاين دلوقتي، كلمنا واتساب: 01060121682':'UnlockTool isn\'t available to order online right now. WhatsApp us: 01060121682',qr_ar:['تواصل معانا','القائمة الرئيسية'],qr_en:['Contact us','Main menu']};
+  if(idx<0)return{text:ar?'الخدمة دي مش متاحة للطلب أونلاين دلوقتي، كلمنا واتساب: 01060121682':'This isn\'t available to order online right now. WhatsApp us: 01060121682',qr_ar:['تواصل معانا','القائمة الرئيسية'],qr_en:['Contact us','Main menu']};
   _botStartOrder();
   return _botPickTool(idx);
 }
@@ -2672,7 +2712,7 @@ function _fdHandle(text){
 // Tapping a device opens a full card (sheet) with chipset, connection mode, functions and method.
 var _md={mode:'tool',tab:'all',shown:30,T:null,logT:null,logged:'',stats:null,statsFor:null};
 var MD_JUNK=/^(sc\d|please$|j2$|generic$)/i,MD_MERGE={Fpt:'FPT',Mi:'Xiaomi',Zenfone:'ASUS',Vllaon:'Villaon'},MD_TOP=14,MD_PAGE=30;
-var MD_SHORT={frp:'FRP',mi:'Mi',apple:'iCloud',vendor:['حساب الشركة','Vendor ID'],reset:['فورمات','Reset'],flash:['تفليش','Flash'],efs:'IMEI',bl:'Bootloader',demo:'Demo'};
+var MD_SHORT={icloud:['تخطي آيكلود','iCloud Bypass'],frp:'FRP',mi:'Mi',apple:['باسكود','Passcode'],vendor:['حساب الشركة','Vendor ID'],reset:['فورمات','Reset'],flash:['تفليش','Flash'],efs:'IMEI',bl:'Bootloader',demo:'Demo'};
 function _mdBrand(d){return MD_JUNK.test(d.brand)?'':(MD_MERGE[d.brand]||d.brand);}
 function _mdStats(){
   if(_md.statsFor===FD)return _md.stats;
@@ -2851,11 +2891,11 @@ function mdRender(noLog){
 var _dvCur=null;
 function _dvConn(fam,ar){return {MediaTek:'BROM / Preloader',Qualcomm:'EDL 9008',Unisoc:'SPD Boot',Kirin:ar?'بالملفات (File)':'File-based',Exynos:'Download (Odin) / ADB',Apple:'Ramdisk'}[fam]||'';}
 function _dvFill(d){
-  var ar=_sdAr(),g=_fdGroup(d.fn),b=_mdBrand(d),codes=_mdCodes(d),conn=_dvConn(d.fam,ar);
+  var ar=_sdAr(),g=_fdGroup(d.fn),b=_mdBrand(d),codes=_mdCodes(d),conn=_fdHas(d,'unlocktool')?_dvConn(d.fam,ar):'';
   var n=d.fn.filter(function(f){return !FD_MODE_RE.test(f);}).length;
   var wa='https://wa.me/201060121682?text='+encodeURIComponent((ar?'السلام عليكم، عايز أستفسر عن جهاز: ':'Hi, I have a question about this phone: ')+d.name+(codes.length?' ('+codes[0]+')':''));
   var cell=function(ic,l,v,wide){return v?'<div class="dv-i'+(wide?' wide':'')+'"><span>'+ic+' '+l+'</span><b dir="ltr">'+v+'</b></div>':'';};
-  var h='<div class="dv-head">'+_mdMono(b,'lg')+'<div class="dv-ht"><span class="sd-ok">✓ '+(ar?'مدعوم على UnlockTool':'Supported by UnlockTool')+'</span><h3 id="dvName" dir="ltr">'+_esc(d.name)+'</h3>'+(b?'<small>'+_esc(b)+'</small>':'')+'</div></div>';
+  var h='<div class="dv-head">'+_mdMono(b,'lg')+'<div class="dv-ht">'+_fdOkHtml(d,ar,'sd-ok')+'<h3 id="dvName" dir="ltr">'+_esc(d.name)+'</h3>'+(b?'<small>'+_esc(b)+'</small>':'')+'</div></div>';
   h+='<div class="dv-info">'
     +cell('🔢',ar?'كود الموديل':'Model code',codes.map(_esc).join(' · '),1)
     +cell('🧠',ar?'المعالج':'Chipset',_esc(d.chip||''),0)
@@ -2866,7 +2906,7 @@ function _dvFill(d){
   h+='<div class="sd-fns dv-fns">'+_sdFnChips(d,null,ar)+'</div>';
   h+='<div class="sd-det dv-det">'+_sdDetHtml(d,g,ar)+'</div>';
   document.getElementById('dvBody').innerHTML=h;
-  document.getElementById('dvActs').innerHTML='<button type="button" class="sd-btn main" onclick="dvOrder()">🛒 '+(ar?'اطلب UnlockTool':'Order UnlockTool')+'</button><a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a>';
+  document.getElementById('dvActs').innerHTML=_fdTools(d).map(function(k){return '<button type="button" class="sd-btn main" onclick="dvOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+'</button>';}).join('')+'<a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a>';
   var x=document.querySelector('#devSheet .dv-x');if(x)x.setAttribute('aria-label',ar?'إغلاق':'Close');
 }
 function openDevice(id){
@@ -2884,11 +2924,11 @@ function closeDevice(){
   var ov=document.getElementById('devSheet');if(!ov||!ov.classList.contains('on'))return;
   ov.classList.remove('on');document.body.style.overflow='';
 }
-function dvOrder(){
+function dvOrder(k){
   closeDevice();
   // let the Back-button history settle before the order popup adds its own entry
   var wait=(typeof _navBusy!=='undefined'&&_navBusy)||Promise.resolve();
-  wait.then(function(){sdOrder();});
+  wait.then(function(){sdOrder(k);});
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('devSheet')?.classList.contains('on'))closeDevice();});
 
@@ -2951,7 +2991,7 @@ function _sdFnChips(d,problem,ar){
 function _sdCard(d,p,ar,back){
   var g=_fdGroup(d.fn),h='<div class="sd-panel">';
   if(back)h+='<button type="button" class="sd-back" onclick="sdBack()">'+(ar?'→ رجوع للنتايج':'← Back to results')+'</button>';
-  h+='<span class="sd-ok">✓ '+(ar?'مدعوم على UnlockTool':'Supported by UnlockTool')+'</span>';
+  h+=_fdOkHtml(d,ar,'sd-ok');
   h+='<div class="sd-name">'+_esc(d.name)+'</div><div class="sd-sub">'+_esc([d.codes,d.chip].filter(Boolean).join(' · '))+'</div>';
   if(p.problem){
     var cat=FD_CATS.find(function(c){return c.k===p.problem;}),has=!!g.groups[p.problem],lab=cat?(ar?cat.ar:cat.en):p.problem;
@@ -2959,14 +2999,14 @@ function _sdCard(d,p,ar,back){
   }
   h+='<div class="sd-fns">'+_sdFnChips(d,p.problem,ar)+'</div>';
   h+='<div class="sd-det" id="sdDet" hidden>'+_sdDetHtml(d,g,ar)+'</div>';
-  h+='<div class="sd-acts"><button type="button" class="sd-btn main" onclick="sdOrder()">🛒 '+(ar?'اطلب UnlockTool':'Order UnlockTool')+'</button><button type="button" class="sd-btn" id="sdDetBtn" aria-expanded="false" aria-controls="sdDet" onclick="sdDetails()">🔌 '+(ar?'الطريقة والتفاصيل':'Method & details')+'</button></div>';
+  h+='<div class="sd-acts">'+_fdTools(d).map(function(k){return '<button type="button" class="sd-btn main" onclick="sdOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+'</button>';}).join('')+'<button type="button" class="sd-btn" id="sdDetBtn" aria-expanded="false" aria-controls="sdDet" onclick="sdDetails()">🔌 '+(ar?'الطريقة والتفاصيل':'Method & details')+'</button></div>';
   return h+'</div>';
 }
 function _sdHtml(Q,list,ar){
   var p=Q.p;
   if(!list.length){
     var wa='https://wa.me/201060121682?text='+encodeURIComponent((ar?'السلام عليكم، عايز أعرف الجهاز ده مدعوم على أنهي أداة: ':'Hi, which tool supports this phone: ')+Q.q);
-    return '<div class="sd-panel sd-none">'+_sdHead(ar?'بحث في قائمة الأجهزة':'Device list search')+'<div class="sd-name">😕 '+(ar?'"'+_esc(Q.q)+'" مش موجود في قائمة UnlockTool':'"'+_esc(Q.q)+'" isn\'t in the UnlockTool list')+'</div><div class="sd-hint">'+(ar?'جرّب تكتب كود الموديل (من الإعدادات ← حول الهاتف)، أو ابعتلنا ونأكدلك قبل ما تطلب.':'Try the model code (Settings → About phone), or message us and we\'ll confirm before you order.')+'</div><div class="sd-acts"><a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسألنا على واتساب':'Ask us on WhatsApp')+'</a><button type="button" class="sd-btn" id="sdNotifyBtn" onclick="sdNotify()">🔔 '+(ar?'بلّغني لما يتدعم':'Notify me')+'</button></div><form class="sd-notify" id="sdNotify" hidden onsubmit="return sdNotifySubmit(event)"><label for="sdPhone">'+(ar?'رقم الواتساب بتاعك، وأول ما الجهاز يتضاف هنبلغك:':'Your WhatsApp number — we\'ll message you once it\'s added:')+'</label><div class="sd-notify-row"><input id="sdPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="20"><button type="submit" class="sd-btn main">'+(ar?'سجّل':'Save')+'</button></div><div class="sd-notify-msg" id="sdNotifyMsg" role="status"></div></form></div>';
+    return '<div class="sd-panel sd-none">'+_sdHead(ar?'بحث في قائمة الأجهزة':'Device list search')+'<div class="sd-name">😕 '+(ar?'"'+_esc(Q.q)+'" مش موجود في قائمة الأجهزة المدعومة':'"'+_esc(Q.q)+'" isn\'t in the supported list')+'</div><div class="sd-hint">'+(ar?'جرّب تكتب كود الموديل (من الإعدادات ← حول الهاتف)، أو ابعتلنا ونأكدلك قبل ما تطلب.':'Try the model code (Settings → About phone), or message us and we\'ll confirm before you order.')+'</div><div class="sd-acts"><a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسألنا على واتساب':'Ask us on WhatsApp')+'</a><button type="button" class="sd-btn" id="sdNotifyBtn" onclick="sdNotify()">🔔 '+(ar?'بلّغني لما يتدعم':'Notify me')+'</button></div><form class="sd-notify" id="sdNotify" hidden onsubmit="return sdNotifySubmit(event)"><label for="sdPhone">'+(ar?'رقم الواتساب بتاعك، وأول ما الجهاز يتضاف هنبلغك:':'Your WhatsApp number — we\'ll message you once it\'s added:')+'</label><div class="sd-notify-row"><input id="sdPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="20"><button type="submit" class="sd-btn main">'+(ar?'سجّل':'Save')+'</button></div><div class="sd-notify-msg" id="sdNotifyMsg" role="status"></div></form></div>';
   }
   var bases=[],by={};list.forEach(function(d){if(!by[d.base]){by[d.base]=[];bases.push(d.base);}by[d.base].push(d);});
   if(list.length===1)return _sdCard(list[0],p,ar,false);
@@ -2995,10 +3035,11 @@ function sdPick(kind,v){
   var top=el.getBoundingClientRect().top;if(top<70||top>innerHeight-160)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function sdBack(){_sdSel=null;_sdRender(true);}
-function sdOrder(){
-  var t=TOOLS.find(function(x){return x.id==='unlocktool';});
+function sdOrder(k){
+  var key=_fdT(k||_fdTools(_sdSel||_dvCur)[0]).tool;
+  var t=TOOLS.find(function(x){return x.id===key;});
   if(!t){window.open('https://wa.me/201060121682','_blank','noopener');return;}
-  selectTool('unlocktool');
+  selectTool(key);
 }
 function _sdDetHtml(d,g,ar){
   var h='<div class="fd-sec">🛠 '+(ar?'كل الوظائف المتاحة للجهاز':'All functions for this device')+'</div><ul class="fd-ops">';
@@ -3011,7 +3052,7 @@ function _sdDetHtml(d,g,ar){
     if(g.modes.length)h+='<div class="fd-tags" dir="ltr">'+g.modes.map(function(x){return '<span>'+_esc(x)+'</span>';}).join('')+'</div>';
     h+='</div>';
   }
-  h+='<div class="fd-note">⚠️ '+(ar?'الوظائف بتختلف حسب إصدار السوفت والـ security patch. إحنا بنأجرلك الأداة، ونجاح العملية على الجهاز مسؤولية الفني.':'Functions vary with firmware and security patch. We rent you the tool; the result on the phone is the technician\'s responsibility.')+'<br><small>'+(ar?'المصدر: قائمة أجهزة UnlockTool — تحديث ':'Source: UnlockTool supported list — updated ')+FINDER_SRC_DATE+'</small></div>';
+  h+=_fdNoteHtml(d,ar);
   return h;
 }
 function sdDetails(){
