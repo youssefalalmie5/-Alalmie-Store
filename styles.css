@@ -1011,20 +1011,21 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 .ac-field .field-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--bright);font-size:14px}
 /* ---- Homepage offers banner ---- */
 /* offers strip (one line above the tools, opens the offers page) */
-.offers-banner{margin:6px 0 12px}
+.offers-banner{margin:6px 0 10px}
 @media(min-width:768px){.offers-banner{max-width:620px;margin-inline:auto}}
-.ob-strip{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;border:1.5px solid rgba(124,77,255,.3);background:linear-gradient(135deg,rgba(124,77,255,.14),rgba(41,121,255,.06));color:var(--bright);font-family:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s}
+.ob-strip{position:relative;width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border-radius:12px;border:1.5px solid rgba(124,77,255,.45);background:linear-gradient(135deg,rgba(124,77,255,.16),rgba(41,121,255,.06));color:var(--bright);font-family:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s;animation:obGlow 2.6s ease-in-out infinite}
 .ob-strip:active{transform:scale(.98)}
-.ob-fire{font-size:18px;line-height:1;flex-shrink:0;animation:bnPulse 1.5s ease-in-out infinite}
-.ob-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.ob-txt b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ob-txt small{font-size:11px;font-weight:700;color:var(--green)}
+@keyframes obGlow{0%,100%{box-shadow:0 0 0 rgba(124,77,255,0)}50%{box-shadow:0 0 14px rgba(124,77,255,.45)}}
+.ob-fire{font-size:15px;line-height:1;flex-shrink:0;animation:bnPulse 1.5s ease-in-out infinite}
+.ob-txt{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden}
+.ob-txt b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ob-txt small{flex-shrink:0;font-size:10.5px;font-weight:800;color:var(--green);background:rgba(34,197,94,.12);padding:2px 6px;border-radius:6px;white-space:nowrap}
 .ob-logos{display:flex;flex-shrink:0}
-.ob-logos img,.ob-logos i{width:26px;height:26px;border-radius:8px;object-fit:contain;background:#fff;border:2px solid var(--bg);margin-inline-start:-8px;display:grid;place-items:center;font-size:9px;font-weight:800;font-style:normal;color:#fff}
+.ob-logos img,.ob-logos i{width:20px;height:20px;border-radius:6px;object-fit:contain;background:#fff;border:1.5px solid var(--bg);margin-inline-start:-6px;display:grid;place-items:center;font-size:8px;font-weight:800;font-style:normal;color:#fff}
 .ob-logos>:first-child{margin-inline-start:0}
-.ob-go{flex-shrink:0;padding:6px 10px;border-radius:9px;background:var(--purple);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.ob-go{flex-shrink:0;padding:4px 9px;border-radius:8px;background:var(--purple);color:#fff;font-size:10.5px;font-weight:700;white-space:nowrap}
 @keyframes bnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
-@media (prefers-reduced-motion:reduce){.ob-fire{animation:none}}
+@media (prefers-reduced-motion:reduce){.ob-fire,.ob-strip{animation:none}}
 .offer-usd{font-size:16px;font-weight:700;color:var(--purple)}
 /* discount code */
 .discount-card{margin-top:10px;border-radius:14px;border:1px solid var(--border);background:var(--card);overflow:hidden}
@@ -1354,3 +1355,4 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
   --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E")}
 .lamp-widget[data-on] .lamp-bead::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z'/%3E%3C/svg%3E")}
 :root[data-theme="light"] .lamp-bead{background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#9333ea}
+@media(max-width:380px){.ob-logos{display:none}}
