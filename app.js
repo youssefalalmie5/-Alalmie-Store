@@ -2393,9 +2393,9 @@ function _fdBuildRows(rows){
     String(r.model_codes||'').toLowerCase().split(/[|\/,;\s]+/).forEach(function(c){
       c=c.replace(/[^a-z0-9]/g,'');if(c.length<2)return;ct.push(c);if(/^sm[a-z]\d/.test(c))ct.push(c.slice(2));
     });
-    var set=new Set(nt.concat(ct,_fdTokens(r.brand)));
+    var set=new Set(nt.concat(ct,_fdTokens(r.brand))),cht=_fdChipToks(r.chipset,r.chipset_family);
     for(var i=0;i<nt.length-1;i++)set.add(nt[i]+nt[i+1]);
-    return{id:r.id,tool:r.tool_key,tools:[r.tool_key||'unlocktool'],brand:r.brand,name:r.name,codes:r.model_codes||'',chip:_fdChip(r.chipset,r.chipset_family),fam:r.chipset_family||'Other',fn:r.functions||[],nt:nt,ct:ct,set:set,base:r.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()};
+    return{id:r.id,tool:r.tool_key,tools:[r.tool_key||'unlocktool'],brand:r.brand,name:r.name,codes:r.model_codes||'',chip:_fdChip(r.chipset,r.chipset_family),fam:r.chipset_family||'Other',fn:r.functions||[],nt:nt,ct:ct,set:set,cht:cht,base:r.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()};
   });
 }
 async function _fdFetchAll(){
@@ -2429,6 +2429,7 @@ const FD_ALIASES=[
   ['انفنكس|انفينكس|انفينيكس|انفنيكس','infinix'],['ايتل','itel'],['هواوي','huawei'],['هونر|هونور|اونر','honor'],
   ['نوكيا','nokia'],['موتورولا','motorola'],['لينوفو','lenovo'],['ون بلس|وان بلس','oneplus'],
   ['ايفون|ايفن|اي فون','iphone'],['ايباد|اي باد','ipad'],['ابل','apple'],
+  ['ميدياتك|ميديا تك|ميدياتيك|ميديتك','mediatek'],['كوالكوم|كوالكم','qualcomm'],['سناب دراجون|سنابدراجون|سناب دراغون|سنابدراغون','snapdragon'],['يونيسوك|يونيسك','unisoc'],['سبريدترم|سبريد ترم','spreadtrum'],['كيرين','kirin'],['اكسينوس|اكسنوس','exynos'],['هيليو|هيلو','helio'],
   ['نوت','note'],['سبارك','spark'],['هوت','hot'],['كامون','camon'],['بوفا','pova'],['سمارت','smart'],
   ['نوفا','nova'],['رينو','reno'],['برو','pro'],['ماكس','max'],['بلس','plus'],['لايت','lite'],['ميني','mini'],['الترا','ultra'],['برايم','prime']
 ].map(function(a){return[new RegExp('(^|\\s)(?:ال|و|ب|لل)?(?:'+a[0]+')(?=\\s|$)','g'),'$1 '+a[1]+' '];});
@@ -2446,6 +2447,15 @@ const FD_PROBLEMS=[
 const FD_STOP=new Set(['the','my','phone','device','mobile','is','does','do','support','supported','supports','can','i','for','with','on','have','has','it','work','works','tool','unlocktool','unlock','model','and','or','to','in','of','what','about','check','find','please','pls','plz']);
 const FD_SERIES=new Set(['note','redmi','poco','spark','hot','camon','pova','pop','smart','nova','mate','reno','iphone','ipad','tab','zero','pixel']);
 const FD_BRANDS={samsung:'Samsung',xiaomi:'Xiaomi',redmi:'Xiaomi',poco:'Xiaomi',oppo:'Oppo',vivo:'Vivo',realme:'Realme',tecno:'Tecno',infinix:'Infinix',itel:'itel',huawei:'Huawei',honor:'Huawei',nokia:'Nokia',motorola:'Motorola',lenovo:'Lenovo',oneplus:'OnePlus',apple:'Apple',iphone:'Apple',ipad:'Apple',lg:'LG',zte:'ZTE',tcl:'TCL',asus:'ASUS',alcatel:'Alcatel',meizu:'Meizu',wiko:'Wiko',hisense:'Hisense',umidigi:'Umidigi',oukitel:'Oukitel',ulefone:'Ulefone',cubot:'Cubot'};
+// search by processor: "mt6765", "helio g80", "snapdragon 680", "sc9863a", "mediatek", "qualcomm"...
+var FD_FAM_TOK={mediatek:['mediatek','mtk'],qualcomm:['qualcomm','snapdragon','qcom'],unisoc:['unisoc','spreadtrum','sprd'],kirin:['kirin','hisilicon'],exynos:['exynos']};
+function _fdChipToks(chip,fam){
+  var t=_fdTokens(String(chip||'').toLowerCase().replace(/bypass/g,' ').replace(/[_\-]+/g,' ')),out=new Set();
+  t.forEach(function(x){if(/\D/.test(x)||x.length>=3)out.add(x);});
+  for(var i=0;i<t.length-1;i++)out.add(t[i]+t[i+1]);
+  (FD_FAM_TOK[String(fam||'').toLowerCase()]||[]).forEach(function(x){out.add(x);});
+  return out;
+}
 function _fdTokens(s){
   s=String(s||'').toLowerCase().replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);});
   return s.replace(/[^a-z0-9+\s]/g,' ').split(/\s+/).filter(Boolean);
@@ -2461,6 +2471,7 @@ function _fdParse(text){
     var t=raw[i],nx=raw[i+1]||'';
     if(/^[a-z]$/.test(t)&&/^\d+[a-z]*$/.test(nx)){toks.push(t+nx);i++;continue;}
     if(t==='sm'&&/^[a-z]\d/.test(nx)){toks.push(t+nx);i++;continue;}
+    if((t==='mt'||t==='sc'||t==='msm'||t==='sdm'||t==='sm')&&/^\d{3,}[a-z]*$/.test(nx)){toks.push(t+nx);i++;continue;}
     toks.push(t);
   }
   toks=toks.filter(function(t){return !FD_STOP.has(t);});
@@ -2470,9 +2481,11 @@ function _fdParse(text){
   return{brand:brand,problem:problem,q:q,modelish:modelish};
 }
 function _fdTokMatch(d,t){
-  if(d.set.has(t))return true;
-  if(t.length>=4&&/\d/.test(t))for(var i=0;i<d.ct.length;i++)if(d.ct[i].indexOf(t)===0)return true;
-  return false;
+  if(d.set.has(t))return 1;
+  if(/^sm[a-z]\d/.test(t)&&d.set.has(t.slice(2)))return 1;
+  if(t.length>=4&&/\d/.test(t))for(var i=0;i<d.ct.length;i++)if(d.ct[i].indexOf(t)===0||(/^sm[a-z]\d/.test(t)&&d.ct[i].indexOf(t.slice(2))===0))return 1;
+  if(d.cht){if(d.cht.has(t))return 2;if(t.length>=5&&/\d/.test(t)){var it=d.cht.values(),x;while(!(x=it.next()).done)if(x.value.indexOf(t)===0)return 2;}}
+  return 0;
 }
 function _fdSearch(p){
   if(!FD||!p.q.length)return[];
@@ -2480,8 +2493,8 @@ function _fdSearch(p){
   for(var i=0;i<FD.length;i++){
     var d=FD[i];
     if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))continue;
-    var ok=true;for(var j=0;j<p.q.length;j++)if(!_fdTokMatch(d,p.q[j])){ok=false;break;}
-    if(ok){var bl=d.brand.toLowerCase(),bt=_fdTokens(d.base).filter(function(t){return t!==bl;});res.push({d:d,extra:Math.max(0,bt.length-p.q.length)+(d.name!==d.base?0.5:0)});}
+    var ok=true,chip=0;for(var j=0;j<p.q.length;j++){var m=_fdTokMatch(d,p.q[j]);if(!m){ok=false;break;}if(m===2)chip++;}
+    if(ok){var bl=d.brand.toLowerCase(),bt=_fdTokens(d.base).filter(function(t){return t!==bl;});res.push({d:d,extra:chip?100:Math.max(0,bt.length-p.q.length)+(d.name!==d.base?0.5:0)});}
   }
   res.sort(function(a,b){return a.extra-b.extra||a.d.id-b.d.id;});
   return res.map(function(r){return r.d;});
