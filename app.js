@@ -1870,10 +1870,36 @@ function _botPricesList(){
   txt+='\n\n'+(ar?'اضغط على الأداة في الصفحة الرئيسية لتفاصيل كل المدد والأسعار.':'Tap a tool on the main page for full price details.');
   return txt;
 }
+// Arabic / spoken names for tools (already normalized like _normAr: ا ه ي, no hamza)
+var BOT_TOOL_AR={
+  umt:['حافظ','هافظ','هافيدك','حافظ a12','يو ام تي'],
+  unlocktool:['انلوك تول','يونلوك تول','انلوكتول','unlock tool'],
+  chimera:['كيميرا','شيميرا','كميرا تول'],
+  skulocker:['اس كي','سك انلوكر','اس كي انلوكر','sk unlocker','sk'],
+  mobiledit:['موبايل ايديت','موبيل ايديت','موبيلايديت'],
+  hydra:['اوكسجين','اكسجين','هيدرا','oxygen'],
+  sigma:['سيجما','سجما'],
+  an_tool:['ايه ان تول','اي ان تول','an tool'],
+  dft:['دي اف تي','دفت'],
+  eft_pro:['اي اف تي','ايفت','eft'],
+  pandora:['باندورا','بندورا'],
+  honor_frp:['هونر','هونور','honor'],
+  apple_id:['ابل اي دي','ابل ايدي','اكونت ابل','حساب ابل','apple id'],
+  tsm:['تسم','تي اس ام','تسم تول'],
+  borneo_2:['بورنيو','برنيو'],
+  check_imei_sn:['فحص ايمي','فحص سيريال','check imei']
+};
+function _botToolHit(norm,t){
+  if(norm.indexOf(t.name.toLowerCase())!==-1||norm.indexOf(t.id.toLowerCase())!==-1)return true;
+  var al=BOT_TOOL_AR[t.id];if(!al)return false;
+  var w=' '+norm.replace(/\s+/g,' ')+' ';
+  for(var k=0;k<al.length;k++){if(w.indexOf(' '+al[k]+' ')!==-1)return true;}
+  return false;
+}
 function _botToolPrice(norm){
   for(var i=0;i<TOOLS.length;i++){
     var t=TOOLS[i];
-    if(norm.indexOf(t.name.toLowerCase())!==-1||norm.indexOf(t.id.toLowerCase())!==-1){
+    if(_botToolHit(norm,t)){
       var plans=getPlansAllRaw(t.name),ar=(botLang||currentLang)==='ar';
       if(!plans.length)return ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.';
       var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
