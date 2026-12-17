@@ -1974,19 +1974,18 @@ function _botLinkify(html){
 }
 function _chatRender(){
   var body=document.getElementById('chatBody'),chips=document.getElementById('chatChips'),ar=(botLang||currentLang)==='ar';
+  // the chat follows its own language, even inside a page in the other one
+  body.dir=chips.dir=ar?'rtl':'ltr';var ci=document.getElementById('chatInput');if(ci)ci.dir=ar?'rtl':'ltr';
   body.innerHTML=chatMsgs.map(function(m){
     var cls=m.role==='bot'?'chat-msg chat-msg-bot':'chat-msg chat-msg-user';
     var time=m.time.toLocaleTimeString(ar?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
     var txt=m.text;
     if(m.html)return '<div class="'+cls+' chat-msg-wide">'+m.html+'<span class="chat-time">'+time+'</span></div>';
     if(txt==='_langpicker_'){
-      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Alalmie Bot 👋</div><div class="cw-sub">'+(ar?'مساعدك الشخصي في المتجر':'Your personal store assistant')+'</div></div><br>'+(ar?'اختار اللغة':'Choose your language')+':<div class="chat-lang-row"><button class="chat-lang-btn" onclick="chatQuick(\'عربي 🇪🇬\')"><span class="lang-flag">🇪🇬</span> عربي</button><button class="chat-lang-btn" onclick="chatQuick(\'English 🇬🇧\')"><span class="lang-flag">🇬🇧</span> English</button></div><span class="chat-time">'+time+'</span></div>';
+      return '<div class="'+cls+' chat-msg-wide bl-wrap"><div class="bl"><b>أهلاً بيك في العالمي Store 👋</b><small>Welcome to Alalmie Store</small><p>اختار لغة المحادثة · Choose your language</p><div class="bl-row"><button type="button" class="bl-btn" onclick="chatQuick(\'عربي 🇪🇬\')"><span>🇪🇬</span><b>عربي</b></button><button type="button" class="bl-btn" onclick="chatQuick(\'English 🇬🇧\')"><span>🇬🇧</span><b>English</b></button></div></div><span class="chat-time">'+time+'</span></div>';
     }
-    if(txt==='_welcome_ar_'){
-      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">أهلاً بيك! 😊</div><div class="cw-sub">أنا Alalmie Bot، معاك في أي حاجة تحتاجها.<br>اختار من القائمة أو اكتبلي سؤالك.</div></div>'+_botMenuHtml(true)+'<span class="chat-time">'+time+'</span></div>';
-    }
-    if(txt==='_welcome_en_'){
-      return '<div class="'+cls+'"><div class="chat-welcome"><div class="cw-name">Welcome! 😊</div><div class="cw-sub">I\'m Alalmie Bot, happy to help you!<br>Pick from the menu or type your question.</div></div>'+_botMenuHtml(false)+'<span class="chat-time">'+time+'</span></div>';
+    if(txt==='_welcome_ar_'||txt==='_welcome_en_'){
+      return '<div class="'+cls+' chat-msg-wide bm-wrap">'+_botMenuHtml(ar)+'<span class="chat-time">'+time+'</span></div>';
     }
     if(txt==='_bot_tools_pick_'){return '<div class="'+cls+'">'+_botToolsPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
     if(txt==='_bot_plans_pick_'){return '<div class="'+cls+'">'+_botPlansPickHtml(ar)+'<span class="chat-time">'+time+'</span></div>';}
@@ -1997,7 +1996,7 @@ function _chatRender(){
     return'<div class="'+cls+'">'+_botLinkify(accountEsc(txt).replace(/\n/g,'<br>'))+'<span class="chat-time">'+time+'</span></div>';
   }).join('');
   var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
-  if(last&&last.qr&&!/^_welcome_(ar|en)_$/.test(last.text)){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
+  if(last&&last.qr&&!/^(_welcome_(ar|en)_|_langpicker_)$/.test(last.text)){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
   else chips.innerHTML='';
   setTimeout(function(){body.scrollTop=body.scrollHeight;},50);
 }
@@ -2009,7 +2008,7 @@ function botSend(e){
   chatMsgs.push({role:'user',text:text,time:new Date()});
   _chatRender();
   var body=document.getElementById('chatBody');
-  var typ=document.createElement('div');typ.className='chat-typing';typ.id='chatTyping';typ.innerHTML='<span></span><span></span><span></span>';body.appendChild(typ);body.scrollTop=body.scrollHeight;
+  var typ=document.createElement('div');typ.className='chat-typing chat-msg-bot';typ.id='chatTyping';typ.innerHTML='<span></span><span></span><span></span>';body.appendChild(typ);body.scrollTop=body.scrollHeight;
   setTimeout(function(){
     var el=document.getElementById('chatTyping');if(el)el.remove();
     var result;
@@ -2064,17 +2063,38 @@ function _botWelcomeAfterLang(){
     qr_ar:['🔍 بدور على أداة لجهازي','إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','العروض','تواصل معانا'],
     qr_en:['How to order?','Available tools','Payment methods','Track order','Offers','Contact us']};
 }
+const BM_IC={
+  cart:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  user:'<circle cx="9" cy="8" r="4"/><path d="M2 20c1.2-3.5 3.8-5.5 7-5.5s5.8 2 7 5.5M19 8v6M16 11h6"/>',
+  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5.5h4"/><circle cx="12" cy="13" r="2.6"/><path d="m14 15 2 2"/>'
+};
+function _bmIc(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+BM_IC[k]+'</svg>';}
 function _botMenuHtml(ar){
-  var items=ar?[
-    ['🛒','ابدأ طلب جديد'],['🛠️','الأدوات المتاحة'],['💳','طرق الدفع'],['📦','تتبع طلب'],
-    ['🔥','العروض'],['📞','تواصل معانا'],['👤','تسجيل حساب'],['❓','سياسة الإيجار']
-  ]:[
-    ['🛒','Start new order'],['🛠️','Available tools'],['💳','Payment methods'],['📦','Track order'],
-    ['🔥','Offers'],['📞','Contact us'],['👤','Register'],['❓','Rental policy']
-  ];
-  var fd=ar?'🔍 بدور على أداة لجهازي':'🔍 Find a tool for my phone';
-  return '<div class="chat-menu"><div class="chat-menu-item cmi-finder" onclick="chatQuick(\''+fd+'\')"><span class="cmi-ic">📱</span><span><b>'+(ar?'جهازك مدعوم ولا لأ؟':'Is your phone supported?')+'</b><small>'+(ar?'اكتب الموديل والمشكلة وأنا أقولك الأداة والوظائف والطريقة':'Type the model and problem; I\'ll show the tool, functions and method')+'</small></span></div>'+items.map(function(it){return '<div class="chat-menu-item" onclick="chatQuick(\''+it[1].replace(/'/g,"\\'")+'\')"><span class="cmi-ic">'+it[0]+'</span>'+it[1]+'</div>';}).join('')+'</div>';
+  const q=(lab)=>' onclick="chatQuick(\''+lab.replace(/'/g,"\\'")+'\')"';
+  const L=ar?{order:'ابدأ طلب جديد',offers:'العروض',track:'تتبع طلب',tools:'الأدوات المتاحة',pay:'طرق الدفع',policy:'سياسة الإيجار',reg:'تسجيل حساب',contact:'تواصل معانا',fd:'🔍 بدور على أداة لجهازي'}
+            :{order:'Start new order',offers:'Offers',track:'Track order',tools:'Available tools',pay:'Payment methods',policy:'Rental policy',reg:'Register',contact:'Contact us',fd:'🔍 Find a tool for my phone'};
+  const short=ar?{order:'طلب جديد',offers:'العروض',track:'تتبع طلب',tools:'الأدوات'}:{order:'New order',offers:'Offers',track:'Track',tools:'Tools'};
+  const n=typeof liveOffersByPlan==='function'?liveOffersByPlan().length:0;
+  const tile=(k,ic,c)=>'<button type="button" class="bm-tile" style="--c:'+c+'"'+q(L[k])+'><span class="bm-ic">'+_bmIc(ic)+(k==='offers'&&n?'<em>'+n+'</em>':'')+'</span><b>'+short[k]+'</b></button>';
+  const row=(k,ic,c,sub)=>'<button type="button" class="bm-row" style="--c:'+c+'"'+q(L[k])+'><span class="bm-ic">'+_bmIc(ic)+'</span><span class="bm-rt"><b>'+L[k]+'</b><small>'+sub+'</small></span><i>›</i></button>';
+  return '<div class="bm">'
+    +'<div class="bm-hi"><button type="button" class="bm-lang" onclick="_botSetLang(\''+(ar?'en':'ar')+'\')">🌐 '+(ar?'English':'عربي')+'</button><b>'+(ar?'أهلاً بيك 👋':'Hi there 👋')+'</b><small>'+(ar?'أنا مساعد العالمي Store. اختار من تحت أو اكتب سؤالك.':'I\'m the Alalmie Store assistant. Pick below or type your question.')+'</small></div>'
+    +'<button type="button" class="bm-finder"'+q(L.fd)+'><span class="bm-ic">'+_bmIc('phone')+'</span><span class="bm-rt"><b>'+(ar?'جهازك مدعوم ولا لأ؟':'Is your phone supported?')+'</b><small>'+(ar?'اكتب الموديل والمشكلة، وأقولك الأداة والطريقة':'Type the model and problem; I\'ll show the tool and method')+'</small></span><i>›</i></button>'
+    +'<div class="bm-quick">'+tile('order','cart','#8b5cf6')+tile('offers','tag','#ef4444')+tile('track','box','#f59e0b')+tile('tools','grid','#3b82f6')+'</div>'
+    +'<div class="bm-list">'
+    +row('pay','card','#10b981',ar?'فودافون كاش، إنستاباي، Binance':'Vodafone Cash, InstaPay, Binance')
+    +row('policy','doc','#94a3b8',ar?'الشروط ومسؤولية الاستخدام':'Terms and usage responsibility')
+    +row('reg','user','#a78bfa',ar?'تابع طلباتك وأكوادك':'Follow your orders and codes')
+    +row('contact','chat','#22c55e',ar?'رقم الواتساب بتاعنا':'Our WhatsApp number')
+    +'</div></div>';
 }
+function _botSetLang(l){botLang=l;_updateBotUI();_chatRender();}
 function _updateBotUI(){
   var ar=(botLang||currentLang)==='ar';
   document.getElementById('chatInput').placeholder=ar?'اكتب سؤالك...':'Type your question...';
@@ -3011,8 +3031,7 @@ function sdNotifySubmit(e){
 function openHelp(){
   document.getElementById('helpTitle').textContent='Alalmie Bot';
   _updateBotUI();
-  botLang=currentLang==='en'?'en':'ar';
-  if(!chatMsgs.length){var w=_botWelcomeAfterLang();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
+  if(!chatMsgs.length){var w=botLang?_botWelcomeAfterLang():_botLangPicker();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
   document.getElementById('helpOverlay').classList.add('on');
   document.body.style.overflow='hidden';
   setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;},200);
