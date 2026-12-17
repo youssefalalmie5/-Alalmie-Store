@@ -43,6 +43,13 @@ function planOffer(p){
   OFFERS.forEach(o=>{if(o.plan_id!==p.id||(o.expires_at&&new Date(o.expires_at)<=now))return;if(!best||Number(o.offer_price)<Number(best.offer_price))best=o;});
   return best;
 }
+// live offers, one per plan (the cheaper one when a plan has two)
+function liveOffersByPlan(){
+  if(typeof OFFERS==='undefined')return [];
+  const seen={},out=[];
+  OFFERS.forEach(o=>{if(seen[o.plan_id])return;const b=planOffer({id:o.plan_id});if(b){seen[o.plan_id]=1;out.push(b);}});
+  return out;
+}
 function hasRegisterLink(id){return !!(TOOL_LINKS[id]&&TOOL_LINKS[id].register);}
 function needsAccountStage(){
   if(!selectedTool||selectedTool.id!=='unlocktool'||!selectedPlan)return false;
@@ -1206,7 +1213,7 @@ function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
   const now=new Date();
-  const live=OFFERS.filter(o=>!o.expires_at||new Date(o.expires_at)>now);
+  const live=liveOffersByPlan();
   if(!live.length){wrap.style.display='none';wrap.innerHTML='';return;}
   const ar=currentLang==='ar',n=live.length;
   let best=0;
@@ -2972,17 +2979,18 @@ function _offerCard(o,ar){
 function lowerPrice(toolName){
   var ar=currentLang==='ar';
   var msg=ar
-    ?'مرحبا، لقيت سعر أقل لأداة '+toolName+'\nالمكان: \nالسعر: '
-    :'Hi, I found a lower price for '+toolName+'\nWhere: \nPrice: ';
+    ?'مرحبا، لقيت سعر أقل لأداة '+(toolName||': ')+'\nالمكان: \nالسعر: '
+    :'Hi, I found a lower price for '+(toolName||'(tool): ')+'\nWhere: \nPrice: ';
   window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
 }
 function offerOrder(toolKey,planId){
   closeOffers();
   const t=TOOLS.find(x=>x.id===toolKey);
   if(!t)return;
-  const offer=OFFERS.find(o=>o.plan&&o.plan.tool&&o.plan.tool.key===toolKey&&o.plan_id===planId);
-  if(!offer)return;
-  const plan=getPlans(t.name).find(p=>p.id===planId);
+  // two live offers on one plan -> the cheaper one (same as the card shows)
+  const offer=planOffer({id:planId});
+  if(!offer||!offer.plan||!offer.plan.tool||offer.plan.tool.key!==toolKey)return;
+  const plan=getPlansAll(t.name).find(p=>p.id===planId);
   if(!plan)return;
   selectedTool=t;selectedPlan=plan;activeOffer=offer;offerViaPlan=false;
   selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;
@@ -3003,25 +3011,70 @@ function openOffers(){
     root.innerHTML='<div class="offers-empty"><div class="oe-ico">⏳</div><p>'+(ar?'جاري التحميل...':'Loading...')+'</p></div>';
     document.getElementById('offersPage').classList.add('on');
     document.body.style.overflow='hidden';
-    const lw2=document.getElementById('lampWrap');if(lw2)lw2.classList.add('hide');
+    const lw2=document.getElementById('lampWrap');if(lw2)lw2.classList.add('hide');document.body.classList.add('offers-open');
     loadOffers().then(()=>{ if(document.getElementById('offersPage').classList.contains('on'))_renderOffersContent(); });
     return;
   }
   _renderOffersContent();
   document.getElementById('offersPage').classList.add('on');
   document.body.style.overflow='hidden';
-  const lw=document.getElementById('lampWrap');if(lw)lw.classList.add('hide');
+  const lw=document.getElementById('lampWrap');if(lw)lw.classList.add('hide');document.body.classList.add('offers-open');
 }
 function _renderOffersContent(){
   const ar=currentLang==='ar';
   const root=document.getElementById('offersContent');
   const now=new Date();
   const live=OFFERS.filter(o=>!o.expires_at||new Date(o.expires_at)>now);
-  root.innerHTML=live.length
-    ?'<div class="offers-grid">'+live.map(o=>_offerCard(o,ar)).join('')+'</div>'
-    :'<div class="offers-empty"><div class="oe-ico">🎁</div><h3>'+(ar?'مفيش عروض حالياً':'No offers right now')+'</h3><p>'+(ar?'بنجهّز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers. Check back soon.')+'</p></div>';
+  if(!live.length){root.innerHTML='<div class="offers-empty"><div class="oe-ico">🎁</div><h3>'+(ar?'مفيش عروض حالياً':'No offers right now')+'</h3><p>'+(ar?'بنجهّز عروض وخصومات مميزة، تابعنا وهتلاقيها هنا أول بأول.':'We are preparing special offers. Check back soon.')+'</p></div>';return;}
+  // one card per tool; two live offers on the same plan -> the cheaper one
+  const groups={};
+  live.forEach(o=>{
+    const t=o.plan.tool,k=t.key||t.name;
+    const g=groups[k]||(groups[k]={tool:t,byPlan:{}});
+    const cur=g.byPlan[o.plan_id];
+    if(!cur||Number(o.offer_price)<Number(cur.offer_price))g.byPlan[o.plan_id]=o;
+  });
+  const disc=o=>{const pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;return pp>0&&op<pp?Math.round((1-op/pp)*100):0;};
+  const list=Object.values(groups).map(g=>{
+    const offers=Object.values(g.byPlan).sort((x,y)=>durHours(x.plan)-durHours(y.plan));
+    return {tool:g.tool,offers,best:Math.max(0,...offers.map(disc))};
+  }).sort((x,y)=>y.best-x.best);
+  const total=list.reduce((n,g)=>n+g.offers.length,0),best=list[0].best;
+  const head='<div class="og-sum">'+(ar
+    ?'<b>'+total+'</b> '+(total===1?'عرض':total===2?'عرضين':total<=10?'عروض':'عرض')+' على <b>'+list.length+'</b> '+(list.length===1?'أداة':list.length===2?'أداتين':'أدوات')
+    :'<b>'+total+'</b> offers on <b>'+list.length+'</b> tools')+(best>0?' · <span class="og-sum-off">'+(ar?'خصم لحد ':'up to ')+'<bdi dir="ltr">'+best+'%</bdi>'+(ar?'':' off')+'</span>':'')+'</div>';
+  root.innerHTML=head+'<div class="og-list">'+list.map((g,i)=>_offerGroup(g,i===0&&g.best>0,ar,disc)).join('')+'</div>'
+    +'<button class="og-lower" type="button" onclick="lowerPrice(\'\')">💡 '+(ar?'لقيت سعر أقل في مكان تاني؟ ابعتلنا':'Found a lower price elsewhere? Tell us')+'</button>';
+  root.querySelectorAll('.og-card[data-logo]').forEach(c=>{if(typeof logoHue==='function')logoHue(c.dataset.logo).then(h=>{if(h!=null)c.style.setProperty('--tc','hsl('+h+' 85% 58%)');});});
 }
-function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';const lw=document.getElementById('lampWrap');if(lw)lw.classList.remove('hide');}
+function _offerLeft(o,ar){
+  if(!o.expires_at)return '';
+  const diff=new Date(o.expires_at)-new Date();if(diff<=0)return '';
+  const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4);
+  const txt=d?(ar?d+' يوم'+(h?' و'+h+' س':''):d+'d'+(h?' '+h+'h':'')):h?(ar?h+' ساعة':h+'h'):(ar?m+' دقيقة':m+'m');
+  return '<span class="og-left'+(diff<864e5?' urgent':'')+'">⏰ '+txt+'</span>';
+}
+function _offerGroup(g,hero,ar,disc){
+  const t=g.tool;
+  const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</i>';
+  const cur=ar?' ج.م':' EGP';
+  const rows=g.offers.map(o=>{
+    const p=o.plan,pp=Number(p.price)||0,op=Number(o.offer_price)||0,dc=disc(o);
+    const usd=o.offer_usd!=null?Number(o.offer_usd):p.usd!=null?Number(p.usd):null;
+    return '<div class="og-row">'
+      +'<div class="og-dur"><b>'+_esc((ar?p.duration_ar:p.duration_en)||p.duration_ar||'')+'</b>'+_offerLeft(o,ar)+'</div>'
+      +'<div class="og-price">'+(pp>op?'<s>'+pp.toLocaleString()+'</s>':'')+'<b>'+op.toLocaleString()+'<small>'+cur+'</small></b>'+(usd!=null?'<em>$'+usd+'</em>':'')+'</div>'
+      +(dc>0?'<span class="og-disc">-'+dc+'%</span>':'')
+      +'<button type="button" class="og-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(ar?'اطلب':'Order')+'</button>'
+      +'</div>';
+  }).join('');
+  const n=g.offers.length;
+  return '<div class="og-card'+(hero?' og-hero':'')+'"'+(t.logo_url?' data-logo="'+_esc(t.logo_url)+'"':'')+'>'
+    +(hero?'<div class="og-ribbon">🔥 '+(ar?'أقوى عرض':'Best deal')+'</div>':'')
+    +'<div class="og-head"><span class="og-logo">'+logo+'</span><div class="og-name"><b>'+_esc(t.name)+'</b><small>'+(ar?(n===1?'عرض واحد':n===2?'عرضين':n+' عروض'):(n===1?'1 offer':n+' offers'))+(g.best>0?' · '+(ar?'خصم لحد ':'up to ')+'<bdi dir="ltr">'+g.best+'%</bdi>'+(ar?'':' off'):'')+'</small></div></div>'
+    +'<div class="og-rows">'+rows+'</div></div>';
+}
+function closeOffers(){document.getElementById('offersPage').classList.remove('on');document.body.style.overflow='';const lw=document.getElementById('lampWrap');if(lw)lw.classList.remove('hide');document.body.classList.remove('offers-open');}
 function goHome(){closeOffers();closeHelp();closeAccount();window.scrollTo({top:0,behavior:'smooth'});}
 function openAccountHistory(){
   closeStoreSocial();
@@ -3716,7 +3769,7 @@ document.addEventListener('pointerdown',_armGuard,true);
   new MutationObserver(()=>requestAnimationFrame(sync)).observe(document.documentElement,{attributes:true,attributeFilter:['dir']});
   window.updateNavOffersCount=function(){
     const el=document.getElementById('navOffersCount');if(!el)return;
-    const now=new Date();const n=(typeof OFFERS!=='undefined'?OFFERS:[]).filter(o=>!o.expires_at||new Date(o.expires_at)>now).length;
+    const n=typeof liveOffersByPlan==='function'?liveOffersByPlan().length:0;
     el.textContent=n>9?'9+':String(n);el.hidden=!n;
   };
   let y0=window.scrollY,acc=0;

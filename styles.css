@@ -1418,3 +1418,39 @@ body.intro-on .store-bottom-nav{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.store-bottom-nav,.nav-ind,.store-nav-item svg{transition:none}}
 
 :root[data-theme="light"] .store-bottom-nav{filter:drop-shadow(0 8px 20px rgba(60,40,120,.12))}
+
+/* ===== offers page: one card per tool, a row per duration ===== */
+.og-sum{font-size:12.5px;color:var(--dim);margin:2px 2px 12px}
+.og-sum b{color:var(--bright)}
+.og-sum-off{color:var(--green);font-weight:800}
+.og-list{display:grid;gap:12px}
+.og-card{--tc:#7c4dff;position:relative;overflow:hidden;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:12px}
+.og-card::before{content:'';position:absolute;top:-40px;inset-inline-start:-30px;width:160px;height:120px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 28%,transparent),transparent);pointer-events:none}
+.og-card>*{position:relative}
+.og-hero{border-color:color-mix(in srgb,var(--tc) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--tc) 25%,transparent),0 10px 30px color-mix(in srgb,var(--tc) 22%,transparent)}
+.og-ribbon{position:absolute;top:10px;inset-inline-end:10px;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:10.5px;font-weight:800;box-shadow:0 3px 10px rgba(239,68,68,.35)}
+.og-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.og-logo img,.og-logo i{width:40px;height:40px;border-radius:11px;object-fit:contain;display:grid;place-items:center;font-size:13px;font-weight:800;font-style:normal;color:#fff}
+.og-name{display:flex;flex-direction:column;min-width:0}
+.og-name b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-name small{font-size:11px;color:var(--dim);font-weight:600}
+.og-rows{display:grid;gap:6px}
+.og-row{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05)}
+.og-dur{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.og-dur b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-left{align-self:flex-start;font-size:10px;font-weight:700;color:var(--dim);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.og-left.urgent{color:#fca5a5;background:rgba(239,68,68,.14)}
+.og-price{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex-shrink:0}
+.og-price s{font-size:10.5px;color:var(--dim);opacity:.75}
+.og-price b{font-size:15px;font-weight:900;color:var(--green);white-space:nowrap}
+.og-price b small{font-size:10px;font-weight:700;margin-inline-start:2px}
+.og-price em{font-style:normal;font-size:10.5px;font-weight:700;color:#a78bfa}
+.og-disc{flex-shrink:0;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#dc2626);padding:2px 6px;border-radius:7px;direction:ltr}
+.og-btn{flex-shrink:0;padding:8px 13px;border:0;border-radius:10px;background:var(--purple);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(124,77,255,.3)}
+.og-btn:active{transform:scale(.96)}
+.og-lower{display:block;width:100%;margin-top:14px;padding:10px;border-radius:12px;background:none;border:1px dashed var(--border);color:var(--dim);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+:root[data-theme="light"] .og-row{background:rgba(0,0,0,.025);border-color:rgba(0,0,0,.05)}
+:root[data-theme="light"] .og-left{background:rgba(0,0,0,.05)}
+:root[data-theme="light"] .og-card::before{opacity:.6}
+#offersPage .offers-body{padding-bottom:110px}
+body.offers-open .lang-btn{display:none}
