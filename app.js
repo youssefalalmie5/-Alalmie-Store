@@ -3195,11 +3195,27 @@ async function submitTrack(e){
   }catch(err){out.innerHTML='<p class="account-error">'+(ar?'حصلت مشكلة في البحث، حاول تاني.':'Something went wrong, try again.')+'</p>';}
 }
 function accountScreenTitle(ar){const m={track:['تتبع الطلب','Track order'],home:['حسابي','My account'],login:['تسجيل الدخول','Sign in'],register:['إنشاء حساب','Create account'],recovery:['استعادة الحساب','Recover account']};const v=accountSession?['حسابي','My account']:(m[accountMode]||m.home);return ar?v[0]:v[1];}
-function homeMarkup(ar){return '<div class="acc-home"><p class="account-note">'+(ar?'سجّل دخولك لمتابعة طلباتك واشتراكاتك وأكوادك.':'Sign in to follow your orders, subscriptions and codes.')+'</p>'
-  +'<button class="primary" type="button" onclick="showAccountMode(\'login\')">'+(ar?'تسجيل الدخول':'Sign in')+'</button>'
-  +'<button class="account-secondary" type="button" onclick="showAccountMode(\'register\')">'+(ar?'إنشاء حساب جديد':'Create new account')+'</button>'
-  +'<button class="account-secondary" type="button" onclick="showAccountMode(\'track\')">'+(ar?'تتبع طلبي (ضيف)':'Track my order (guest)')+'</button>'
-  +'<button class="account-link-btn" type="button" onclick="showAccountMode(\'recovery\')">'+(ar?'نسيت كلمة المرور؟':'Forgot password?')+'</button></div>';}
+const ACX_IC={user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
+function homeMarkup(ar){
+  const logo=(document.querySelector('.header .logo-svg svg')||{}).outerHTML||'';
+  return '<div class="acx">'
+    +'<div class="acx-brand"><div class="acx-logo">'+logo+'</div>'
+    +'<h3>'+(ar?'سجّل دخولك':'Sign in')+'</h3>'
+    +'<p>'+(ar?'تابع طلباتك وأكوادك واشتراكاتك من مكان واحد':'Follow your orders, codes and subscriptions in one place')+'</p></div>'
+    +'<form class="acx-card" onsubmit="submitAccountLogin(event)">'
+    +'<label class="acx-field"><i>'+ACX_IC.user+'</i><input id="acUsername" autocomplete="username" placeholder="'+(ar?'اسم المستخدم أو البريد':'Username or email')+'" required></label>'
+    +'<label class="acx-field acx-pw"><i>'+ACX_IC.lock+'</i>'+pwField('acPassword',ar?'كلمة المرور':'Password','current-password',ar)+'</label>'
+    +'<div class="acx-row"><label class="acx-rem" title="'+(ar?'فعّلها على جهازك الشخصي بس':'Only on your personal device')+'"><input id="acRemember" type="checkbox" checked><span></span>'+(ar?'تذكرني':'Remember me')+'</label>'
+    +'<button type="button" class="acx-link" onclick="showAccountMode(\'recovery\')">'+(ar?'نسيت كلمة المرور؟':'Forgot password?')+'</button></div>'
+    +'<button class="primary" type="submit">'+(ar?'تسجيل الدخول':'Sign in')+'</button>'
+    +'<div id="accountError" class="account-error"></div>'
+    +'</form>'
+    +'<p class="acx-new">'+(ar?'جديد في العالمي Store؟ ':'New to Alalmie Store? ')+'<button type="button" onclick="showAccountMode(\'register\')">'+(ar?'أنشئ حساب مجاناً':'Create a free account')+'</button></p>'
+    +'<div class="acg-or"><span>'+(ar?'أو':'or')+'</span></div>'
+    +'<button class="acg-track" type="button" onclick="showAccountMode(\'track\')"><span class="acg-tic">📦</span><span class="acg-tt"><b>'+(ar?'تتبع طلب من غير حساب':'Track an order as a guest')+'</b><small>'+(ar?'برقم الطلب اللي ظهرلك بعد الدفع':'With the order number you got after paying')+'</small></span><i>›</i></button>'
+    +'<p class="acx-safe">🔒 '+(ar?'اتصال مشفّر':'Encrypted connection')+'</p>'
+    +'</div>';
+}
 function renderAccount(){
   renderAccountButton();
   const ar=currentLang==='ar';

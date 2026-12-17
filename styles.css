@@ -1523,3 +1523,48 @@ html[dir="rtl"] .acp-menu i{transform:scaleX(-1)}
 :root[data-theme="light"] .acp-bad{background:rgba(239,68,68,.1);color:#b91c1c}
 :root[data-theme="light"] .acp-neg{color:#b91c1c!important}
 @media(max-width:400px){.acp-tabs .md-ic{display:none}.acp-tabs .md-card{padding:8px 2px}}
+/* ===== account: guest start screen (sign-in inline) ===== */
+.acx{display:grid;gap:14px;margin-top:2px}
+.acx-brand{text-align:center;padding:6px 0 2px}
+.acx-logo{position:relative;width:76px;height:76px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;background:var(--card);border:1.5px solid rgba(168,85,247,.45);box-shadow:0 0 0 6px rgba(168,85,247,.08),0 14px 34px rgba(124,77,255,.35)}
+.acx-logo::after{content:'';position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(closest-side,rgba(168,85,247,.28),transparent);z-index:-1}
+.acx-logo svg{width:52px;height:52px}
+.acx-brand h3{margin:0 0 4px;font-size:22px;font-weight:900;color:var(--bright)}
+.acx-brand p{margin:0;font-size:12.5px;color:var(--dim)}
+.acx-card{display:grid;gap:10px;padding:16px;border-radius:20px;background:var(--card);border:1.5px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.acx-field{position:relative;display:block}
+.acx-field>i{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;z-index:1;pointer-events:none;color:var(--dim)}
+.acx-field>i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#accountContent .acx-field input{width:100%;height:50px;padding:0 14px;padding-inline-start:42px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg);color:var(--bright);font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+#accountContent .acx-pw input{padding-inline-end:46px}
+#accountContent .acx-field input:focus{border-color:#7c4dff;box-shadow:0 0 0 4px rgba(124,77,255,.15)}
+.acx-field:focus-within>i{color:#a78bfa}
+.acx .pw-eye{font-size:15px}
+.acx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 4px}
+.acx-rem{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--dim);cursor:pointer}
+.acx-rem input{position:absolute;opacity:0;pointer-events:none}
+.acx-rem span{position:relative;width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.12);transition:background .2s}
+.acx-rem span::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.acx-rem input:checked+span{background:#7c4dff}
+.acx-rem input:checked+span::after{transform:translateX(14px)}
+html[dir="rtl"] .acx-rem input:checked+span::after{transform:translateX(-14px)}
+.acx-link{background:none;border:0;padding:4px;color:#a78bfa;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.acx .primary{height:50px;padding:0!important;border-radius:14px!important}
+.acx .account-error:empty{display:none}
+.acx-new{margin:0;text-align:center;font-size:13px;color:var(--dim)}
+.acx-new button{background:none;border:0;padding:2px;color:#a78bfa;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.acx-safe{margin:2px 0 0;text-align:center;font-size:11px;color:var(--dim);opacity:.8}
+.acg-or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11.5px;font-weight:700}
+.acg-or::before,.acg-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.acg-track{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--border);color:var(--bright);font:inherit;text-align:start;cursor:pointer}
+.acg-track:active{transform:scale(.98)}
+.acg-tic{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;background:rgba(245,158,11,.14);font-size:19px}
+.acg-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acg-tt b{font-size:14px;font-weight:800}
+.acg-tt small{font-size:11.5px;color:var(--dim)}
+.acg-track i{font-style:normal;color:var(--dim);font-size:18px}
+html[dir="rtl"] .acg-track i{transform:scaleX(-1)}
+:root[data-theme="light"] .acx-card{box-shadow:0 10px 30px rgba(0,0,0,.06)}
+:root[data-theme="light"] .acx-rem span{background:rgba(0,0,0,.15)}
+:root[data-theme="light"] .acx-link,:root[data-theme="light"] .acx-new button{color:#6d28d9}
+:root[data-theme="light"] .acx-rem input:checked+span{background:#7c4dff}
