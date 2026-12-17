@@ -1134,53 +1134,31 @@ _______________
 })();
 renderCats();filterTools();loadCatalog();loadOffers().then(renderOffersBanner);
 
-let _bannerInterval=null,_bannerIdx=0,_bannerCount=0;
-function _bannerGo(i){
-  const ar=currentLang==='ar';
-  const track=document.querySelector('#offersBanner .banner-track');
-  if(!track)return;
-  _bannerIdx=((i%_bannerCount)+_bannerCount)%_bannerCount;
-  track.style.transform='translateX('+(ar?_bannerIdx*100:-_bannerIdx*100)+'%)';
-  const dots=document.getElementById('bannerDots');
-  if(dots)dots.querySelectorAll('.bn-dot').forEach(function(d,j){d.classList.toggle('active',j===_bannerIdx);});
-}
-function _bannerAutoStart(){
-  if(_bannerInterval)clearInterval(_bannerInterval);
-  if(_bannerCount>1)_bannerInterval=setInterval(function(){_bannerGo(_bannerIdx+1);},4000);
-}
+// slim strip above the tools: how many offers are live + the best discount; tapping it opens the offers page
 function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
   const now=new Date();
   const live=OFFERS.filter(o=>!o.expires_at||new Date(o.expires_at)>now);
-  if(!live.length){wrap.style.display='none';return;}
-  const ar=currentLang==='ar';
+  if(!live.length){wrap.style.display='none';wrap.innerHTML='';return;}
+  const ar=currentLang==='ar',n=live.length;
+  let best=0;
+  live.forEach(o=>{const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));});
+  const seen={},logos=[];
+  live.forEach(o=>{const t=o.plan.tool;if(logos.length<3&&!seen[t.key]){seen[t.key]=1;logos.push(t);}});
+  const logoHtml=logos.map(t=>t.logo_url
+    ?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">'
+    :'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</i>').join('');
+  const title=ar
+    ?(n===1?'عرض واحد شغال':n===2?'عرضين شغالين':n<=10?n+' عروض شغالة':n+' عرض شغال')
+    :(n===1?'1 live offer':n+' live offers');
+  const sub=best>0?(ar?'خصم لحد <bdi dir="ltr">'+best+'%</bdi>':'Up to '+best+'% off'):'';
   wrap.style.display='';
-  _bannerCount=live.length;_bannerIdx=0;
-  const track=wrap.querySelector('.banner-track');
-  track.innerHTML=live.map(o=>{
-    const t=o.plan.tool,p=o.plan;
-    const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" class="bn-logo">':'<span class="bn-logo-txt" style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</span>';
-    const offerPrice=Number(o.offer_price)||0;
-    const origPrice=Number(p.price)||0;
-    const discount=origPrice>0?Math.round((1-offerPrice/origPrice)*100):0;
-    const dur=ar?p.duration_ar:p.duration_en;
-    const usdTxt=o.offer_usd!=null?' | '+Number(o.offer_usd)+'$':p.usd!=null?' | '+Number(p.usd)+'$':'';
-    let timerHtml='';
-    if(o.expires_at){const diff=new Date(o.expires_at)-now;if(diff>0){const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);timerHtml='<div class="bn-timer">'+(ar?'⏰ ينتهي خلال ':'⏰ Ends in ')+'<span class="bn-timer-val">'+h+'h '+m+'m</span></div>';}}
-    return '<div class="bn-slide" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(discount>0?'<span class="bn-fire">🔥</span>':'')+logo+
-      '<div class="bn-info"><div class="bn-name">'+_esc(t.name)+' — '+_esc(dur||'')+'</div>'+
-      '<div class="bn-price">'+(discount>0?'<s>'+origPrice.toLocaleString()+'</s> ':'')+'<b>'+offerPrice.toLocaleString()+' '+(ar?'ج.م':'EGP')+usdTxt+'</b>'+(discount>0?' <span class="bn-disc">-'+discount+'%</span>':'')+'</div>'+timerHtml+
-      '<div class="bn-cta">'+(ar?'اطلب الآن ←':'Order now →')+'</div></div></div>';
-  }).join('');
-  const dots=document.getElementById('bannerDots');
-  if(dots)dots.innerHTML=live.length>1?live.map(function(_,i){return'<span class="bn-dot'+(i===0?' active':'')+'"></span>';}).join(''):'';
-  if(_bannerInterval)clearInterval(_bannerInterval);
-  _bannerAutoStart();
-  var sx=0,dx=0,swiping=false;
-  track.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;dx=0;swiping=true;track.style.transition='none';if(_bannerInterval)clearInterval(_bannerInterval);},{passive:true});
-  track.addEventListener('touchmove',function(e){if(!swiping)return;dx=e.touches[0].clientX-sx;var base=ar?_bannerIdx*100:-_bannerIdx*100;track.style.transform='translateX(calc('+(base)+'% + '+(dx)+'px))';},{passive:true});
-  track.addEventListener('touchend',function(){if(!swiping)return;swiping=false;track.style.transition='';var threshold=50;if(Math.abs(dx)>threshold){if(ar?dx>0:dx<0)_bannerGo(_bannerIdx+1);else if(ar?dx<0:dx>0)_bannerGo(_bannerIdx-1);else _bannerGo(_bannerIdx);}else _bannerGo(_bannerIdx);_bannerAutoStart();});
+  wrap.innerHTML='<button type="button" class="ob-strip" onclick="openOffers()">'
+    +'<span class="ob-fire" aria-hidden="true">🔥</span>'
+    +'<span class="ob-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
+    +'<span class="ob-logos" aria-hidden="true">'+logoHtml+'</span>'
+    +'<span class="ob-go">'+(ar?'اعرضها ←':'View →')+'</span></button>';
 }
 
 // === LANGUAGE TOGGLE ===
@@ -1358,6 +1336,7 @@ function toggleLang(){
   currentLang = currentLang === 'ar' ? 'en' : 'ar';
   localStorage.setItem('alalmie_lang', currentLang);
   applyLang();
+  renderOffersBanner();
   const hd=document.querySelector('.header');
   if(hd){
     hd.classList.remove('zap');
@@ -1425,7 +1404,7 @@ function toggleLang(){
     el.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
     void el.offsetWidth;
   }
-  if(logo)place(logo,H/2-70,1.7);
+  if(logo)place(logo,H/2-70,Math.max(1.7,110/(logo.offsetWidth||64)));
   if(title)place(title,H/2+30,1.35);
   bar.style.top=(H/2+88)+'px';
 
