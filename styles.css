@@ -1568,3 +1568,40 @@ html[dir="rtl"] .acg-track i{transform:scaleX(-1)}
 :root[data-theme="light"] .acx-rem span{background:rgba(0,0,0,.15)}
 :root[data-theme="light"] .acx-link,:root[data-theme="light"] .acx-new button{color:#6d28d9}
 :root[data-theme="light"] .acx-rem input:checked+span{background:#7c4dff}
+
+/* ===== assistant: full page ===== */
+#helpOverlay{padding:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:stretch;justify-content:stretch}
+#helpOverlay .chat-panel{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:0}
+#helpOverlay .chat-hdr{position:relative;background:rgba(10,10,15,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:12px 16px;gap:12px}
+:root[data-theme="light"] #helpOverlay .chat-hdr{background:rgba(245,245,250,.92)}
+#helpOverlay .chat-avatar{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#8b5cf6,#5b3df5);box-shadow:0 0 0 3px rgba(124,77,255,.18)}
+#helpOverlay .chat-avatar::after{content:'';position:absolute;bottom:0;inset-inline-end:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--bg)}
+#helpOverlay .chat-body,#helpOverlay .chat-foot{padding-inline:max(12px,calc((100% - 640px)/2))}
+#helpOverlay .chat-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.bot-card{display:grid;gap:8px;min-width:0}
+.bot-card-h{font-size:14px;font-weight:800;color:var(--bright)}
+.bot-card .trk-card{margin:0}
+.bot-card .acp-item{padding:9px 10px}
+.bot-card .acp-item .og-logo img,.bot-card .acp-item .og-logo i{width:32px;height:32px}
+.bot-off{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.bot-off .og-logo img,.bot-off .og-logo i{width:34px;height:34px;border-radius:9px}
+.bot-off-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.bot-off-m b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-off-m small{font-size:11px;color:var(--dim)}
+.bot-off-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.bot-off-p s{font-size:10px;color:var(--dim)}
+.bot-off-p b{font-size:14px;font-weight:900;color:var(--green);white-space:nowrap}
+.bot-off-p b small{font-size:9.5px}
+.bot-off .og-btn{padding:7px 11px}
+.bot-fb{display:grid;gap:10px}
+.bot-fb p{margin:0;white-space:normal}
+.bot-fb small{color:var(--dim)}
+.bot-wa{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 6px 16px rgba(37,211,102,.25)}
+.bot-wa svg{width:18px;height:18px}
+.bot-link{background:none;border:1px dashed var(--border);border-radius:10px;padding:8px;color:#a78bfa;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.chat-msg-wide .bot-card,.chat-msg .bot-card{white-space:normal}
+:root[data-theme="light"] .bot-off{background:rgba(0,0,0,.025);border-color:rgba(0,0,0,.06)}
+:root[data-theme="light"] .bot-link{color:#6d28d9}
+/* assistant background: phone-repair doodles */
+#helpOverlay .chat-body{background:radial-gradient(600px 380px at 100% 0%,rgba(124,77,255,.16),transparent 60%),radial-gradient(520px 360px at 0% 100%,rgba(41,121,255,.12),transparent 60%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%20viewBox%3D%270%200%20220%20220%27%20fill%3D%27none%27%20stroke%3D%27rgba%28168%2C85%2C247%2C0.10%29%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%0A%3Crect%20x%3D%2718%27%20y%3D%2716%27%20width%3D%2726%27%20height%3D%2744%27%20rx%3D%275%27/%3E%3Cpath%20d%3D%27M27%2021h8%27/%3E%3Ccircle%20cx%3D%2731%27%20cy%3D%2754%27%20r%3D%271.5%27/%3E%0A%3Crect%20x%3D%27150%27%20y%3D%2722%27%20width%3D%2722%27%20height%3D%2716%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M154%2022v-5a7%207%200%200%201%2014%200v5%27/%3E%0A%3Crect%20x%3D%2792%27%20y%3D%2786%27%20width%3D%2734%27%20height%3D%2734%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M100%2086v-6M109%2086v-6M118%2086v-6M100%20126v-6M109%20126v-6M118%20126v-6M92%2094h-6M92%20103h-6M92%20112h-6M132%2094h-6M132%20103h-6M132%20112h-6%27/%3E%0A%3Ccircle%20cx%3D%27186%27%20cy%3D%27150%27%20r%3D%2710%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27150%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M186%20136v4M186%20160v4M172%20150h4M196%20150h4%27/%3E%0A%3Cpath%20d%3D%27M30%20170l22-22M48%20144a7%207%200%201%200%2010%2010l-4-4-2-2z%27/%3E%0A%3Cpath%20d%3D%27M150%2092a14%2014%200%200%201%2020%200M154%2097a8%208%200%200%201%2012%200%27/%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27102%27%20r%3D%271.5%27/%3E%0A%3Cpath%20d%3D%27M70%20196l6-10%206%2010M66%2040l4%204%208-8%27/%3E%3Crect%20x%3D%27120%27%20y%3D%27176%27%20width%3D%2720%27%20height%3D%2734%27%20rx%3D%274%27/%3E%0A%3C/svg%3E") 0 0/220px 220px,var(--bg)}
+:root[data-theme="light"] #helpOverlay .chat-body{background:radial-gradient(600px 380px at 100% 0%,rgba(124,77,255,.10),transparent 60%),radial-gradient(520px 360px at 0% 100%,rgba(41,121,255,.08),transparent 60%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%20viewBox%3D%270%200%20220%20220%27%20fill%3D%27none%27%20stroke%3D%27rgba%28109%2C40%2C217%2C0.09%29%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%0A%3Crect%20x%3D%2718%27%20y%3D%2716%27%20width%3D%2726%27%20height%3D%2744%27%20rx%3D%275%27/%3E%3Cpath%20d%3D%27M27%2021h8%27/%3E%3Ccircle%20cx%3D%2731%27%20cy%3D%2754%27%20r%3D%271.5%27/%3E%0A%3Crect%20x%3D%27150%27%20y%3D%2722%27%20width%3D%2722%27%20height%3D%2716%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M154%2022v-5a7%207%200%200%201%2014%200v5%27/%3E%0A%3Crect%20x%3D%2792%27%20y%3D%2786%27%20width%3D%2734%27%20height%3D%2734%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M100%2086v-6M109%2086v-6M118%2086v-6M100%20126v-6M109%20126v-6M118%20126v-6M92%2094h-6M92%20103h-6M92%20112h-6M132%2094h-6M132%20103h-6M132%20112h-6%27/%3E%0A%3Ccircle%20cx%3D%27186%27%20cy%3D%27150%27%20r%3D%2710%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27150%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M186%20136v4M186%20160v4M172%20150h4M196%20150h4%27/%3E%0A%3Cpath%20d%3D%27M30%20170l22-22M48%20144a7%207%200%201%200%2010%2010l-4-4-2-2z%27/%3E%0A%3Cpath%20d%3D%27M150%2092a14%2014%200%200%201%2020%200M154%2097a8%208%200%200%201%2012%200%27/%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27102%27%20r%3D%271.5%27/%3E%0A%3Cpath%20d%3D%27M70%20196l6-10%206%2010M66%2040l4%204%208-8%27/%3E%3Crect%20x%3D%27120%27%20y%3D%27176%27%20width%3D%2720%27%20height%3D%2734%27%20rx%3D%274%27/%3E%0A%3C/svg%3E") 0 0/220px 220px,var(--bg)}

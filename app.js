@@ -1890,10 +1890,81 @@ function _botWelcome(){
 }
 function _botFallback(){
   var ar=(botLang||currentLang)==='ar';
-  return{text:ar?'معلش مش فاهم سؤالك 😅\nبس أنا Alalmie Bot وأقدر أساعدك في:\n• الأدوات والأسعار 🛠️\n• طريقة الطلب والدفع 💳\n• تتبع طلبك 📦\n• حسابك والتسجيل 👤\n• العروض والخصومات 🔥\n\nجرب تسألني بطريقة تانية أو اختار من القائمة.\n\nأو كلمنا واتساب: 01060121682 📞':'Sorry, I didn\'t quite get that 😅\nI\'m Alalmie Bot and I can help with:\n• Tools and prices 🛠️\n• How to order and pay 💳\n• Order tracking 📦\n• Account and registration 👤\n• Offers and discounts 🔥\n\nTry asking differently or pick from the menu.\n\nOr WhatsApp us: 01060121682 📞',
-    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','طرق الدفع','تتبع طلب','تواصل معانا'],
-    qr_en:['How to order?','Available tools','Payment methods','Track order','Contact us']};
+  return{html:'<div class="bot-fb"><p>'+(ar?'مش متأكد إني فهمت 🤔<br>اكتبها بطريقة تانية، أو كلّم فريق المتجر على واتساب وهيكمل معاك.':'Not sure I got that 🤔<br>Try rewording it, or message the store team on WhatsApp.')+'</p>'+_botWaBtn(ar)+'</div>',
+    qr_ar:['🔍 بدور على أداة لجهازي','تتبع طلب','العروض','الأدوات المتاحة'],
+    qr_en:['🔍 Find a tool for my phone','Track order','Offers','Available tools']};
 }
+// WhatsApp hand-off that carries what the customer asked
+function _botWaBtn(ar,label){
+  var qs=chatMsgs.filter(function(m){return m.role==='user';}).slice(-2).map(function(m){return m.text;});
+  var msg=(ar?'السلام عليكم، كنت بسأل المساعد في الموقع:':'Hello, I was asking the store assistant:')+(qs.length?'\n« '+qs.join(' »\n« ')+' »':'');
+  return '<a class="bot-wa" href="'+accountEsc(customerSupportUrl(msg))+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z" fill="currentColor"/></svg>'+(label||(ar?'كلّمنا على واتساب':'Message us on WhatsApp'))+'</a>';
+}
+let botAwaitRef=false;
+function _botAsync(promise){
+  var ar=(botLang||currentLang)==='ar';
+  var msg={role:'bot',text:ar?'⏳ لحظة...':'⏳ One moment...',time:new Date()};
+  chatMsgs.push(msg);_chatRender();
+  Promise.resolve(promise).then(function(r){msg.text=r.text||'';msg.html=r.html||'';msg.qr=r;_chatRender();})
+    .catch(function(e){console.error(e);msg.text='';msg.html='<div class="bot-fb"><p>'+(ar?'حصلت مشكلة في الاتصال، جرب تاني 😕':'Connection problem, try again 😕')+'</p>'+_botWaBtn(ar)+'</div>';_chatRender();});
+}
+function _botExtra(text){
+  var ar=(botLang||currentLang)==='ar';
+  var m=/\b(ORD-?[A-Z0-9]{4,14})\b/i.exec(text);
+  if(m){botAwaitRef=false;var ref=m[1].toUpperCase();if(!/^ORD-/.test(ref))ref='ORD-'+ref.slice(3);return _botTrack(ref);}
+  if(botAwaitRef&&/^[A-Z0-9]{4,10}$/i.test(text.trim())){botAwaitRef=false;return _botTrack('ORD-'+text.trim().toUpperCase());}
+  botAwaitRef=false;
+  var n=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
+  if(/طلباتي|طلبي فين|فين طلبي|طلبي وصل|تتبع|حاله الطلب|حاله طلبي|اتابع طلبي|my orders|track|order status|where is my order/.test(n))return _botTrackIntent(ar);
+  if(/كود خصم|كوبون|coupon|promo code|discount code/.test(n))return null; // handled by the knowledge base
+  if(/عروض|العرض|عرض|خصم|خصومات|تخفيض|offer|discount|sale|deal/.test(n))return _botOffers(ar);
+  return null;
+}
+function _botTrackIntent(ar){
+  if(accountSession)return _botMyOrders(ar);
+  botAwaitRef=true;
+  return{html:'<div class="bot-fb"><p>'+(ar?'📦 ابعتلي <b>رقم الطلب</b> اللي ظهرلك بعد الدفع وأنا أقولك حالته.<br><small>مثال: ORD-6E01</small>':'📦 Send me the <b>order number</b> you got after paying and I\'ll tell you its status.<br><small>e.g. ORD-6E01</small>')+'</p>'
+    +'<button type="button" class="bot-link" onclick="closeHelp();openAccount();showAccountMode(\'login\')">'+(ar?'👤 أو سجّل دخولك وشوف كل طلباتك':'👤 Or sign in to see all your orders')+'</button></div>',
+    qr_ar:['العروض','الأدوات المتاحة'],qr_en:['Offers','Available tools']};
+}
+async function _botTrackFetch(ref){
+  var call=function(id){return fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/track_by_order',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_order_id:id})}).then(function(r){if(!r.ok)throw new Error('track '+r.status);return r.json();});};
+  var d=await call(ref);
+  if((!d||(Array.isArray(d)&&!d.length))&&ref!==ref.toLowerCase()){var d2=await call(ref.toLowerCase());if(d2&&(!Array.isArray(d2)||d2.length))d=d2;}
+  return Array.isArray(d)?d[0]:d;
+}
+async function _botTrack(ref){
+  var ar=(botLang||currentLang)==='ar';
+  var o=await _botTrackFetch(ref);
+  if(!o)return{html:'<div class="bot-fb"><p>'+(ar?'ما لقيتش طلب بالرقم <bdi dir="ltr">'+accountEsc(ref)+'</bdi> 🤔<br>اتأكد من الرقم وابعته تاني.':'No order found with <bdi dir="ltr">'+accountEsc(ref)+'</bdi> 🤔<br>Check the number and send it again.')+'</p>'+_botWaBtn(ar)+'</div>',qr_ar:['العروض','الأدوات المتاحة'],qr_en:['Offers','Available tools']};
+  return{html:'<div class="bot-card"><div class="bot-card-h">📦 '+(ar?'طلب':'Order')+' <bdi dir="ltr">'+accountEsc(o.order_id||ref)+'</bdi></div>'+trackResultHtml(o,ar)+_botWaBtn(ar,ar?'استفسار عن الطلب على واتساب':'Ask about this order on WhatsApp')+'</div>',
+    qr_ar:['العروض','القائمة الرئيسية'],qr_en:['Offers','Main menu']};
+}
+async function _botMyOrders(ar){
+  var token=await accountToken();
+  if(!token){accountSession=null;return _botTrackIntent(ar);}
+  var orders=await accountRest('orders?select=*&order=created_at.desc&limit=5',token);
+  if(!orders.length)return{html:'<div class="bot-fb"><p>'+(ar?'لسه ما عندكش طلبات على الحساب ده.':'No orders on this account yet.')+'</p></div>',qr_ar:['🛒 ابدأ طلب جديد','العروض'],qr_en:['Start new order','Offers']};
+  return{html:'<div class="bot-card"><div class="bot-card-h">🧾 '+(ar?'آخر طلباتك':'Your latest orders')+'</div><div class="acp-list">'+orders.map(function(o){return customerOrderMarkup(o,ar);}).join('')+'</div>'
+    +'<button type="button" class="bot-link" onclick="closeHelp();openAccount()">'+(ar?'كل طلباتي في حسابي ›':'All my orders in my account ›')+'</button></div>',
+    qr_ar:['العروض','القائمة الرئيسية'],qr_en:['Offers','Main menu']};
+}
+async function _botOffers(ar){
+  if(!_offersLoaded)await loadOffers();
+  var list=liveOffersByPlan().map(function(o){var pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;return{o:o,d:pp>op&&pp>0?Math.round((1-op/pp)*100):0};}).sort(function(a,b){return b.d-a.d;});
+  if(!list.length)return{html:'<div class="bot-fb"><p>'+(ar?'مفيش عروض شغالة دلوقتي 🙏<br>تابعنا وهتلاقي العروض الجديدة هنا أول بأول.':'No live offers right now 🙏<br>Check back soon.')+'</p></div>',qr_ar:['الأدوات المتاحة','الأسعار'],qr_en:['Available tools','Prices']};
+  var rows=list.slice(0,6).map(function(x){var o=x.o,p=o.plan,t=p.tool||{},pp=Number(p.price)||0,op=Number(o.offer_price)||0;
+    var logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||String(t.name||'').slice(0,2))+'</i>';
+    return '<div class="bot-off"><span class="og-logo">'+logo+'</span><div class="bot-off-m"><b>'+_esc(t.name||'')+'</b><small>'+_esc((ar?p.duration_ar:p.duration_en)||p.duration_ar||'')+'</small></div>'
+      +'<div class="bot-off-p">'+(pp>op?'<s>'+pp.toLocaleString()+'</s>':'')+'<b>'+op.toLocaleString()+'<small>'+(ar?' ج.م':' EGP')+'</small></b></div>'
+      +(x.d?'<span class="og-disc">-'+x.d+'%</span>':'')
+      +'<button type="button" class="og-btn" onclick="_botOfferOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(ar?'اطلب':'Order')+'</button></div>';}).join('');
+  return{html:'<div class="bot-card"><div class="bot-card-h">🔥 '+(ar?'العروض الشغالة دلوقتي':'Live offers now')+'</div>'+rows
+    +(list.length>6||true?'<button type="button" class="bot-link" onclick="closeHelp();openOffers()">'+(ar?'كل العروض ›':'All offers ›')+'</button>':'')+'</div>',
+    qr_ar:['تتبع طلب','القائمة الرئيسية'],qr_en:['Track order','Main menu']};
+}
+function _botOfferOrder(key,planId){closeHelp();setTimeout(function(){offerOrder(key,planId);},120);}
+
 function _botCopy(t,el){navigator.clipboard.writeText(t).then(function(){el.textContent='✓';setTimeout(function(){el.textContent='📋';},1200);}).catch(function(){});}
 function _botLinkify(html){
   html=html.replace(/(01[0-9]{9})/g,function(m){return'<a href="https://wa.me/2'+m+'" target="_blank" rel="noopener" class="bot-wa-link">'+m+'</a><button class="bot-copy-btn" type="button" onclick="_botCopy(\''+m+'\',this)">📋</button>';});
@@ -1926,7 +1997,7 @@ function _chatRender(){
     return'<div class="'+cls+'">'+_botLinkify(accountEsc(txt).replace(/\n/g,'<br>'))+'<span class="chat-time">'+time+'</span></div>';
   }).join('');
   var last=null;for(var i=chatMsgs.length-1;i>=0;i--){if(chatMsgs[i].role==='bot'){last=chatMsgs[i];break;}}
-  if(last&&last.qr){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
+  if(last&&last.qr&&!/^_welcome_(ar|en)_$/.test(last.text)){var qrs=ar?last.qr.qr_ar:last.qr.qr_en;chips.innerHTML=(qrs||[]).map(function(q){return'<button class="chat-chip" type="button" onclick="chatQuick(this.textContent)">'+accountEsc(q)+'</button>';}).join('');}
   else chips.innerHTML='';
   setTimeout(function(){body.scrollTop=body.scrollHeight;},50);
 }
@@ -1942,6 +2013,7 @@ function botSend(e){
   setTimeout(function(){
     var el=document.getElementById('chatTyping');if(el)el.remove();
     var result;
+    if(botLang&&!(botOrder&&botOrder.step!=='done')){var ex=_botExtra(text);if(ex){if(typeof ex.then==='function')_botAsync(ex);else{chatMsgs.push({role:'bot',text:ex.text||'',html:ex.html||'',time:new Date(),qr:ex});_chatRender();}return;}}
     if(!botLang){
       var norm=text.replace(/[^\w؀-ۿ\s]/g,'').trim().toLowerCase();
       if(/عربي|عربى/.test(norm)){botLang='ar';result=_botWelcomeAfterLang();_updateBotUI();}
@@ -2939,7 +3011,8 @@ function sdNotifySubmit(e){
 function openHelp(){
   document.getElementById('helpTitle').textContent='Alalmie Bot';
   _updateBotUI();
-  if(!chatMsgs.length){var w=botLang?_botWelcomeAfterLang():_botLangPicker();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
+  botLang=currentLang==='en'?'en':'ar';
+  if(!chatMsgs.length){var w=_botWelcomeAfterLang();chatMsgs.push({role:'bot',text:w.text,time:new Date(),qr:w});_chatRender();}
   document.getElementById('helpOverlay').classList.add('on');
   document.body.style.overflow='hidden';
   setTimeout(function(){var b=document.getElementById('chatBody');b.scrollTop=b.scrollHeight;},200);
@@ -3167,7 +3240,7 @@ function trackResultHtml(o,ar){
   if(!o)return '<p class="account-error">'+(ar?'ما لقيناش طلب برقم الطلب ده. اتأكد من الرقم.':'No order found with this number. Check it.')+'</p>';
   const money=Number(o.price||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP');
   const date=o.created_at?new Date(o.created_at).toLocaleDateString(ar?'ar-EG':'en-US'):'';
-  const rows=[[ar?'الأداة':'Tool',o.tool],[ar?'المدة':'Duration',o.plan],[ar?'السعر':'Price',money],[ar?'طريقة الدفع':'Payment',o.payment_method],[ar?'البريد المستخدم':'Email used',o.email_masked],[ar?'تاريخ الطلب':'Order date',date],[ar?'صورة التحويل':'Transfer proof',o.has_proof?(ar?'مرفوعة':'Uploaded'):(ar?'مش مرفوعة':'Not uploaded')]]
+  const rows=[[ar?'الأداة':'Tool',o.tool],[ar?'المدة':'Duration',accPlan(o.tool,o.plan,ar)],[ar?'السعر':'Price',money],[ar?'طريقة الدفع':'Payment',o.payment_method],[ar?'البريد المستخدم':'Email used',o.email_masked],[ar?'تاريخ الطلب':'Order date',date],[ar?'صورة التحويل':'Transfer proof',o.has_proof?(ar?'مرفوعة':'Uploaded'):(ar?'مش مرفوعة':'Not uploaded')]]
     .map(([k,v])=>'<div class="os-row"><span>'+accountEsc(k)+'</span><b>'+accountEsc(v||'—')+'</b></div>').join('');
   const details='<div class="order-sum">'+rows+'</div>';
   if(o.status==='cancelled'||o.status==='refunded')return '<div class="trk-card"><b>'+(o.status==='cancelled'?(ar?'الطلب ملغي':'Order cancelled'):(ar?'تم استرداد الطلب':'Order refunded'))+'</b>'+details+'</div>';
