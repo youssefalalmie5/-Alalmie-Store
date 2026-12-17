@@ -32,6 +32,17 @@ let selectedTool=null,selectedPay=null,activeCat='all',senderVal='',proofFile=nu
 let toolAccountType='',toolAccountUsername='',toolAccountEmail='';
 let discountCode='',discountAmount=0,discountValid=false,discountChecking=false;
 let activeOffer=null;
+// true when the offer was picked from the duration list (normal flow, plan step stays);
+// false when it came from the offers page / banner (short flow without the plan step)
+let offerViaPlan=false;
+function offerFlow(){return !!activeOffer&&!offerViaPlan;}
+// the live offer on one plan, if any (two live offers on one plan -> the cheaper one)
+function planOffer(p){
+  if(!p||typeof OFFERS==='undefined'||!OFFERS.length)return null;
+  const now=new Date();let best=null;
+  OFFERS.forEach(o=>{if(o.plan_id!==p.id||(o.expires_at&&new Date(o.expires_at)<=now))return;if(!best||Number(o.offer_price)<Number(best.offer_price))best=o;});
+  return best;
+}
 function hasRegisterLink(id){return !!(TOOL_LINKS[id]&&TOOL_LINKS[id].register);}
 function needsAccountStage(){
   if(!selectedTool||selectedTool.id!=='unlocktool'||!selectedPlan)return false;
@@ -346,9 +357,18 @@ function buildPanel(){
   let inline='', payBlock='';
   if(stage==='plan'){
     if(plans.length){
-      inline=`<div class="inline-plans sel-host" data-group="plan">${plans.map(p=>{
+      const _ofp=plans.filter(p=>planOffer(p)),_ordered=_ofp.concat(plans.filter(p=>!planOffer(p)));
+      inline=`<div class="inline-plans sel-host" data-group="plan">${_ordered.map(p=>{
         const on=selectedPlan&&selectedPlan.id===p.id;
-        return `<button class="ip-btn"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')"><span class="ip-d">${ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en)}</span><span class="ip-p">${priceLabel(p,true)}</span>${p.note_ar?`<span class="ip-n">${ar?p.note_ar:p.note_en}</span>`:''}</button>`;
+        const of=planOffer(p);
+        let pl=priceLabel(p,true),ob='';
+        if(of&&p.price!=null){
+          const op=Number(of.offer_price)||0,pp=Number(p.price)||0,dc=pp>0?Math.round((1-op/pp)*100):0;
+          const usd=of.offer_usd!=null?Number(of.offer_usd):null;
+          pl=`<s>${fmtEgp(pp)}</s> ${fmtEgp(op)} ${ar?'جنيه':'EGP'}${usd!=null?'<br>'+usd+' '+(ar?(p.usdUnit||'دولار'):'$'):''}`;
+          ob=`<span class="ip-off">🔥 ${dc>0?'-'+dc+'%':(ar?'عرض':'Offer')}</span>`;
+        }
+        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en)}</span><span class="ip-p">${pl}</span>${p.note_ar?`<span class="ip-n">${ar?p.note_ar:p.note_en}</span>`:''}</button>`;
       }).join('')}<span class="sel-ring"></span></div>`;
     }
     payBlock=`<div class="sel-confirm">${selectedPlan?ringHtml("event.stopPropagation();ringThen(this,'confirmPlanStep')",ar?'تأكيد المدة':'Confirm duration','','&#10003;'):''}</div>`;
@@ -423,7 +443,7 @@ function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
   const hasAcc=needsAccountStage()||stage==='account';
   let stepCount;
-  if(activeOffer){stepCount=hasAcc?3:2;}
+  if(offerFlow()){stepCount=hasAcc?3:2;}
   else{stepCount=hasAcc?4:3;}
   const dots=top.querySelectorAll('.steps-track i');
   if(!top.querySelector('.steps-track')||dots.length!==stepCount){
@@ -432,7 +452,7 @@ function updateFlow(stepIdx){
   }
   top.querySelector('.steps-line').style.setProperty('--f', stepIdx/(Math.max(1,stepCount-1)));
   let _lb;
-  if(activeOffer){
+  if(offerFlow()){
     _lb=hasAcc
       ?(currentLang==='ar'?['الحساب','الدفع','التأكيد']:['Account','Payment','Confirm'])
       :(currentLang==='ar'?['الدفع','التأكيد']:['Payment','Confirm']);
@@ -448,7 +468,7 @@ function updateFlow(stepIdx){
       if(slideDir||!d.hasAttribute('data-current')){ d.removeAttribute('data-current'); void d.offsetWidth; d.setAttribute('data-current',''); }
     }else d.removeAttribute('data-current');
   });
-  top.querySelector('.sn-back').disabled = activeOffer?(stage==='pay'&&!hasAcc)||(stage==='account'):stage==='plan';
+  top.querySelector('.sn-back').disabled = offerFlow()?(stage==='pay'&&!hasAcc)||(stage==='account'):stage==='plan';
   top.querySelector('.sn-next').disabled = !((stage==='plan'&&selectedPlan)||(stage==='pay'&&selectedPay));
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
@@ -519,8 +539,8 @@ async function verifyOrderCode(){
 function goBackStage(){orderSuccess=null;
   if(emailVerifyMode){ resetOtpState(); slideDir=-1; renderModal(); return; }
   if(stage==='details'){ stage='pay'; resetOrderState(); resetOtpState(); clearProof(); slideDir=-1; }
-  else if(stage==='pay'){ if(activeOffer&&!needsAccountStage()){closeTool();return;} stage=needsAccountStage()?'account':'plan'; slideDir=-1; }
-  else if(stage==='account'){ if(activeOffer){closeTool();return;} stage='plan'; toolAccountType=''; slideDir=-1; }
+  else if(stage==='pay'){ if(offerFlow()&&!needsAccountStage()){closeTool();return;} stage=needsAccountStage()?'account':'plan'; slideDir=-1; }
+  else if(stage==='account'){ if(offerFlow()){closeTool();return;} stage='plan'; toolAccountType=''; slideDir=-1; }
   clearRingMem(); renderModal();
 }
 
@@ -833,7 +853,7 @@ function renderModal(){
   const lk=lkBtns?`<div class="dl-row">${lkBtns}</div>`:'';
   const hasAcc=needsAccountStage()||stage==='account';
   let stepIdx;
-  if(activeOffer){stepIdx=stage==='account'?0:stage==='pay'?(hasAcc?1:0):(hasAcc?2:1);}
+  if(offerFlow()){stepIdx=stage==='account'?0:stage==='pay'?(hasAcc?1:0):(hasAcc?2:1);}
   else{stepIdx=stage==='plan'?0:stage==='account'?1:stage==='pay'?(hasAcc?2:1):hasAcc?3:2;}
   updateFlow(stepIdx);
   const durTxt=selectedPlan?(ar0?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'';
@@ -842,7 +862,7 @@ function renderModal(){
   const priceTxt=displayP!=null?fmtEgp(displayP)+(ar0?' جنيه':' EGP'):'';
   const _arN=['٠','١','٢','٣','٤'];
   let _sn;
-  if(activeOffer){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
+  if(offerFlow()){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
   else{_sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};}
   const sn=_sn[stage]||1;
   const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='account'?(ar0?_arN[sn]+'. جديد ولا تجديد؟':sn+'. New or renewal?'):stage==='pay'?(ar0?_arN[sn]+'. اختار طريقة الدفع':sn+'. Choose payment method'):(ar0?_arN[sn]+'. حوّل وأكّد الطلب':sn+'. Transfer and confirm');
@@ -891,7 +911,8 @@ function filterToolsBase(){
     }
     const headClick='';
     const cardClick=isSel?` onclick="event.stopPropagation()"`:` onclick="selectTool('${t.id}')"`;
-    return `<div id="tc_${t.id}" class="tool-card${isSel?' selected':''}"${cardClick}>
+    const ob=toolOfferBadge(t);
+    return `<div id="tc_${t.id}" class="tool-card${isSel?' selected':''}${ob?' has-offer':''}"${cardClick}>${ob}
       <div class="tool-head"${headClick}>
       ${icHtml}
       <div class="tool-nm">${t.name}</div>
@@ -899,6 +920,51 @@ function filterToolsBase(){
       </div>
     </div>`;
   }).join('');
+  tintToolCards(grid);
+}
+// best live discount on a tool -> small badge in the card corner
+function toolOfferBadge(t){
+  if(typeof OFFERS==='undefined'||!OFFERS.length)return '';
+  const now=new Date();let best=0;
+  OFFERS.forEach(o=>{const tt=o.plan&&o.plan.tool;if(!tt||(tt.key!==t.id&&tt.name!==t.name))return;if(o.expires_at&&new Date(o.expires_at)<=now)return;
+    const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));});
+  return best>0?'<span class="tc-badge">-'+best+'%</span>':'';
+}
+// offers arrive after the grid: add the badges in place (no re-render, so the intro cascade is untouched)
+function applyOfferBadges(){
+  TOOLS.forEach(t=>{
+    const card=document.getElementById('tc_'+t.id);if(!card||card.querySelector('.tc-badge'))return;
+    const ob=toolOfferBadge(t);if(!ob)return;
+    card.insertAdjacentHTML('afterbegin',ob);card.classList.add('has-offer');
+  });
+}
+// glow colour taken from the tool's own logo (its most common saturated hue)
+const _tintCache={};
+function logoHue(src){
+  if(_tintCache[src]!==undefined)return Promise.resolve(_tintCache[src]);
+  return new Promise(res=>{
+    const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{try{
+      const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);
+      const d=x.getImageData(0,0,24,24).data,bins=new Array(12).fill(0),sum=new Array(12).fill(0);
+      for(let i=0;i<d.length;i+=4){
+        const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,a=d[i+3]/255;if(a<.5)continue;
+        const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,ch=mx-mn;if(ch<.18||l<.12||l>.92)continue;
+        let h=mx===r?((g-b)/ch)%6:mx===g?(b-r)/ch+2:(r-g)/ch+4;h=(h*60+360)%360;
+        const k=Math.floor(h/30)%12,w=ch*a;bins[k]+=w;sum[k]+=h*w;
+      }
+      let bk=-1,bv=0;bins.forEach((v,k)=>{if(v>bv){bv=v;bk=k;}});
+      _tintCache[src]=bv>6?Math.round(sum[bk]/bins[bk]):null; // too little colour (black / grey / white logos) -> brand purple
+    }catch(e){_tintCache[src]=null;}res(_tintCache[src]);};
+    im.onerror=()=>{_tintCache[src]=null;res(null);};
+    im.src=src;
+  });
+}
+function tintToolCards(grid){
+  grid.querySelectorAll('.tool-card').forEach(card=>{
+    const img=card.querySelector('img.tool-ic');if(!img)return;
+    logoHue(img.src).then(h=>{if(h!=null)card.style.setProperty('--tc','hsl('+h+' 85% 58%)');});
+  });
 }
 
 
@@ -958,7 +1024,7 @@ function closeTool(){
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{tm.style.display='none';tm.classList.remove('closing');box.classList.remove('close-zoom');filterTools();},320);
   {const sb=document.getElementById('summaryBox');if(sb)sb.style.display='none';}
-  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
+  selectedTool=null;selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;offerViaPlan=false;
   document.body.style.overflow='';
   if(location.hash.startsWith('#tool='))history.replaceState(null,'',location.pathname+location.search);
 }
@@ -966,7 +1032,7 @@ function closeTool(){
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
   selectedTool=TOOLS.find(t=>t.id===id);stage='plan';
-  if(history.replaceState)history.replaceState(null,'','#tool='+id);for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;
+  if(history.replaceState)history.replaceState(null,'','#tool='+id);for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;offerViaPlan=false;
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
   document.getElementById('summaryBox').style.display='none';
@@ -999,6 +1065,7 @@ function selectPlanOpt(pid){
   const next=getPlans(selectedTool.name).find(p=>p.id===pid)||null;
   if(next&&(!selectedPlan||selectedPlan.id!==next.id)) resetOrderState();
   selectedPlan=next;
+  activeOffer=planOffer(next);offerViaPlan=!!activeOffer;
   renderModal();
   checkReady();
 }
@@ -1132,7 +1199,7 @@ _______________
   if(!grid)return;
   grid.innerHTML=Array.from({length:9},()=>'<div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div>').join('');
 })();
-renderCats();filterTools();loadCatalog();loadOffers().then(renderOffersBanner);
+renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();});
 
 // slim strip above the tools: how many offers are live + the best discount; tapping it opens the offers page
 function renderOffersBanner(){
@@ -2009,7 +2076,7 @@ async function _botSaveOrder(){
     selectedTool=TOOLS.find(function(t){return t.name===botOrder.tool.name;})||botOrder.tool;
     selectedPlan=botOrder.plan;selectedPay=botOrder.pay;senderVal=botOrder.sender;
     toolAccountType=botOrder.accountType||'';toolAccountUsername=botOrder.accountUser||'';toolAccountEmail=botOrder.accountEmail||'';
-    activeOffer=null;discountCode='';discountAmount=0;discountValid=false;
+    activeOffer=null;offerViaPlan=false;discountCode='';discountAmount=0;discountValid=false;
     otpEmail=botOrder.email||accountSession?.email||'';orderEmailToken='';proofHash='';
     var saved=await saveStoreOrder('');
     var orderId=String(saved.order.order_id).slice(0,8).toUpperCase();
@@ -2917,7 +2984,7 @@ function offerOrder(toolKey,planId){
   if(!offer)return;
   const plan=getPlans(t.name).find(p=>p.id===planId);
   if(!plan)return;
-  selectedTool=t;selectedPlan=plan;activeOffer=offer;
+  selectedTool=t;selectedPlan=plan;activeOffer=offer;offerViaPlan=false;
   selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;
   for(const k in ringMem)delete ringMem[k];
   stage=needsAccountStage()?'account':'pay';slideDir=1;
