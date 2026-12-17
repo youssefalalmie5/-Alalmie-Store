@@ -2757,7 +2757,9 @@ function _mdIn(d,tab,S){
 }
 function _mdTabLabel(t,ar){return t==='all'?(ar?'الكل':'All'):t==='_other'?(ar?'أخرى':'Others'):t==='_misc'?(ar?'غير محددة':'Unlisted'):t;}
 function _mdHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
-function _mdMono(b,cls){var h=_mdHue(b||'?');return '<span class="md-mono'+(cls?' '+cls:'')+'" style="--h1:'+h+';--h2:'+((h+40)%360)+'" aria-hidden="true">'+(b?_esc(b.charAt(0).toUpperCase()):'…')+'</span>';}
+// brand logos: logos/brands/<file>.svg (simple-icons CC0 + Wikimedia Commons); 'd' = recolor to white in dark theme
+var MD_BLOGO={Samsung:'samsung|d',Oppo:'oppo',Huawei:'huawei',Vivo:'vivo',Xiaomi:'xiaomi',ZTE:'zte',Realme:'realme',Tecno:'tecno',Lenovo:'lenovo',Infinix:'infinix|d',itel:'itel',Apple:'apple|d',LG:'lg',Nokia:'nokia',Motorola:'motorola',TCL:'tcl',OnePlus:'oneplus',ASUS:'asus|d',Hisense:'hisense',Wiko:'wiko',Alcatel:'alcatel',Meizu:'meizu',Micromax:'micromax',HTC:'htc',Sharp:'sharp',Honor:'honor|d','T-Mobile':'t-mobile',Philips:'philips'};
+function _mdMono(b,cls){var lg=b&&MD_BLOGO[b];if(lg){lg=lg.split('|');return '<span class="md-blogo'+(cls?' '+cls:'')+(lg[1]?' dk':'')+'" aria-hidden="true"><img src="logos/brands/'+lg[0]+'.svg" alt="" loading="lazy" decoding="async"></span>';}var h=_mdHue(b||'?');return '<span class="md-mono'+(cls?' '+cls:'')+'" style="--h1:'+h+';--h2:'+((h+40)%360)+'" aria-hidden="true">'+(b?_esc(b.charAt(0).toUpperCase()):'…')+'</span>';}
 function _mdCodes(d){return String(d.codes||'').split(/\s*[|,;]\s*/).map(function(x){return x.trim();}).filter(Boolean);}
 function _mdFnTags(d,ar,max){
   var g=_fdGroup(d.fn),out=[];
