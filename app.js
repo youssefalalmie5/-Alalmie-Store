@@ -120,8 +120,19 @@ function toast(msg,variant){
   if(!good&&typeof playError==='function')playError();
 }
 
+// a category tab with no tools in it is not shown ("all" always is)
+function _catHasTools(c){
+  if(c.id==='all'||!TOOLS.length)return true;
+  if(c.id==='unlock')return TOOLS.some(t=>hasHourPlan(t.name));
+  return TOOLS.some(t=>t.cat===c.id);
+}
+function _catsShown(){
+  const L=CATS.filter(_catHasTools);
+  if(!L.some(c=>c.id===activeCat))activeCat='all';
+  return L;
+}
 function renderCats(){
-  document.getElementById('catTabs').innerHTML=CATS.map(c=>
+  document.getElementById('catTabs').innerHTML=_catsShown().map(c=>
     `<div class="cat-tab${c.id===activeCat?' active':''}" onclick="setCat('${c.id}')">${c.name}</div>`
   ).join('');
 }
@@ -161,6 +172,12 @@ const CATALOG_Q=[ // keep in sync with the early request in index.html
   'catalog_plans?select=id,tool_id,duration_ar,duration_en,short_ar,short_en,note_ar,note_en,price,usd,usd_unit,sort_order,active&active=eq.true&order=sort_order'
 ];
 let _catalogReadyRes;const catalogReady=new Promise(r=>_catalogReadyRes=r); // resolves once tools are on screen (or loading gave up)
+// plans used for a tool's "from" price: per-unit plans (usd_unit set, e.g. Credits) only when there is nothing else
+function _fromPlans(plans){
+  const priced=plans.filter(p=>p.price!=null);
+  const whole=priced.filter(p=>!p.usdUnit);
+  return whole.length?whole:priced;
+}
 function toolIcHtml(t){
   if(t.logo)return `<img class="tool-ic" src="${_esc(t.logo)}" alt="${_esc(t.name)}" loading="lazy">`;
   if(t.logoText)return `<div class="tool-ic-emoji" style="background:${_esc(t.logoBg||'#7C4DFF')};color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center">${_esc(t.logoText)}</div>`;
@@ -906,7 +923,7 @@ function filterToolsBase(){
   grid.innerHTML=list.map(t=>{
     const icHtml=toolIcHtml(t);
     const plans=getPlans(t.name);
-    const priced=plans.filter(p=>p.price!=null);
+    const priced=_fromPlans(plans);
     const isSel=selectedTool&&selectedTool.id===t.id;
     let priceHtml='';
     if(priced.length){
@@ -1398,7 +1415,7 @@ function applyLang(){
 
 function renderCatsLang(){
   const catNames = T('cats');
-  document.getElementById('catTabs').innerHTML = CATS.map(c=>
+  document.getElementById('catTabs').innerHTML = _catsShown().map(c=>
     '<div class="cat-tab'+(c.id===activeCat?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+(currentLang==='en'?(c.name_en||catNames[c.id]||c.name):(c.name||catNames[c.id]))+'</div>'
   ).join('');
 }
@@ -1846,7 +1863,7 @@ function _botPricesList(){
   if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
   var txt=ar?'أسعار الأدوات 💰\n':'Tool prices 💰\n';
   for(var i=0;i<TOOLS.length;i++){
-    var t=TOOLS[i],plans=getPlansAllRaw(t.name),priced=plans.filter(function(p){return p.price!=null;});
+    var t=TOOLS[i],plans=getPlansAllRaw(t.name),priced=_fromPlans(plans);
     if(priced.length){var mp=priced.reduce(function(a,b){return Number(b.price)<Number(a.price)?b:a;});txt+='\n• '+t.name+': '+(ar?'من ':'from ')+_botEgpUsd(mp.price,mp.usd,ar,mp.usdUnit);}
     else txt+='\n• '+t.name+': '+(ar?'السعر على الواتساب':'Price on WhatsApp');
   }
@@ -2763,8 +2780,12 @@ function _mdFind(q,S){
     if(toks.length)L=L.concat(FD.filter(function(d){
       if(seen[d.id])return false;
       if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))return false;
-      var hay=(d.name+' '+d.codes).toLowerCase().replace(/[\s\-_]+/g,'');
-      return toks.every(function(t){return hay.indexOf(t)>=0;});
+      var src=(d.name+' '+d.codes).toLowerCase(),hay=src.replace(/[\s\-_]+/g,'');
+      var words=src.split(/[\s,\/|()]+/).map(function(w){return w.replace(/[\-_]+/g,'');}).concat(src.split(/[\s,\/|()\-_]+/));
+      return toks.every(function(t){
+        if(/^\d{4,}$/.test(t))return hay.indexOf(t)>=0;
+        return hay.indexOf(t)===0||words.some(function(w){return w.indexOf(t)===0;});
+      });
     }));
   }
   if(p.problem&&FD_CATS.some(function(c){return c.k===p.problem;})){
@@ -3867,8 +3888,9 @@ document.addEventListener('pointerdown',_armGuard,true);
     if(s.tools_columns){
       var grid=document.querySelector('.tools-grid');
       if(grid){
-        grid.style.gridTemplateColumns='repeat('+s.tools_columns+',1fr)';
-        if(s.tools_gap!=null)grid.style.gap=s.tools_gap+'px';
+        // phones only: wider screens keep the 4/5-column layout from styles.css
+        root.style.setProperty('--tools-cols',String(s.tools_columns));
+        if(s.tools_gap!=null)root.style.setProperty('--tools-gap',s.tools_gap+'px');
       }
     }
 
@@ -3963,3 +3985,32 @@ document.addEventListener('pointerdown',_armGuard,true);
 
 // saved language (see the note above the intro)
 if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at start failed',e);}}
+
+/* bg C: animated "code rain" behind the page (canvas, ~24fps, paused when hidden, off for reduced motion) */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=document.createElement('canvas');cv.id='codeRain';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none';
+  document.body.prepend(cv);
+  var ctx=cv.getContext('2d'),W=0,H=0,dpr=1,FS=15,cols=[],last=0;
+  var CH='0123456789ABCDEF<>/{}[]#$%&*+=;:'.split('');
+  var WORDS=['ADB','FRP','EDL','BROM','IMEI','FASTBOOT','AT+CGMR','0x7F','UNLOCK','BYPASS','DA','MTK','QCOM','ROOT','FLASH','BOOT','OEM','SPD','UFS','EMMC'];
+  function light(){return document.documentElement.dataset.theme==='light';}
+  function size(){dpr=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.ceil(W/FS);cols=[];for(var i=0;i<n;i++)cols.push(newCol(true));ctx.fillStyle=light()?'#f5f5fa':'#0a0a0f';ctx.fillRect(0,0,W,H);}
+  function newCol(start){var w=Math.random()<.18?WORDS[Math.random()*WORDS.length|0]:null;return{y:start?Math.random()*-H:-FS*(Math.random()*20|0),sp:.5+Math.random()*.9,w:w,k:0};}
+  function frame(t){requestAnimationFrame(frame);if(document.hidden||t-last<42)return;last=t;
+    var L=light();
+    ctx.fillStyle=L?'rgba(245,245,250,.14)':'rgba(10,10,15,.12)';ctx.fillRect(0,0,W,H);
+    ctx.font='600 '+(FS-2)+'px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='center';
+    for(var i=0;i<cols.length;i++){var c=cols[i],x=i*FS+FS/2;
+      var ch=c.w?c.w[c.k%c.w.length]:CH[Math.random()*CH.length|0];
+      ctx.fillStyle=L?'rgba(109,40,217,.55)':'rgba(233,213,255,.9)';ctx.fillText(ch,x,c.y);
+      ctx.fillStyle=L?'rgba(124,77,255,.28)':'rgba(168,85,247,.55)';ctx.fillText(CH[Math.random()*CH.length|0],x,c.y-FS);
+      c.y+=FS*c.sp;c.k++;if(c.y>H+FS*2&&Math.random()>.97)cols[i]=newCol(false);}
+  }
+  size();addEventListener('resize',size);requestAnimationFrame(frame);
+  /* soften it so the cards stay readable */
+  cv.style.opacity=light()?'.35':'.42';
+  new MutationObserver(function(){cv.style.opacity=light()?'.35':'.42';size();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();

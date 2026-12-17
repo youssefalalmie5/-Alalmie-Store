@@ -1698,3 +1698,30 @@ html[dir="rtl"] #helpOverlay .chat-send-btn svg{transform:scaleX(-1)}
 :root:not([data-theme="light"]) #helpOverlay .chat-chip{background:transparent;border-color:rgba(168,85,247,.6);box-shadow:0 0 8px rgba(168,85,247,.2)}
 :root:not([data-theme="light"]) #helpOverlay .bm-finder{background:linear-gradient(135deg,rgba(124,77,255,.35),rgba(37,99,235,.3));border:1px solid rgba(168,85,247,.6);box-shadow:0 0 22px rgba(124,77,255,.35)}
 :root:not([data-theme="light"]) #helpOverlay .bm-tile,:root:not([data-theme="light"]) #helpOverlay .bm-list,:root:not([data-theme="light"]) #helpOverlay .bl-btn{background:rgba(10,10,18,.55);border-color:rgba(168,85,247,.25)}
+
+/* ===== Site review fixes ===== */
+/* tool grid: the appearance setting picks the phone column count; wider screens use 4/5 columns */
+.tools-grid{grid-template-columns:repeat(var(--tools-cols,3),1fr);gap:var(--tools-gap,8px)}
+@media (min-width:768px){.tools-grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+@media (min-width:1100px){.tools-grid{grid-template-columns:repeat(6,1fr)}}
+/* larger touch targets */
+.cat-tab{min-height:38px;display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;font-size:12px}
+.lang-btn{min-height:36px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.footer a{display:inline-block;padding:10px 14px;font-size:12px}
+/* top buttons sit with the page content on wide screens, not at the far edges */
+@media (min-width:1200px){
+  .lang-btn{left:calc(50% - 530px)}
+  .lamp-wrap{right:calc(50% - 530px)}
+}
+/* light logos stay visible on the white cards */
+:root[data-theme="light"] img.tool-ic{filter:drop-shadow(0 0 1px rgba(0,0,0,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+/* the public view counter is hidden; visits are still counted */
+.view-counter{display:none!important}
+/* Chimera's logo is white/gold: give it a dark tile in the light theme */
+:root[data-theme="light"] img.tool-ic[src*="chimera"]{background:#1b1b26;border-radius:12px;padding:4px;filter:none}
+
+/* ===== Animated code background ===== */
+/* sticky bars: see-through, full width, so the page background shows evenly */
+.header,.stick-bar,:root[data-theme="light"] .stick-bar{background:transparent!important}
+.header::before,.stick-bar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.stick-bar::after,:root[data-theme="light"] .stick-bar::after{left:50%;right:auto;width:100vw;margin-left:-50vw;background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),transparent)}
