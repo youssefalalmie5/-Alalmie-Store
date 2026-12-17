@@ -224,7 +224,7 @@ async function loadCatalog(){
   _catalogReadyRes();
   // ?tool=<key> or #tool=<key> opens that tool directly
   const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
-  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;setTimeout(()=>selectTool(want),300);}
+  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;const t0=Date.now();(function go(){if(document.getElementById('intro')&&Date.now()-t0<8000)return setTimeout(go,150);setTimeout(()=>selectTool(want),250);})();}
 }
 
 function fmtEgp(v){v=Number(v);return Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -497,7 +497,7 @@ let tmDepth=0,tmSilent=false,tmFromPop=false;
 function pushTm(){ try{ history.pushState({tm:1},''); tmDepth++; }catch(e){} }
 window.addEventListener('popstate',function(e){
   if(layerPop(e))return; // menus / screens / account steps handled first
-  if(tmSilent){ tmSilent=false; tmDepth=0; return; }
+  if(tmSilent){ tmSilent=false; tmDepth=0; if(!selectedTool&&location.hash.startsWith('#tool='))history.replaceState(history.state,'',location.pathname+location.search); return; }
   if(!selectedTool){ tmDepth=0; return; }
   tmDepth=Math.max(0,tmDepth-1);
   if(stage==='details'||stage==='pay'||stage==='account'){ goBackStage(); }
@@ -1673,12 +1673,13 @@ function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
 function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
-function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';if(!accountSession&&!accountPendingRegistration&&!accountOtpReady)accountMode='home';renderAccount();}
-function closeAccount(){document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';}
+function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';document.body.classList.add('account-open');document.getElementById('accountOverlay').scrollTop=0;if(!accountSession&&!accountPendingRegistration&&!accountOtpReady)accountMode='home';renderAccount();}
+function closeAccount(){document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';document.body.classList.remove('account-open');}
+function openOffersFromNav(){closeAccount();openOffers();}
 
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
-function openAccountFromNav(){closeStoreSocial();openAccount();}
+function openAccountFromNav(){closeStoreSocial();closeOffers();openAccount();}
 let OFFERS=[],_offersLoaded=false;
 // ---- CHATBOT ----
 const chatMsgs=[];
@@ -3090,7 +3091,7 @@ function openAccountHistory(){
   openAccount();
   if(!accountSession){accountMode='track';renderAccount();return;}
   let tries=0;
-  const findOrders=()=>{const cards=[...document.querySelectorAll('#accountContent .account-card')];const card=cards.find(x=>(x.querySelector('h3')?.textContent||'').includes(currentLang==='ar'?'طلباتي':'My orders'));if(card){card.scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findOrders,180);};
+  window._accView='orders';const findOrders=()=>{if(document.getElementById('accNav')){showDashboardView('orders');document.getElementById('accNav').scrollIntoView({behavior:'smooth',block:'start'});return;}if(tries++<25)setTimeout(findOrders,180);};
   setTimeout(findOrders,180);
 }
 
@@ -3318,10 +3319,52 @@ async function loadCustomerDashboard(){
   const me=profile[0]||null;
   const ar=currentLang==='ar';
   const content=document.getElementById('accountContent');
-  content.innerHTML='<div class="acc-nav" id="accNav"><button type="button" data-view="customer" onclick="showDashboardView(&#39;customer&#39;)">'+accountText('حسابي','My account')+'</button>'+'<button type="button" class="acc-logout" onclick="signOutAccount()">'+accountText('تسجيل الخروج','Sign out')+'</button></div>'+'<div class="account-card acc-welcome"><h3>'+accountText('مرحبًا','Welcome')+', '+accountEsc(me?.username||accountSession.username)+'</h3><div class="account-row"><span>'+accountText('اسم المستخدم','Username')+'</span><span>'+accountEsc(me?.username||accountSession.username)+'</span></div><div class="account-row"><span>'+accountText('البريد الإلكتروني','Email')+'</span><span dir="ltr">'+accountEsc(me?.email||'—')+'</span></div><div class="account-row"><span>'+accountText('الرصيد','Balance')+'</span><b>'+Number(me?.balance||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP')+'</b></div></div><div id="dashboardBody"></div>';
+  content.innerHTML=accountDashboardShell(me,ar);
   window.customerDashboard={profile:me,orders,subs,logs,ledger,codes};
-  showDashboardView('customer');
+  accountFillCounts();
+  showDashboardView(window._accView||'orders');
 }
+function accMoney(v,ar){return Number(v||0).toLocaleString(ar?'ar-EG':'en-US')+'<small>'+(ar?' ج.م':' EGP')+'</small>';}
+function accTool(name){const n=_nk(name||'');return TOOLS.find(t=>_nk(t.name)===n)||null;}
+function accToolLogo(name){
+  const t=accTool(name);
+  if(t&&t.logo)return '<img src="'+_esc(t.logo)+'" alt="" loading="lazy">';
+  const txt=(t&&t.logoText)||String(name||'?').trim().slice(0,2);
+  return '<i style="background:'+_esc((t&&t.logoBg)||'#7C4DFF')+'">'+accountEsc(txt)+'</i>';
+}
+// the order keeps the Arabic duration: show the English one from the catalog when it matches
+function accPlan(tool,plan,ar){
+  if(ar||!plan)return plan||'';
+  const p=getPlansAll(tool||'').find(x=>x.duration_ar===plan);
+  return (p&&p.duration_en)||plan;
+}
+const ACC_ST={pending:['قيد المراجعة','Pending','wait'],paid:['مدفوع','Paid','info'],processing:['قيد التنفيذ','In progress','info'],completed:['مكتمل','Completed','ok'],cancelled:['ملغي','Cancelled','bad'],refunded:['مسترد','Refunded','bad'],active:['نشط','Active','ok'],expired:['منتهي','Expired','bad'],available:['متاح','Available','ok'],used:['مستخدم','Used','muted'],reserved:['محجوز','Reserved','wait'],disabled:['موقوف','Disabled','bad']};
+function accStatus(st,ar){const m=ACC_ST[st];return '<span class="acp-st acp-'+(m?m[2]:'muted')+'">'+accountEsc(m?(ar?m[0]:m[1]):(st||'—'))+'</span>';}
+function accountDashboardShell(me,ar){
+  const name=me?.username||accountSession.username||'';
+  const ini=String(name).trim().charAt(0).toUpperCase()||'?';
+  const tab=(v,ic,a,e)=>'<button type="button" class="md-card" data-view="'+v+'" onclick="showDashboardView(\''+v+'\')"><span class="md-ic">'+ic+'</span><b>'+(ar?a:e)+'</b><em class="acp-n" data-n="'+v+'"></em></button>';
+  return '<div class="acp-hero">'
+    +'<div class="acp-av">'+accountEsc(ini)+'</div>'
+    +'<div class="acp-id"><b>'+accountEsc(name)+'</b><small dir="ltr">'+accountEsc(me?.email||'')+'</small></div>'
+    +'<div class="acp-bal"><small>'+accountText('الرصيد','Balance')+'</small><b>'+accMoney(me?.balance,ar)+'</b></div>'
+    +'</div>'
+    +'<div class="md-cards acp-tabs" id="accNav">'
+    +tab('orders','🧾','الطلبات','Orders')+tab('subs','🔁','الاشتراكات','Subs')+tab('codes','🔑','الأكواد','Codes')+tab('balance','💰','الرصيد','Balance')
+    +'</div>'
+    +'<div id="dashboardBody"></div>'
+    +'<div class="acp-menu">'
+    +'<button type="button" onclick="beginPasswordRecovery()"><span>🔒</span><b>'+accountText('تغيير كلمة المرور','Change password')+'</b><i>›</i></button>'
+    +'<a href="'+accountEsc(customerSupportUrl(accountText('مرحبًا، أحتاج مساعدة في حسابي. اسم المستخدم: ','Hello, I need help with my account. Username: ')+accountSession.username))+'" target="_blank" rel="noopener noreferrer"><span>💬</span><b>'+accountText('الدعم عبر واتساب','Support on WhatsApp')+'</b><i>›</i></a>'
+    +'<button type="button" class="acp-out" onclick="signOutAccount()"><span>⎋</span><b>'+accountText('تسجيل الخروج','Sign out')+'</b></button>'
+    +'</div>';
+}
+function accountFillCounts(){
+  const d=window.customerDashboard||{};
+  const n={orders:(d.orders||[]).length,subs:(d.subs||[]).filter(x=>x.status==='active').length,codes:(d.codes||[]).length,balance:0};
+  document.querySelectorAll('#accNav .acp-n').forEach(e=>{const v=n[e.dataset.n]||0;e.textContent=v>99?'99+':v;e.hidden=!v;});
+}
+function accEmpty(ic,txt){return '<div class="acp-empty"><span>'+ic+'</span><p>'+txt+'</p></div>';}
 function customerSupportUrl(message){return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message);}
 async function copyCustomerCode(button){
   const code=button?.dataset.code||'';
@@ -3343,35 +3386,48 @@ async function copyCustomerCode(button){
 }
 function customerOrderMarkup(order,ar){
   const id=order.order_id||order.id||'—';
-  const item=[order.tool,order.plan].filter(Boolean).map(accountEsc).join(' / ');
-  const status=order.status||accountText('غير محدد','Unknown');
-  const method=order.payment_method||'—';
-  const price=Number(order.price||0).toLocaleString(ar?'ar-EG':'en-US');
-  return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(id)+'</strong><br><span>'+item+'</span><br><small class="account-muted">'+accountDate(order.created_at)+'</small></div><div class="account-row-meta"><span class="account-status">'+accountText('الحالة: ','Status: ')+accountEsc(status)+'</span><br><small class="account-muted">'+accountText('الدفع: ','Payment: ')+accountEsc(method)+' · '+price+' '+(ar?'ج.م':'EGP')+'</small></div></div>';
+  return '<div class="acp-item">'
+    +'<span class="og-logo">'+accToolLogo(order.tool)+'</span>'
+    +'<div class="acp-main"><b>'+accountEsc(order.tool||'—')+'</b>'
+    +'<small>'+accountEsc(accPlan(order.tool,order.plan,ar))+(order.payment_method?' · '+accountEsc(order.payment_method):'')+'</small>'
+    +'<small class="acp-meta"><bdi dir="ltr">'+accountEsc(id)+'</bdi> · '+accountDate(order.created_at)+'</small></div>'
+    +'<div class="acp-side"><b>'+accMoney(order.price,ar)+'</b>'+accStatus(order.status,ar)+'</div>'
+    +'</div>';
 }
 function customerSubscriptionMarkup(subscription,ar){
   const expiry=subscription.ends_at?accountDate(subscription.ends_at):accountText('غير محدد','Not set');
   const message=accountText('مرحبًا، أريد طلب تجديد اشتراكي. اسم المستخدم: ','Hello, I would like to renew my subscription. Username: ')+accountSession.username+' · '+(subscription.tool||'')+' · '+(subscription.plan||'')+' · '+accountText('ينتهي: ','Expires: ')+expiry;
-  const href=customerSupportUrl(message);
-  return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(subscription.tool||'—')+' · '+accountEsc(subscription.plan||'—')+'</strong><br><small class="account-muted">'+accountText('الحالة: ','Status: ')+accountEsc(subscription.status||'—')+' · '+accountText('ينتهي: ','Expires: ')+accountEsc(expiry)+'</small></div><a class="account-link" href="'+accountEsc(href)+'" target="_blank" rel="noopener noreferrer">'+accountText('طلب تجديد عبر واتساب','Request renewal on WhatsApp')+'</a></div>';
+  return '<div class="acp-item acp-wrap">'
+    +'<span class="og-logo">'+accToolLogo(subscription.tool)+'</span>'
+    +'<div class="acp-main"><b>'+accountEsc(subscription.tool||'—')+'</b>'
+    +'<small>'+accountEsc(accPlan(subscription.tool,subscription.plan,ar)||'—')+'</small>'
+    +'<small class="acp-meta">'+accountText('ينتهي: ','Expires: ')+accountEsc(expiry)+'</small></div>'
+    +'<div class="acp-side">'+accStatus(subscription.status,ar)+'</div>'
+    +'<a class="acp-act" href="'+accountEsc(customerSupportUrl(message))+'" target="_blank" rel="noopener noreferrer">'+accountText('🔁 طلب تجديد عبر واتساب','🔁 Renew on WhatsApp')+'</a>'
+    +'</div>';
 }
 function customerCodeMarkup(code,ar){
-  const labels={available:accountText('متاح','Available'),used:accountText('مستخدم','Used'),reserved:accountText('محجوز','Reserved'),disabled:accountText('موقوف','Disabled')};
-  return '<div class="account-row account-row-detail"><div><strong>'+accountEsc(code.tool||'—')+' · '+accountEsc(code.plan||'—')+'</strong><br><code class="account-code">'+accountEsc(code.code||'')+'</code><br><small class="account-muted">'+(labels[code.status]||accountEsc(code.status||''))+(code.used_at?' · '+accountDate(code.used_at):'')+'</small></div><button class="account-copy" type="button" data-code="'+accountEsc(code.code||'')+'" onclick="copyCustomerCode(this)">'+accountText('نسخ الكود','Copy code')+'</button></div>';
+  return '<div class="acp-item acp-wrap">'
+    +'<span class="og-logo">'+accToolLogo(code.tool)+'</span>'
+    +'<div class="acp-main"><b>'+accountEsc(code.tool||'—')+'</b>'
+    +'<small>'+accountEsc(accPlan(code.tool,code.plan,ar)||'—')+(code.used_at?' · '+accountDate(code.used_at):'')+'</small></div>'
+    +'<div class="acp-side">'+accStatus(code.status,ar)+'</div>'
+    +'<div class="acp-code"><code dir="ltr">'+accountEsc(code.code||'')+'</code><button type="button" data-code="'+accountEsc(code.code||'')+'" onclick="copyCustomerCode(this)">'+accountText('نسخ','Copy')+'</button></div>'
+    +'</div>';
 }
 function showDashboardView(view){
+  if(!['orders','subs','codes','balance'].includes(view))view='orders';
+  window._accView=view;
   document.querySelectorAll('#accNav button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   const root=document.getElementById('dashboardBody');if(!root)return;
   const d=window.customerDashboard||{},ar=currentLang==='ar';
-  const supportMessage=accountText('مرحبًا، أحتاج مساعدة في حسابي. اسم المستخدم: ','Hello, I need help with my account. Username: ')+accountSession.username;
-  const supportUrl=customerSupportUrl(supportMessage);
-  root.innerHTML=
-    '<div class="account-card"><h3>'+accountText('طلباتي','My orders')+'</h3>'+((d.orders||[]).map(o=>customerOrderMarkup(o,ar)).join('')||'<p class="account-muted">'+accountText('لا توجد طلبات بعد','No orders yet')+'</p>')+'</div>'+
-    '<div class="account-card"><h3>'+accountText('اشتراكاتي','My subscriptions')+'</h3>'+((d.subs||[]).map(s=>customerSubscriptionMarkup(s,ar)).join('')||'<p class="account-muted">'+accountText('لا توجد اشتراكات','No subscriptions')+'</p>')+'</div>'+
-    '<div class="account-card"><h3>'+accountText('أكواد مشترياتي','My access codes')+'</h3>'+((d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||'<p class="account-muted">'+accountText('لا توجد أكواد مرتبطة بهذا الحساب','No codes are linked to this account')+'</p>')+'</div>'+
-    '<div class="account-card"><h3>'+accountText('سجل الرصيد','Balance history')+'</h3>'+((d.ledger||[]).map(x=>'<div class="account-row"><span>'+accountEsc(x.entry_type)+' · '+accountEsc(x.note)+'</span><span>'+Number(x.amount||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP')+' · '+accountDate(x.created_at)+'</span></div>').join('')||'<p class="account-muted">'+accountText('لا توجد حركات','No balance activity')+'</p>')+'</div>'+
-    '<div class="account-card"><h3>'+accountText('إعدادات الحساب','Account settings')+'</h3><button class="account-action" onclick="beginPasswordRecovery()">'+accountText('تغيير كلمة المرور','Change password')+'</button></div>'+
-    '<div class="account-card"><h3>'+accountText('الدعم','Support')+'</h3><p class="account-note">'+accountText('تواصل مع المتجر بخصوص طلبك أو اشتراكك.','Contact the store about your order or subscription.')+'</p><a class="account-link" href="'+accountEsc(supportUrl)+'" target="_blank" rel="noopener noreferrer">'+accountText('تواصل عبر واتساب','Contact on WhatsApp')+'</a></div>';
+  let html='';
+  if(view==='orders')html=(d.orders||[]).map(o=>customerOrderMarkup(o,ar)).join('')||accEmpty('🧾',accountText('لسه ما عملتش طلبات','No orders yet'));
+  else if(view==='subs')html=(d.subs||[]).map(x=>customerSubscriptionMarkup(x,ar)).join('')||accEmpty('🔁',accountText('لا توجد اشتراكات','No subscriptions'));
+  else if(view==='codes')html=(d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||accEmpty('🔑',accountText('لا توجد أكواد مرتبطة بحسابك','No codes are linked to this account'));
+  else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString(ar?'ar-EG':'en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
+  root.innerHTML='<div class="acp-list">'+html+'</div>';
+  root.querySelectorAll('.og-logo img').forEach(im=>{const it=im.closest('.acp-item');if(it&&typeof logoHue==='function')logoHue(im.getAttribute('src')).then(h=>{if(h!=null)it.style.setProperty('--tc','hsl('+h+' 85% 58%)');});});
 }
 function beginPasswordRecovery(){const p=window.customerDashboard?.profile;accountEmail=p?.email||'';accountMode='recovery';accountOtpReady=false;accountSession=null;clearAccountSavedSession();renderAccountButton();renderAccount();const em=document.getElementById('acEmail');if(em)em.value=accountEmail;}
 function signOutAccount(close=true){if(accountSession?.access_token)fetch(ACCOUNT_SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}}).catch(()=>{});accountSession=null;clearAccountSavedSession();renderAccountButton();if(close)closeAccount();else if(document.getElementById('accountOverlay')?.classList.contains('on'))renderAccount();}
