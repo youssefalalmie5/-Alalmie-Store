@@ -2855,21 +2855,22 @@ function _mdFind(q,S){
   else if(p.problem)L=FD.slice();
   else L=[];
   if(p.q.length||!L.length){
-    // partial typing ("a02" -> A02s, "cph25"): exact matches first, then every device whose name or
-    // model codes contain all the typed tokens
-    var toks=p.q.length?p.q:[q.toLowerCase()],seen={};
-    toks=toks.map(function(t){return t.replace(/[\s\-_]+/g,'');}).filter(function(t){return t.length>=2;});
+    // search while typing, from the first letter/digit: exact matches first, then devices whose name or
+    // model code has a word starting with what was typed, then devices whose processor starts with it
+    var toks=p.q.length?p.q:[q.toLowerCase()],seen={},byChip=[];
+    toks=toks.map(function(t){return t.replace(/[\s\-_]+/g,'');}).filter(function(t){return t.length>=1;});
     L.forEach(function(d){seen[d.id]=1;});
+    var pre=function(words,hay,t){if(/^\d{4,}$/.test(t))return hay.indexOf(t)>=0;return hay.indexOf(t)===0||words.some(function(w){return w.indexOf(t)===0;});};
     if(toks.length)L=L.concat(FD.filter(function(d){
       if(seen[d.id])return false;
       if(p.brand&&d.brand!==p.brand&&!d.set.has(p.brand.toLowerCase()))return false;
       var src=(d.name+' '+d.codes).toLowerCase(),hay=src.replace(/[\s\-_]+/g,'');
       var words=src.split(/[\s,\/|()]+/).map(function(w){return w.replace(/[\-_]+/g,'');}).concat(src.split(/[\s,\/|()\-_]+/));
-      return toks.every(function(t){
-        if(/^\d{4,}$/.test(t))return hay.indexOf(t)>=0;
-        return hay.indexOf(t)===0||words.some(function(w){return w.indexOf(t)===0;});
-      });
-    }));
+      if(toks.every(function(t){return pre(words,hay,t);}))return true;
+      var cw=d.cht?Array.from(d.cht):[];
+      if(cw.length&&toks.every(function(t){return pre(words.concat(cw),hay,t);}))byChip.push(d);
+      return false;
+    })).concat(byChip);
   }
   if(p.problem&&FD_CATS.some(function(c){return c.k===p.problem;})){
     var L2=L.filter(function(d){return !!_fdGroup(d.fn).groups[p.problem];});if(L2.length)L=L2;
