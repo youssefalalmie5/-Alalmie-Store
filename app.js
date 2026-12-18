@@ -1715,7 +1715,7 @@ const BOT_KB=[
    ar:'خطوات الطلب سهلة جداً 🛒\n\n1️⃣ اختار الأداة اللي عايزها\n2️⃣ اختار المدة (ساعة / يوم / شهر / سنة)\n3️⃣ اختار طريقة الدفع\n4️⃣ حوّل المبلغ المطلوب\n5️⃣ اكتب الرقم أو اليوزر اللي حولت منه\n6️⃣ ارفع صورة التحويل (اختياري لكن بتسرّع التأكيد)\n7️⃣ اكتب إيميلك وأكد بالكود\n8️⃣ الطلب بيتسجل وتقدر تتابعه برقم الطلب\n\nجرّب دلوقتي! اضغط على أي أداة في الصفحة الرئيسية.',
    en:'Ordering is very easy 🛒\n\n1️⃣ Choose your tool\n2️⃣ Choose duration (hour / day / month / year)\n3️⃣ Choose payment method\n4️⃣ Transfer the amount\n5️⃣ Enter the number or username you sent from\n6️⃣ Upload transfer screenshot (optional but speeds up confirmation)\n7️⃣ Enter your email and confirm with code\n8️⃣ Order is saved and you can track it\n\nTry now! Tap any tool on the main page.',
    qr_ar:['طرق الدفع','الأدوات المتاحة','سياسة الإيجار'],qr_en:['Payment methods','Available tools','Rental policy']},
-  {kw:['طرق الدفع','ادفع ازاي','وسائل الدفع','payment methods','how to pay','payment options','ادفع بايه'],
+  {kw:['ابعت الفلوس','احول فين','احول علي','الدفع ازاي','المحفظه','محفظه','رقم التحويل','ادفع فين','بحول','pay you','send money','طرق الدفع','ادفع ازاي','وسائل الدفع','payment methods','how to pay','payment options','ادفع بايه'],
    ar:'طرق الدفع المتاحة 💳\n\n1️⃣ Vodafone Cash\n📱 الرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n2️⃣ InstaPay\n📱 الرقم: 01060121682\nالاسم: يوسف ع ع ع ع\n\n3️⃣ Binance\n🆔 ID: 1101700094\n👤 Username: Youssef_alalmie\n\nحوّل المبلغ واكتب الرقم أو اليوزر اللي حولت منه.',
    en:'Available payment methods 💳\n\n1️⃣ Vodafone Cash\n📱 Number: 01060121682\nName: يوسف ع ع ع ع\n\n2️⃣ InstaPay\n📱 Number: 01060121682\nName: يوسف ع ع ع ع\n\n3️⃣ Binance\n🆔 ID: 1101700094\n👤 Username: Youssef_alalmie\n\nTransfer the amount and enter the number or username you sent from.',
    qr_ar:['إزاي أطلب؟','تتبع طلب','تواصل معانا'],qr_en:['How to order?','Track order','Contact us']},
@@ -1735,7 +1735,7 @@ const BOT_KB=[
    ar:'تتبع طلبك 📦\n\n👤 لو عندك حساب:\nادخل حسابك ← "طلباتي" وهتلاقي كل طلباتك وحالتها.\n\n🔍 بدون حساب:\nمن زرار "حسابي" ← "تتبع الطلب"، اكتب رقم الطلب اللي ظهر لك بعد الدفع.\n\n📊 حالات الطلب:\nقيد الانتظار ← مدفوع ← قيد التنفيذ ← مكتمل',
    en:'Track your order 📦\n\n👤 With an account:\nSign in → "My orders" to see all orders and status.\n\n🔍 Without an account:\nFrom "My account" → "Track order", enter the order number shown after payment.\n\n📊 Order statuses:\nWaiting → Paid → In progress → Completed',
    qr_ar:['إزاي أسجل حساب؟','تواصل معانا'],qr_en:['How to register?','Contact us']},
-  {kw:['امتى يتأكد','الطلب لسه','طلبي لسه','قيد الانتظار','pending','waiting','when confirmed','order confirmation','how long','بياخد وقت'],
+  {kw:['حولت','محدش رد','اتاخر','اتأخر','لسه متاكدش','مستني','بقالي','i paid','paid and','no reply','delayed','امتى يتأكد','الطلب لسه','طلبي لسه','قيد الانتظار','pending','waiting','when confirmed','order confirmation','how long','بياخد وقت'],
    ar:'الطلب بيتراجع بعد ما نستلم التحويل ⏳\n\nلو رفعت صورة التحويل بيكون أسرع بكتير.\nلو مضى وقت طويل بدون تغيير، تواصل معانا على واتساب وابعت رقم الطلب.',
    en:'Orders are reviewed after we receive the transfer ⏳\n\nUploading the transfer screenshot makes it much faster.\nIf it takes too long, contact us on WhatsApp with your order number.',
    qr_ar:['تواصل معانا','تتبع طلب'],qr_en:['Contact us','Track order']},
@@ -1743,7 +1743,7 @@ const BOT_KB=[
    ar:'الكود بيظهر في حسابك 🔑\n\nتحت "أكواد مشترياتي" بعد ما الطلب يتجهز (حالة "مكتمل").\n\nلو مش مسجل حساب، تواصل معانا على واتساب برقم الطلب وهنبعتهولك.',
    en:'The code appears in your account 🔑\n\nUnder "My access codes" once the order is completed.\n\nIf you don\'t have an account, contact us on WhatsApp with your order number.',
    qr_ar:['إزاي أسجل حساب؟','تواصل معانا'],qr_en:['How to register?','Contact us']},
-  {kw:['تسجيل حساب','اعمل حساب','انشاء حساب','سجل حساب','register','create account','sign up','signup','ازاي اسجل'],
+  {kw:['اكونت','اعمل حساب','حساب عندكم','make an account','تسجيل حساب','اعمل حساب','انشاء حساب','سجل حساب','register','create account','sign up','signup','ازاي اسجل'],
    ar:'تسجيل حساب جديد 👤\n\n1. اضغط "حسابي" من القائمة السفلية\n2. اختار "أنشئ حسابًا"\n3. اكتب بريدك الإلكتروني\n4. اختار اسم مستخدم (أحرف إنجليزي صغيرة وأرقام و _)\n5. اختار كلمة مرور (8 أحرف على الأقل)\n6. هنبعتلك كود تأكيد على الإيميل\n7. اكتب الكود وحسابك يتفعّل\n\nبالحساب تقدر تتابع طلباتك وتشوف أكواد مشترياتك.',
    en:'Create a new account 👤\n\n1. Tap "My account" from the bottom nav\n2. Choose "Create one"\n3. Enter your email\n4. Choose a username (lowercase letters, numbers, _)\n5. Choose a password (8+ characters)\n6. We\'ll send a verification code to your email\n7. Enter the code to activate\n\nWith an account you can track orders and see your access codes.',
    qr_ar:['إزاي أطلب؟','نسيت كلمة المرور'],qr_en:['How to order?','Forgot password']},
@@ -1763,7 +1763,7 @@ const BOT_KB=[
    ar:'سياسة الاسترجاع 💰\n\nتواصل معانا على واتساب برقم الطلب، وهنراجع حالة الطلب ونرد عليك.\n\nواتساب: 01060121682',
    en:'Refund policy 💰\n\nContact us on WhatsApp with your order number, and we\'ll review and reply.\n\nWhatsApp: 01060121682',
    qr_ar:['تواصل معانا','تتبع طلب'],qr_en:['Contact us','Track order']},
-  {kw:['سياسة','الايجار','تنبيه','مسؤولية','rental policy','policy','responsibility','terms','شروط'],
+  {kw:['ضمان','مضمون','مضمونه','guarantee','warranty','سياسة','الايجار','تنبيه','مسؤولية','rental policy','policy','responsibility','terms','شروط'],
    ar:'⚠️ سياسة تأجير الأدوات (مهم جداً)\n\nإحنا بنوفرلك الأداة (Tool) عشان نوفر عليك تكلفتها الباهظة.\n\nلكن إحنا مش مسؤولين عن نجاح العملية على الهاتف.\n\nأنت "الفني" وأنت المسؤول عن تشخيص العطل وطريقة الحل.',
    en:'⚠️ Tool Rental Policy (Important)\n\nWe provide the tool so you don\'t have to pay its high cost.\n\nBut we are NOT responsible for the success of the operation on the phone.\n\nYou are the technician and you are responsible for diagnosing the fault and the solution.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
@@ -1783,7 +1783,7 @@ const BOT_KB=[
    ar:'تغيير اللغة 🌍\n\nاضغط على زرار "EN" في أعلى يسار الصفحة للتبديل للإنجليزي.\nاو "عربي" للرجوع للعربي.',
    en:'Change Language 🌍\n\nTap "عربي" at the top left to switch to Arabic.\nOr "EN" to switch to English.',
    qr_ar:['إزاي أطلب؟'],qr_en:['How to order?']},
-  {kw:['تواصل','واتساب','رقم التليفون','كلمكم','contact','whatsapp','phone number','reach you','call','اتصل'],
+  {kw:['واتس','الواتس','رقمكم','نمرتكم','اكلم حد','خدمه العملاء','customer service','talk to','تواصل','واتساب','رقم التليفون','كلمكم','contact','whatsapp','phone number','reach you','call','اتصل'],
    ar:'تواصل معانا 📞\n\n📱 واتساب: 01060121682\n\nاضغط على الرقم فوق يفتحلك الواتساب مباشرة.\nأو اضغط 📋 عشان تنسخه.',
    en:'Contact Us 📞\n\n📱 WhatsApp: 01060121682\n\nTap the number above to open WhatsApp directly.\nOr tap 📋 to copy it.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
@@ -1819,11 +1819,12 @@ const BOT_KB=[
    ar:'نوع الحساب (لبعض الأدوات) 🔄\n\nبعض الأدوات زي UnlockTool بتسأل:\n\n🆕 حساب جديد: سجّل حساب في موقع الأداة الأول، وبعدين ارجع كمّل الطلب.\n🔄 تجديد: لو عندك حساب، اكتب اليوزر نيم والإيميل بتاعك على الأداة.\n\nده بيظهر بس لما تختار مدة يوم أو أكتر.',
    en:'Account Type (for some tools) 🔄\n\nSome tools like UnlockTool ask:\n\n🆕 New account: Register on the tool website first, then come back.\n🔄 Renewal: If you have an account, enter your tool username and email.\n\nThis only appears for daily or longer plans.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
+  {kw:['ايكلود','اي كلاود','ايكلاود','icloud','i cloud','hello screen','شاشه هالو','هالو','تخطي ايكلود','ايكلاود باي باس'],ar:'_icloud_',en:'_icloud_',qr_ar:[],qr_en:[]},
   {kw:['شكرا','شكراً','تسلم','مشكور','thanks','thank you','thx'],
    ar:'العفو! 😊 لو عندك أي سؤال تاني أنا هنا.',
    en:'You\'re welcome! 😊 If you have any other questions, I\'m here.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة','تواصل معانا'],qr_en:['How to order?','Available tools','Contact us']},
-  {kw:['مواعيد','ساعات العمل','مفتوح','بتفتحوا','working hours','open','business hours'],
+  {kw:['بتشتغلو','بتشتغلوا','شغالين','فاتحين','متاحين','امتي','امتى','24 ساعه','are you open','مواعيد','ساعات العمل','مفتوح','بتفتحوا','working hours','open','business hours'],
    ar:'المتجر متاح أونلاين 24/7 🕐\n\nتقدر تتصفح وتطلب في أي وقت.\nتأكيد الطلبات بيتم في أقرب وقت بعد استلام التحويل.\n\nللتواصل السريع: واتساب 01060121682',
    en:'The store is available online 24/7 🕐\n\nYou can browse and order anytime.\nOrders are confirmed ASAP after receiving the transfer.\n\nQuick contact: WhatsApp 01060121682',
    qr_ar:['إزاي أطلب؟','تواصل معانا'],qr_en:['How to order?','Contact us']},
@@ -1835,7 +1836,7 @@ const BOT_KB=[
    ar:'أدوات السكيماتك (المخططات) 📐\n\nبنوفر أدوات مخططات الموبايل لتشخيص الأعطال وتتبع المسارات.\n\nاختار قسم "مخططات" في الصفحة الرئيسية لتصفية الأدوات.',
    en:'Schematics Tools 📐\n\nWe offer mobile schematic tools for diagnosis and circuit tracing.\n\nSelect "Schematics" category on the main page to filter tools.',
    qr_ar:['الأدوات المتاحة','إزاي أطلب؟'],qr_en:['Available tools','How to order?']},
-  {kw:['frp','اف ار بي','جوجل لوك','google lock','factory reset'],
+  {kw:['حساب جوجل','اكونت جوجل','قفل جوجل','تخطي جوجل','جوجل','google account','frp','اف ار بي','جوجل لوك','google lock','factory reset'],
    ar:'أدوات FRP 🔒\n\nبنوفر أدوات لإزالة قفل جوجل (FRP) من الموبايلات.\n\nاختار قسم "FRP" في الصفحة الرئيسية لتصفية الأدوات.',
    en:'FRP Tools 🔒\n\nWe offer tools to remove Google lock (FRP) from phones.\n\nSelect "FRP" on the main page to filter tools.',
    qr_ar:['الأدوات المتاحة','إزاي أطلب؟'],qr_en:['Available tools','How to order?']},
@@ -1872,10 +1873,10 @@ function _botPricesList(){
 }
 // Arabic / spoken names for tools (already normalized like _normAr: ا ه ي, no hamza)
 var BOT_TOOL_AR={
-  umt:['حافظ','هافظ','هافيدك','حافظ a12','يو ام تي'],
-  unlocktool:['انلوك تول','يونلوك تول','انلوكتول','unlock tool'],
-  chimera:['كيميرا','شيميرا','كميرا تول'],
-  skulocker:['اس كي','سك انلوكر','اس كي انلوكر','sk unlocker','sk'],
+  umt:['حافظ','هافظ','هافيدك','هافيدك a12','حافظ a12','يو ام تي','haafedk','hafedk'],
+  unlocktool:['انلوك تول','يونلوك تول','انلوكتول','انلوك','انلك تول','unlock tool','unlocktool'],
+  chimera:['كيميرا','كيمرا','شيميرا','كميرا تول','chimera'],
+  skulocker:['اس كي','سك انلوكر','اس كي انلوكر','sk unlocker','sk','sk tablet'],
   mobiledit:['موبايل ايديت','موبيل ايديت','موبيلايديت'],
   hydra:['اوكسجين','اكسجين','هيدرا','oxygen'],
   sigma:['سيجما','سجما'],
@@ -1883,38 +1884,137 @@ var BOT_TOOL_AR={
   dft:['دي اف تي','دفت'],
   eft_pro:['اي اف تي','ايفت','eft'],
   pandora:['باندورا','بندورا'],
-  honor_frp:['هونر','هونور','honor'],
+  honor_frp:['هونر','هونور','honor','honor frp','honor frp key'],
   apple_id:['ابل اي دي','ابل ايدي','اكونت ابل','حساب ابل','apple id'],
-  tsm:['تسم','تي اس ام','تسم تول'],
+  tsm:['تسم','تي اس ام','تسم تول','tsm'],
   borneo_2:['بورنيو','برنيو'],
   check_imei_sn:['فحص ايمي','فحص سيريال','check imei']
 };
-function _botToolHit(norm,t){
-  if(norm.indexOf(t.name.toLowerCase())!==-1||norm.indexOf(t.id.toLowerCase())!==-1)return true;
-  var al=BOT_TOOL_AR[t.id];if(!al)return false;
-  var w=' '+norm.replace(/\s+/g,' ')+' ';
-  for(var k=0;k<al.length;k++){if(w.indexOf(' '+al[k]+' ')!==-1)return true;}
-  return false;
+// one normalized form for matching: no diacritics/tatweel, Arabic digits -> Latin, "بكاااام" -> "بكام"
+function _botNorm(s){
+  s=String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);})
+    .replace(/[؟?!.,،:؛"'()«»]/g,' ');
+  s=_normAr(s).replace(/([\u0621-\u064A])\1{2,}/g,'$1').replace(/([a-z])\1{2,}/g,'$1$1');
+  return s.replace(/\s+/g,' ').trim();
 }
-function _botToolPrice(norm){
-  for(var i=0;i<TOOLS.length;i++){
-    var t=TOOLS[i];
-    if(_botToolHit(norm,t)){
-      var plans=getPlansAllRaw(t.name),ar=(botLang||currentLang)==='ar';
-      if(!plans.length)return ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.';
-      var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
-      for(var j=0;j<plans.length;j++){var p=plans[j],dur=ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar),price=p.price!=null?_botEgpUsd(p.price,p.usd,ar,p.usdUnit):(ar?'بالواتساب':'WhatsApp');txt+='\n• '+dur+': '+price;}
-      return txt;
-    }
+// edit distance <= 1 (one missing, extra or wrong letter)
+function _botLev1(a,b){
+  if(a===b)return true;var la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;
+  var i=0,j=0,e=0;while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue;}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++;}}
+  return e+(la-i)+(lb-j)<=1;
+}
+// position of the tool in the text, or -1
+function _botToolPos(norm,t){
+  var w=' '+norm+' ',w2=' '+norm.replace(/(^| )ال(?=\S{3})/g,'$1')+' ';
+  var cands=[_botNorm(t.name),t.id.toLowerCase()].concat((BOT_TOOL_AR[t.id]||[]).map(_botNorm));
+  var best=-1;
+  cands.forEach(function(c){if(!c)return;[w,w2].forEach(function(x){var k=x.indexOf(' '+c+' ');if(k>=0&&(best<0||k<best))best=k;});});
+  if(best>=0)return best;
+  // typo tolerance on names of 5+ letters: single words and two words written together ("unlok tool")
+  var words=norm.split(' '),flat=cands.map(function(c){return c.replace(/ /g,'');}).filter(function(c){return c.length>=5;});
+  for(var i=0;i<words.length;i++){
+    var one=words[i].replace(/^ال(?=\S{4})/,''),two=i+1<words.length?one+words[i+1]:'';
+    for(var j=0;j<flat.length;j++){if((one.length>=4&&_botLev1(one,flat[j]))||(two&&_botLev1(two,flat[j])))return norm.split(' ').slice(0,i).join(' ').length;}
   }
+  return -1;
+}
+function _botToolHit(norm,t){return _botToolPos(_botNorm(norm),t)>=0;}
+// tools mentioned in the text, in the order they were written
+function _botToolsIn(norm){
+  var out=[];TOOLS.forEach(function(t,i){var k=_botToolPos(norm,t);if(k>=0)out.push({i:i,k:k});});
+  return out.sort(function(a,b){return a.k-b.k;}).map(function(x){return x.i;});
+}
+// duration asked for, in hours ("سنه" -> 8760, "3 شهور" -> 2160)
+function _botDurH(n){
+  var m=/(\d+(?:\.\d+)?)? ?(ساعه|ساعات|hour|hours|يوم|ايام|day|days|اسبوع|week|شهر|شهور|اشهر|month|months|سنه|سنين|سنوات|year|years)(?=\s|$)/.exec(n);
+  if(/سنتين/.test(n))return 2*8640;
+  if(/شهرين/.test(n))return 2*720;
+  if(!m)return 0;var q=m[1]?Number(m[1]):1,u=m[2];
+  return q*(/ساع|hour/.test(u)?1:/يوم|ايام|day/.test(u)?24:/اسبوع|week/.test(u)?168:/شهر|شهور|اشهر|month/.test(u)?720:8640);
+}
+function _botPlanH(p){return _botDurH(_botNorm((p.duration_ar||'')+' '+(p.duration_en||'')));}
+function _botMinPlan(t){
+  var pr=_fromPlans(getPlansAllRaw(t.name));
+  return pr.length?pr.reduce(function(a,b){return Number(b.price)<Number(a.price)?b:a;}):null;
+}
+function _botDurTxt(p,ar){return ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar);}
+function _botPlanLine(p,ar){
+  var price=p.price!=null?_botEgpUsd(p.price,p.usd,ar,p.usdUnit):(ar?'بالواتساب':'WhatsApp'),o=planOffer(p);
+  if(o&&p.price!=null)price='🔥 '+fmtEgp(o.offer_price)+(ar?' ج.م بدل ':' EGP instead of ')+fmtEgp(p.price)+(ar?' (عرض)':' (offer)');
+  return '• '+_botDurTxt(p,ar)+': '+price;
+}
+function _botOrderBtn(t,ar){return '<button type="button" class="bot-link" onclick="_botOrderTool(\''+_esc(t.id)+'\')">🛒 '+(ar?'اطلب ':'Order ')+_esc(t.name)+'</button>';}
+function _botOrderTool(id){
+  var ar=(botLang||currentLang)==='ar',idx=TOOLS.findIndex(function(t){return t.id===id;});if(idx<0)return;
+  chatMsgs.push({role:'user',text:'🛒 '+(ar?'اطلب ':'Order ')+TOOLS[idx].name,time:new Date()});
+  botFinder=null;_botStartOrder();var r=_botPickTool(idx);
+  chatMsgs.push({role:'bot',text:r.text||'',html:r.html||'',time:new Date(),qr:r});_chatRender();
+}
+function _botCard(txt,btns){return '<div class="bot-fb"><p>'+_botLinkify(accountEsc(txt).replace(/\n/g,'<br>'))+'</p>'+(btns||'')+'</div>';}
+function _botToolPrice(norm,idx){
+  var ar=(botLang||currentLang)==='ar';
+  if(idx==null){var f=_botToolsIn(_botNorm(norm));if(!f.length)return null;idx=f[0];}
+  var t=TOOLS[idx],plans=getPlansAllRaw(t.name);
+  if(!plans.length)return{html:_botCard(ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.',_botWaBtn(ar))};
+  var want=_botDurH(norm),hit=want?plans.filter(function(p){return _botPlanH(p)===want;}):[];
+  var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
+  if(hit.length)txt=(ar?'✅ اللي سألت عليه:\n':'✅ What you asked for:\n')+hit.map(function(p){return _botPlanLine(p,ar);}).join('\n')+'\n\n'+(ar?'كل مدد '+t.name+':\n':'All '+t.name+' plans:\n');
+  else if(want)txt=(ar?'المدة دي مش متاحة لـ '+t.name+'، دي المدد المتاحة 👇\n':'That duration isn\'t available for '+t.name+'. Available plans 👇\n');
+  txt+=plans.map(function(p){return _botPlanLine(p,ar);}).join('\n');
+  if(t.id==='unlocktool')txt+='\n\n'+(ar?'ℹ️ لمدة يوم أو أكتر هيسألك: حساب جديد ولا تجديد.':'ℹ️ For a day or longer you\'ll be asked: new account or renewal.');
+  return{html:_botCard(txt,_botOrderBtn(t,ar)),qr_ar:['إزاي أطلب؟','طرق الدفع','🔍 بدور على أداة لجهازي'],qr_en:['How to order?','Payment methods','🔍 Find a tool for my phone']};
+}
+function _botCatName(k,ar){var c=CATS.find(function(x){return x.id===k;});return c?(ar?c.name:(c.name_en||c.name)):k;}
+// "الفرق بين انلوك وكيميرا" / "انهي ارخص انلوك ولا تسم": real prices side by side, no invented features
+function _botCompare(idxs,ar){
+  var rows=idxs.slice(0,3).map(function(i){var t=TOOLS[i],m=_botMinPlan(t),pl=getPlansAllRaw(t.name);return{t:t,m:m,n:pl.length,off:pl.filter(function(p){return planOffer(p);}).length};});
+  var txt=(ar?'مقارنة سريعة ⚖️\n':'Quick comparison ⚖️\n');
+  rows.forEach(function(r){
+    txt+='\n▪️ '+r.t.name+' ('+_botCatName(r.t.cat,ar)+')\n';
+    txt+=r.m?'   '+(ar?'يبدأ من ':'From ')+_botEgpUsd(r.m.price,r.m.usd,ar,r.m.usdUnit)+' — '+_botDurTxt(r.m,ar)+'\n':'   '+(ar?'السعر على الواتساب':'Price on WhatsApp')+'\n';
+    txt+='   '+r.n+(ar?' مدد متاحة':' plans')+(r.off?(ar?' · فيها عرض 🔥':' · has an offer 🔥'):'')+'\n';
+  });
+  var pr=rows.filter(function(r){return r.m;}).sort(function(a,b){return Number(a.m.price)-Number(b.m.price);});
+  if(pr.length>1)txt+='\n💡 '+(ar?'الأرخص في البداية: ':'Cheapest to start: ')+pr[0].t.name;
+  txt+='\n\n'+(ar?'الفرق الحقيقي في الأجهزة والوظايف اللي كل أداة بتدعمها. اكتبلي موديل جهازك وأقولك أنهي أداة تنفع له.':'The real difference is which devices and functions each tool supports. Type your phone model and I\'ll tell you which tool fits.');
+  return{html:_botCard(txt,rows.map(function(r){return _botOrderBtn(r.t,ar);}).join('')),qr_ar:['🔍 بدور على أداة لجهازي','العروض'],qr_en:['🔍 Find a tool for my phone','Offers']};
+}
+var BOT_CAT_WORDS={frp:/frp|اف ار بي|جوجل|google/,schematic:/مخطط|سكيماتك|schematic/,apple:/ايفون|ايكلود|ابل|iphone|icloud|apple/,activation:/تفعيل|activation/};
+// "ارخص اداة" / "اداة رخيصة للfrp"
+function _botCheapest(norm,ar){
+  var cat=null;Object.keys(BOT_CAT_WORDS).forEach(function(k){if(!cat&&BOT_CAT_WORDS[k].test(norm)&&TOOLS.some(function(t){return t.cat===k;}))cat=k;});
+  var rows=TOOLS.filter(function(t){return t.id!=='alalmie_services'&&(!cat||t.cat===cat);}).map(function(t){return{t:t,m:_botMinPlan(t)};}).filter(function(r){return r.m;})
+    .sort(function(a,b){return Number(a.m.price)-Number(b.m.price);}).slice(0,5);
+  if(!rows.length)return null;
+  var txt=(ar?'الأرخص':'Cheapest')+(cat?(ar?' في قسم ':' in ')+_botCatName(cat,ar):(ar?' عندنا':''))+' 💸\n';
+  rows.forEach(function(r,i){txt+='\n'+(i+1)+'. '+r.t.name+': '+(ar?'من ':'from ')+_botEgpUsd(r.m.price,r.m.usd,ar,r.m.usdUnit)+' — '+_botDurTxt(r.m,ar);});
+  txt+='\n\n'+(ar?'الأرخص مش دايماً الأنسب لجهازك؛ اكتبلي الموديل وأقولك أنهي أداة بتدعمه.':'Cheapest isn\'t always right for your phone; type the model and I\'ll tell you which tool supports it.');
+  return{html:_botCard(txt,_botOrderBtn(rows[0].t,ar)),qr_ar:['🔍 بدور على أداة لجهازي','العروض','الأسعار'],qr_en:['🔍 Find a tool for my phone','Offers','Prices']};
+}
+var BOT_CMP_RE=/فرق|احسن|افضل|ارخص|اغلي|مقارنه|قارن|(^| )(ولا|او|vs|versus|or)( |$)|difference|better|cheaper|compare/;
+var BOT_CHEAP_RE=/ارخص|اقل سعر|رخيص|cheap|lowest price/;
+function _botSmart(norm){
+  var ar=(botLang||currentLang)==='ar';
+  if(/جدد|تجديد|renew/.test(norm))return null; // renewal answer lives in the knowledge base
+  var tl=_botToolsIn(norm);
+  if(tl.length>=2&&BOT_CMP_RE.test(norm))return _botCompare(tl,ar);
+  if(!tl.length&&BOT_CHEAP_RE.test(norm))return _botCheapest(norm,ar);
+  if(tl.length)return _botToolPrice(norm,tl[0]);
   return null;
+}
+// typed questions the bot could not answer, so the store can teach it (no personal data: text only)
+var BOT_LOG_MISS=true;
+function _botLogMiss(text){
+  if(!BOT_LOG_MISS)return;
+  try{fetch(SB_URL+'/rest/v1/finder_searches',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({lang:(botLang||currentLang)==='en'?'en':'ar',query:String(text||'').trim().slice(0,200)||'-',problem:'bot_unanswered',matched_count:0})}).catch(function(){});}catch(e){}
 }
 function _normAr(s){return s.replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي');}
 function botMatch(input){
-  var norm=_normAr(input.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
+  var norm=_botNorm(input);
   if(!norm)return null;
-  var tp=_botToolPrice(norm);
-  if(tp)return{text:tp,qr_ar:['إزاي أطلب؟','طرق الدفع'],qr_en:['How to order?','Payment methods']};
+  var sm=_botSmart(norm);if(sm)return sm;
   var best=null,bestScore=0;
   for(var i=0;i<BOT_KB.length;i++){
     var entry=BOT_KB[i],score=0;
@@ -1925,9 +2025,16 @@ function botMatch(input){
     var ar=(botLang||currentLang)==='ar',text=ar?best.ar:best.en;
     if(text==='_tools_')text=_botToolsList();
     else if(text==='_prices_')text=_botPricesList();
+    else if(text==='_icloud_')return _botIcloud(ar);
     return{text:text,qr_ar:best.qr_ar,qr_en:best.qr_en};
   }
   return null;
+}
+function _botIcloud(ar){
+  var t=TOOLS.find(function(x){return x.id==='umt';}),m=t&&_botMinPlan(t);
+  var txt=ar?'تخطي iCloud (شاشة Hello) للآيفون والآيباد 🍏\nمتاح على أداة Haafedk A12 للموديلات المدعومة، وكل موديل ليه نسخ iOS متجربة.\n'+'\nاكتبلي موديل الجهاز (زي iPhone 11 أو iPad 7) وأقولك مدعوم ولا لأ.\n⚠️ قبل الطلب اتأكد إن نسخة الـ iOS عندك ضمن النسخ المتجربة.'
+    :'iCloud bypass (Hello screen) for iPhone and iPad 🍏\nAvailable on Haafedk A12 for supported models; each model has tested iOS versions.\n'+'\nType the model (e.g. iPhone 11 or iPad 7) and I\'ll tell you if it\'s supported.\n⚠️ Before ordering, check your iOS version is among the tested ones.';
+  return{html:_botCard(txt,t?_botOrderBtn(t,ar):''),qr_ar:['🔍 بدور على أداة لجهازي','العروض'],qr_en:['🔍 Find a tool for my phone','Offers']};
 }
 function _botWelcome(){
   var ar=(botLang||currentLang)==='ar';
@@ -1964,7 +2071,7 @@ function _botExtra(text){
   var n=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
   if(/طلباتي|طلبي فين|فين طلبي|طلبي وصل|تتبع|حاله الطلب|حاله طلبي|اتابع طلبي|my orders|track|order status|where is my order/.test(n))return _botTrackIntent(ar);
   if(/كود خصم|كوبون|coupon|promo code|discount code/.test(n))return null; // handled by the knowledge base
-  if(/عروض|العرض|عرض|خصم|خصومات|تخفيض|offer|discount|sale|deal/.test(n))return _botOffers(ar);
+  if(/عروض|العرض|عرض|خصم|خصومات|تخفيض|اوفر|offer|discount|sale|deal/.test(n))return _botOffers(ar);
   return null;
 }
 function _botTrackIntent(ar){
@@ -2051,7 +2158,7 @@ function botSend(e){
   if(e)e.preventDefault();
   var inp=document.getElementById('chatInput'),text=inp.value.trim();
   if(!text)return;
-  inp.value='';
+  inp.value='';var viaChip=_botViaChip;
   chatMsgs.push({role:'user',text:text,time:new Date()});
   _chatRender();
   var body=document.getElementById('chatBody');
@@ -2080,7 +2187,8 @@ function botSend(e){
         return;
       }
     }else{
-      var fr=_fdHandle(text);
+      var fr=_fdHandle(text),bn=_botNorm(text);
+      if(!fr&&!botFinder&&!_fdParse(text).modelish&&_botToolsIn(bn).length&&!/جدد|تجديد|renew/.test(bn)){var sm=_botSmart(bn);if(sm){chatMsgs.push({role:'bot',text:'',html:sm.html||'',time:new Date(),qr:sm});_chatRender();return;}}
       if(!fr&&!botFinder){var fp=_fdParse(text);if(fp.modelish||(fp.brand&&(fp.problem||fp.q.length)))fr=_fdAnswer(text,fp,false);}
       if(fr&&typeof fr.then==='function'){_fdReply(fr,text);return;}
       var normCheck=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
@@ -2090,14 +2198,15 @@ function botSend(e){
       }else if(/القايمه|main menu|الرييسيه/.test(normCheck)){
         botOrder=null;result=_botWelcomeAfterLang();
       }else{
-        result=botMatch(text);if(!result)result=_botFallback();
+        result=botMatch(text);if(!result){result=_botFallback();if(!viaChip)_botLogMiss(text);}
       }
     }
     chatMsgs.push({role:'bot',text:result.text||'',html:result.html||'',time:new Date(),qr:result});
     _chatRender();
   },400+Math.random()*400);
 }
-function chatQuick(text){document.getElementById('chatInput').value=text;botSend();}
+var _botViaChip=false;
+function chatQuick(text){document.getElementById('chatInput').value=text;_botViaChip=true;try{botSend();}finally{_botViaChip=false;}}
 function _botLangPicker(){
   return{text:'_langpicker_',qr_ar:['عربي 🇪🇬','English 🇬🇧'],qr_en:['عربي 🇪🇬','English 🇬🇧']};
 }
@@ -2598,7 +2707,7 @@ function _fdCardHtml(d,problem,ar){
     h+='</div>';
   }
   h+=_fdNoteHtml(d,ar);
-  h+='<div class="fd-actions">'+_fdTools(d).map(function(k){return '<button type="button" class="fd-btn fd-btn-main" onclick="finderOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+'</button>';}).join('')+'<button type="button" class="fd-btn" onclick="finderStart(true)">🔍 '+(ar?'جهاز تاني':'Another device')+'</button></div>';
+  h+='<div class="fd-actions">'+_fdTools(d).map(function(k){var tt=TOOLS.find(function(x){return x.id===_fdT(k).tool;}),mp=tt&&_botMinPlan(tt);return '<button type="button" class="fd-btn fd-btn-main" onclick="finderOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+(mp?' · '+(ar?'من ':'from ')+fmtEgp(mp.price)+(ar?' ج.م':' EGP'):'')+'</button>';}).join('')+'<button type="button" class="fd-btn" onclick="finderStart(true)">🔍 '+(ar?'جهاز تاني':'Another device')+'</button></div>';
   return h+'</div>';
 }
 function _fdPickHtml(items,title,ar,kind){
@@ -2658,7 +2767,7 @@ function _fdReply(promise,q){
   var msg={role:'bot',text:ar?'⏳ بدوّر في قائمة الأجهزة...':'⏳ Searching the device list...',time:new Date()};
   chatMsgs.push(msg);_chatRender();
   Promise.resolve(promise).then(function(r){
-    if(!r)r=botMatch(q||'')||_botFallback();
+    if(!r){r=botMatch(q||'');if(!r){r=_botFallback();_botLogMiss(q);}}
     msg.text=r.text||'';msg.html=r.html||'';msg.qr=r;_chatRender();
   }).catch(function(e){console.error(e);msg.text=ar?'حصلت مشكلة، جرب تاني 😕':'Something went wrong, try again 😕';_chatRender();});
   return msg;
