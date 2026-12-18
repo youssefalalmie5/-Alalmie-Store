@@ -2094,3 +2094,20 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
   /* back sits in the top row beside the grab handle instead of taking a line under the button */
   .nx-back{position:absolute;top:2px;inset-inline-start:10px;margin:0;padding:3px 8px;font-size:12.5px;line-height:1.4}
 }
+
+/* ---------- USD price: bigger and clearly visible everywhere (gold) ---------- */
+:root{--usd:#fbbf24}
+:root[data-theme="light"]{--usd:#b45309}
+#tmBody .ip-usd{font-size:14px;font-weight:800;color:var(--usd);margin-top:3px}
+.tool-card .tool-usd{display:block;margin-top:5px;font-family:var(--nx-mono);font-size:13.5px;font-weight:800;color:var(--usd);line-height:1.2}
+.of-chip .cp em{font-style:normal;font-family:var(--nx-mono);font-size:13px;font-weight:800;color:var(--usd);white-space:nowrap}
+.og-price em{font-size:13px;font-weight:800;color:var(--usd)}
+.bot-off-p em{font-size:12.5px;font-weight:800;color:var(--usd)}
+#tmHead .tm-sub span.tm-usd,.tm-sub span.tm-usd{color:var(--usd);font-weight:800}
+@media(max-width:767px){
+  #tmBody .ip-usd{font-size:13px;margin-top:1px}
+}
+@media(max-width:559px){
+  [data-tools-cols="3"] .tool-card .tool-usd{font-size:12px;margin-top:4px}
+  [data-tools-cols="4"] .tool-card .tool-usd{font-size:10.5px;margin-top:3px;letter-spacing:-.3px}
+}

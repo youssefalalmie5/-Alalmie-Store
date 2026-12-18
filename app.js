@@ -274,6 +274,12 @@ function getPlansAllRaw(name){
   return sbPlansByTool[_nk(name)]||[];
 }
 
+// USD text for a plan/offer: "$5" (or "0.14 سينت" for per-unit plans), '' when no USD price
+function usdTxt(v,unit){
+  if(v==null||v===''||!isFinite(Number(v)))return '';
+  const n=String(+Number(v).toFixed(2));
+  return (unit&&!/دولار|\$|usd/i.test(unit))?n+' '+unit:'$'+n;
+}
 function priceLabel(p,stacked=false){
   const ar=currentLang==='ar';
   if(p.price==null)return ar?'بالواتساب':'WhatsApp';
@@ -885,6 +891,7 @@ function renderModal(){
   const durTxt0=durTxt;
   const displayP=getDisplayPrice();
   const priceTxt=displayP!=null?fmtEgp(displayP)+(ar0?' جنيه':' EGP'):'';
+  const usdHead=selectedPlan&&displayP!=null?usdTxt(activeOffer&&activeOffer.offer_usd!=null?activeOffer.offer_usd:selectedPlan.usd,selectedPlan.usdUnit):'';
   const _arN=['٠','١','٢','٣','٤'];
   let _sn;
   if(offerFlow()){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
@@ -892,7 +899,7 @@ function renderModal(){
   const sn=_sn[stage]||1;
   const stTitle=stage==='plan'?(ar0?'اختار المدة':'Choose duration'):stage==='account'?(ar0?'جديد ولا تجديد؟':'New or renewal?'):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm');
   const offerTag=activeOffer?`<span class="tm-offer-tag">${ar0?'🔥 عرض':'🔥 Offer'}</span>`:'';
-  const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
+  const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${usdHead?`<span class="tm-usd" dir="ltr">${usdHead}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
   const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div><button type="button" class="nx-x" onclick="event.stopPropagation();closeTool()" aria-label="${ar0?'إغلاق':'Close'}">&times;</button></div>`;
   const head=document.getElementById('tmHead');
   if(head)head.innerHTML=toolBar;
@@ -934,6 +941,8 @@ function filterToolsBase(){
       const min=Math.min(...priced.map(p=>Number(p.price)));
       const single=priced.length===1;
       priceHtml=`<div class="tool-price">${ar?(single?'':'من ')+fmtEgp(min)+' ج.م':(single?'EGP ':'from EGP ')+fmtEgp(min)}</div>`;
+      const mp=priced.find(p=>Number(p.price)===min),u=mp?usdTxt(mp.usd,mp.usdUnit):'';
+      if(u)priceHtml+=`<div class="tool-usd" dir="ltr">${u}</div>`;
     }else if(sbLoaded){
       priceHtml=`<div class="tool-price tool-price-no">${ar?'السعر على الواتساب':'Price on WhatsApp'}</div>`;
     }
@@ -1261,7 +1270,7 @@ function renderOffersBanner(){
     const dur=ar?(o.plan.duration_ar||''):(o.plan.duration_en||o.plan.duration_ar||'');
     return '<button type="button" class="of-chip'+(dup?' dup" tabindex="-1" aria-hidden="true"':'"')+' onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'
       +logo+'<span class="ci"><b>'+_esc(t.name)+'</b><span>'+_esc(dur)+'</span></span>'
-      +'<span class="cp"><s>'+fmtEgp(o.plan.price)+'</s><b>'+fmtEgp(o.offer_price)+' '+cur+'</b></span>'
+      +'<span class="cp"><s>'+fmtEgp(o.plan.price)+'</s><b>'+fmtEgp(o.offer_price)+' '+cur+'</b>'+(function(u){return u?'<em dir="ltr">'+u+'</em>':'';})(usdTxt(o.offer_usd!=null?o.offer_usd:o.plan.usd,o.plan.usd_unit))+'</span>'
       +(x.d?'<span class="cd"><bdi dir="ltr">-'+x.d+'%</bdi></span>':'')+'</button>';};
   wrap.style.display='';
   wrap.innerHTML='<div class="of-head"><span class="of-fire" aria-hidden="true">🔥</span>'
