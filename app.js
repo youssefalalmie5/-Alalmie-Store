@@ -377,7 +377,7 @@ function buildPanel(){
   const ar=currentLang==='ar';
   const plans=getPlans(selectedTool.name);
   // the warning stays visible on every step
-  const policy=`<details class="policy-box"${stage==='plan'?' open':''}><summary class="policy-t">${RENT_POLICY[ar?'ar':'en'].title}</summary><div class="policy-b">${RENT_POLICY[ar?'ar':'en'].body}</div></details>`;
+  const policy=`<details class="policy-box"><summary class="policy-t">${RENT_POLICY[ar?'ar':'en'].title}</summary><div class="policy-b">${RENT_POLICY[ar?'ar':'en'].body}</div></details>`;
   let inline='', payBlock='';
   if(stage==='plan'){
     if(plans.length){
@@ -385,17 +385,25 @@ function buildPanel(){
       inline=`<div class="inline-plans sel-host" data-group="plan">${_ordered.map(p=>{
         const on=selectedPlan&&selectedPlan.id===p.id;
         const of=planOffer(p);
-        let pl=priceLabel(p,true),ob='';
-        if(of&&p.price!=null){
-          const op=Number(of.offer_price)||0,pp=Number(p.price)||0,dc=pp>0?Math.round((1-op/pp)*100):0;
-          const usd=of.offer_usd!=null?Number(of.offer_usd):null;
-          pl=`<s>${fmtEgp(pp)}</s> ${fmtEgp(op)} ${ar?'جنيه':'EGP'}${usd!=null?'<br>'+usd+' '+(ar?(p.usdUnit||'دولار'):'$'):''}`;
-          ob=`<span class="ip-off">🔥 ${dc>0?'-'+dc+'%':(ar?'عرض':'Offer')}</span>`;
+        const cur=ar?'ج.م':'EGP';
+        const unit=(p.usdUnit&&!/دولار|\$|usd/i.test(p.usdUnit))?p.usdUnit:'$';
+        let pl,ob='';
+        if(p.price==null){pl=`<span class="ip-eg">${ar?'السعر بالواتساب':'Price on WhatsApp'}</span>`;}
+        else{
+          const usd=of&&of.offer_usd!=null?Number(of.offer_usd):p.usd;
+          pl=(of?`<span class="ip-old">${fmtEgp(p.price)} ${cur}</span>`:'')
+            +`<span class="ip-eg">${fmtEgp(of?of.offer_price:p.price)} ${cur}</span>`
+            +(usd!=null?`<small class="ip-usd">${usd} ${unit}</small>`:'');
         }
-        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en)}</span><span class="ip-p">${pl}</span>${p.note_ar?`<span class="ip-n">${ar?p.note_ar:p.note_en}</span>`:''}</button>`;
+        if(of){
+          const op=Number(of.offer_price)||0,pp=Number(p.price)||0,dc=pp>0?Math.round((1-op/pp)*100):0;
+          ob=`<span class="ip-off">🔥 ${dc>0?'<bdi dir="ltr">-'+dc+'%</bdi>':(ar?'عرض':'Offer')}</span>`;
+          if(of.expires_at)pl+=`<span class="ip-ends" data-end="${new Date(of.expires_at).getTime()}">${ar?'ينتهي بعد ':'Ends in '}${nxLeft(new Date(of.expires_at)-Date.now(),ar)}</span>`;
+        }
+        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en)}</span>${pl}${p.note_ar?`<span class="ip-n">${ar?p.note_ar:p.note_en}</span>`:''}</button>`;
       }).join('')}<span class="sel-ring"></span></div>`;
     }
-    payBlock=`<div class="sel-confirm">${selectedPlan?ringHtml("event.stopPropagation();ringThen(this,'confirmPlanStep')",ar?'تأكيد المدة':'Confirm duration','','&#10003;'):''}</div>`;
+    if(plans.length)payBlock=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPlan?'':' disabled'} onclick="event.stopPropagation();confirmPlanStep()">${ar?'التالي ←':'Next →'}</button></div>`;
   }
   if(stage==='pay'){
     payBlock=`<div class="inline-pay-t">${ar?'طريقة الدفع':'Payment method'}</div>
@@ -403,7 +411,7 @@ function buildPanel(){
           const on=selectedPay&&selectedPay.id===pm.id;
           return `<div class="pay-opt"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPay('${pm.id}')"><div class="pay-ic">${pm.logo?'<img class="pay-img" src="'+pm.logo+'" alt="">':pm.icon}</div><div class="pay-nm">${pm.name}</div></div>`;
         }).join('')}<span class="sel-ring"></span></div>`;
-    payBlock+=`<div class="sel-confirm">${selectedPay?ringHtml("event.stopPropagation();ringThen(this,'confirmPayStep')",ar?'تأكيد طريقة الدفع':'Confirm payment','','&#10003;'):''}</div>`;
+    payBlock+=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPay?'':' disabled'} onclick="event.stopPropagation();confirmPayStep()">${ar?'التالي ←':'Next →'}</button></div>`;
   }
   if(stage==='account'){
     if(!toolAccountType){
@@ -466,15 +474,6 @@ function goNextStep(){
 function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
   const hasAcc=needsAccountStage()||stage==='account';
-  let stepCount;
-  if(offerFlow()){stepCount=hasAcc?3:2;}
-  else{stepCount=hasAcc?4:3;}
-  const dots=top.querySelectorAll('.steps-track i');
-  if(!top.querySelector('.steps-track')||dots.length!==stepCount){
-    const iDots='<i></i>'.repeat(stepCount);
-    top.innerHTML=`<div class="steps"><div class="steps-track"><div class="steps-line"></div>${iDots}</div><div class="steps-nav"><button type="button" class="sn-back" aria-label="Back" onclick="goBack()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="sn-next" aria-label="Next" onclick="goNextStep()"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div></div>`;
-  }
-  top.querySelector('.steps-line').style.setProperty('--f', stepIdx/(Math.max(1,stepCount-1)));
   let _lb;
   if(offerFlow()){
     _lb=hasAcc
@@ -485,15 +484,17 @@ function updateFlow(stepIdx){
       ?(currentLang==='ar'?['المدة','الحساب','الدفع','التأكيد']:['Duration','Account','Payment','Confirm'])
       :(currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm']);
   }
-  top.querySelectorAll('.steps-track i').forEach((d,i)=>d.setAttribute('data-label',_lb[i]));
-  top.querySelectorAll('.steps-track i').forEach((d,i)=>{
-    d.toggleAttribute('data-on', i<=stepIdx);
-    if(i===stepIdx){
-      if(slideDir||!d.hasAttribute('data-current')){ d.removeAttribute('data-current'); void d.offsetWidth; d.setAttribute('data-current',''); }
-    }else d.removeAttribute('data-current');
-  });
-  top.querySelector('.sn-back').disabled = offerFlow()?(stage==='pay'&&!hasAcc)||(stage==='account'):stage==='plan';
-  top.querySelector('.sn-next').disabled = !((stage==='plan'&&selectedPlan)||(stage==='pay'&&selectedPay));
+  const prev=Number(top.dataset.idx);top.dataset.idx=stepIdx;
+  top.innerHTML='<div class="nx-steps">'+_lb.map((n,i)=>
+    `<div class="nx-step${i===stepIdx?' on':i<stepIdx?' done':''}"><span class="nx-dot">${i<stepIdx?'✓':i+1}</span>${n}</div>`
+    +(i<_lb.length-1?`<div class="nx-line${i<stepIdx?' done':''}${i<stepIdx&&i>=prev?' grow':''}"><i></i></div>`:'')).join('')+'</div>';
+}
+// "1ي 22س 55د" / "1d 22h 55m" — time left on an offer
+function nxLeft(ms,ar){
+  if(ms<=0)return ar?'انتهى':'ended';
+  const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60,sx=Math.floor(ms/1000)%60;
+  if(ar)return d?`${d}ي ${h}س ${mm}د`:h?`${h}س ${mm}د ${sx}ث`:`${mm}د ${sx}ث`;
+  return d?`${d}d ${h}h ${mm}m`:h?`${h}h ${mm}m ${sx}s`:`${mm}m ${sx}s`;
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
 function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
@@ -889,13 +890,16 @@ function renderModal(){
   if(offerFlow()){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
   else{_sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};}
   const sn=_sn[stage]||1;
-  const stTitle=stage==='plan'?(ar0?'١. اختار المدة':'1. Choose duration'):stage==='account'?(ar0?_arN[sn]+'. جديد ولا تجديد؟':sn+'. New or renewal?'):stage==='pay'?(ar0?_arN[sn]+'. اختار طريقة الدفع':sn+'. Choose payment method'):(ar0?_arN[sn]+'. حوّل وأكّد الطلب':sn+'. Transfer and confirm');
+  const stTitle=stage==='plan'?(ar0?'اختار المدة':'Choose duration'):stage==='account'?(ar0?'جديد ولا تجديد؟':'New or renewal?'):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm');
   const offerTag=activeOffer?`<span class="tm-offer-tag">${ar0?'🔥 عرض':'🔥 Offer'}</span>`:'';
   const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
-  const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div></div>`;
+  const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div><button type="button" class="nx-x" onclick="event.stopPropagation();closeTool()" aria-label="${ar0?'إغلاق':'Close'}">&times;</button></div>`;
+  const head=document.getElementById('tmHead');
+  if(head)head.innerHTML=toolBar;
+  const backBtn=(stepIdx>0&&!orderSuccess)?`<button type="button" class="nx-back" onclick="event.stopPropagation();goBack()">${ar0?'→ رجوع':'← Back'}</button>`:'';
   document.getElementById('tmBody').dataset.stage=stage;
   document.getElementById('tmBody').innerHTML=
-    `${toolBar}${stage==='plan'?dlBtn+lk:''}${pnl.policy}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}`;
+    `${head?'':toolBar}${stage==='plan'?dlBtn+lk:''}${pnl.policy}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}${backBtn}`;
   const tb=document.getElementById('tmBody');
   tb.classList.remove('slide-fwd','slide-back');
   const playCascade=cascadeNext||slideDir!==0;
@@ -1009,6 +1013,7 @@ function searchBlur(){
 }
 function filterTools(){
   filterToolsBase();
+  try{renderHero();}catch(e){}
   if(selectedTool)renderModal();
 }
 
@@ -1236,53 +1241,53 @@ _______________
 })();
 renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();if(window.updateNavOffersCount)updateNavOffersCount();});
 
-// offers banner above the tools: title + best discount + nearest end (live countdown) + a sliding row of offer chips
-// a chip opens that offer's order straight away (offerOrder); the header button opens the full offers page
+// offers banner above the tools (approved design): 🔥 title + "nearest offer ends in …" + "up to X%" pill,
+// then a sliding row of offer chips; a chip opens that offer's order directly (offerOrder)
 function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
-  const live=liveOffersByPlan();
-  if(!live.length){wrap.style.display='none';wrap.innerHTML='';clearInterval(renderOffersBanner._t);return;}
-  const ar=currentLang==='ar',n=live.length;
-  let best=0,soonest=0;
-  live.forEach(o=>{const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));
-    if(o.expires_at){const t=new Date(o.expires_at).getTime();if(!soonest||t<soonest)soonest=t;}});
+  const ar=currentLang==='ar';
+  const L=liveOffersByPlan().map(o=>{const pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;return {o,d:pp>0&&op<pp?Math.round((1-op/pp)*100):0};});
+  clearInterval(renderOffersBanner._t);
+  if(!L.length){wrap.style.display='none';wrap.innerHTML='';return;}
+  L.sort((a,b)=>b.d-a.d);
+  const n=L.length,max=Math.max(...L.map(x=>x.d));
   const title=ar
     ?(n===1?'عرض واحد شغال':n===2?'عرضين شغالين':n<=10?n+' عروض شغالة':n+' عرض شغال')
     :(n===1?'1 live offer':n+' live offers');
-  const sub=best>0?(ar?'خصم لحد <bdi dir="ltr">'+best+'%</bdi>':'Up to '+best+'% off'):'';
-  const chip=o=>{const t=o.plan.tool,pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;
-    const pc=pp>0&&op<pp?Math.round((1-op/pp)*100):0;
-    const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</i>';
+  const cur=ar?'ج.م':'EGP';
+  const chip=(x,dup)=>{const o=x.o,t=o.plan.tool;
+    const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i class="logo-txt" style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,3))+'</i>';
     const dur=ar?(o.plan.duration_ar||''):(o.plan.duration_en||o.plan.duration_ar||'');
-    return '<button type="button" class="ob-chip" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'
-      +'<span class="ob-logo">'+logo+'</span>'
-      +'<span class="ob-ct"><b>'+_esc(t.name)+'</b><small>'+_esc(dur)+'</small></span>'
-      +'<span class="ob-pr"><s>'+pp+'</s> <b>'+op+'</b> '+(ar?'ج':'EGP')+'</span>'
-      +(pc?'<span class="ob-pc"><bdi dir="ltr">-'+pc+'%</bdi></span>':'')+'</button>';};
-  const chips=live.map(chip).join('');
-  const loop=live.length>1;
+    return '<button type="button" class="of-chip'+(dup?' dup" tabindex="-1" aria-hidden="true"':'"')+' onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'
+      +logo+'<span class="ci"><b>'+_esc(t.name)+'</b><span>'+_esc(dur)+'</span></span>'
+      +'<span class="cp"><s>'+fmtEgp(o.plan.price)+'</s><b>'+fmtEgp(o.offer_price)+' '+cur+'</b></span>'
+      +(x.d?'<span class="cd"><bdi dir="ltr">-'+x.d+'%</bdi></span>':'')+'</button>';};
   wrap.style.display='';
-  wrap.innerHTML='<div class="ob-box">'
-    +'<button type="button" class="ob-head" onclick="openOffers()">'
-      +'<span class="ob-fire" aria-hidden="true">🔥</span>'
-      +'<span class="ob-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
-      +(soonest?'<span class="ob-end">'+(ar?'ينتهي خلال ':'Ends in ')+'<em data-end="'+soonest+'"></em></span>':'')
-      +'<span class="ob-go">'+(ar?'الكل ←':'All →')+'</span></button>'
-    +'<div class="ob-rail'+(loop?' loop':'')+'"><div class="ob-track">'+chips
-      +(loop?chips.replace(/<button type="button" class="ob-chip"/g,'<button type="button" class="ob-chip dup" tabindex="-1" aria-hidden="true"'):'')
-    +'</div></div></div>';
-  const track=wrap.querySelector('.ob-track');
-  if(track)track.style.setProperty('--ob-dur',Math.max(18,live.length*5)+'s');
-  const tick=()=>{const em=wrap.querySelector('.ob-end em');if(!em)return;
-    let ms=Number(em.dataset.end)-Date.now();
-    if(ms<=0){clearInterval(renderOffersBanner._t);em.textContent=ar?'دلوقتي':'now';return;}
-    const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);
-    const p2=v=>String(v).padStart(2,'0');
-    const clock='<bdi dir="ltr">'+p2(h)+':'+p2(m)+':'+p2(sec)+'</bdi>';
-    em.innerHTML=d?(ar?d+' يوم و '+clock:d+'d '+clock):clock;};
-  clearInterval(renderOffersBanner._t);tick();
-  if(soonest)renderOffersBanner._t=setInterval(tick,1000);
+  wrap.innerHTML='<div class="of-head"><span class="of-fire" aria-hidden="true">🔥</span>'
+    +'<div class="of-t"><b>'+title+'</b><small class="of-ends"></small></div>'
+    +(max?'<button type="button" class="of-max" onclick="openOffers()">'+(ar?'خصم لحد ':'Up to ')+'<bdi dir="ltr">'+max+'%</bdi>'+(ar?'':' off')+'</button>':'')+'</div>'
+    +'<div class="of-rail'+(n>1?' loop':'')+'"><div class="of-track" style="--of-dur:'+Math.max(18,n*5)+'s">'
+    +L.map(x=>chip(x)).join('')+(n>1?L.map(x=>chip(x,1)).join(''):'')+'</div></div>';
+  const ends=L.map(x=>x.o.expires_at&&new Date(x.o.expires_at).getTime()).filter(Boolean);
+  const tick=()=>{const e=wrap.querySelector('.of-ends');if(!e)return;const now=Date.now(),left=ends.filter(v=>v>now);
+    e.innerHTML=left.length?(ar?'أقرب عرض بيخلص بعد ':'Nearest offer ends in ')+'<em>'+nxLeft(Math.min(...left)-now,ar)+'</em>':(ar?'لفترة محدودة':'Limited time');
+    document.querySelectorAll('.ip-ends[data-end]').forEach(s=>{s.textContent=(ar?'ينتهي بعد ':'Ends in ')+nxLeft(Number(s.dataset.end)-now,ar);});};
+  tick();renderOffersBanner._t=setInterval(tick,1000);
+}
+// touch: hold the chip row still while a finger is on it
+document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('.of-rail');if(r){r.classList.add('hold');clearTimeout(r._h);}});
+document.addEventListener('pointerup',()=>{document.querySelectorAll('.of-rail.hold').forEach(r=>{clearTimeout(r._h);r._h=setTimeout(()=>r.classList.remove('hold'),1200);});});
+
+// hero above the mode switch (approved design): headline, line, and 3 facts (tool count, payments, WhatsApp)
+function renderHero(){
+  const h=document.getElementById('hero');if(!h)return;
+  const ar=currentLang==='ar',n=(typeof TOOLS!=='undefined'&&TOOLS.length)||0;
+  h.innerHTML=ar
+    ?'<h2 class="hero-t">فعّل أداتك <em>في دقايق</em></h2><p>أدوات السوفت وير — أنلوك، FRP، سكيماتك وتفعيلات</p>'
+      +'<div class="trust">'+(n?'<span><b>'+n+'</b> أداة</span>':'')+'<span>دفع Vodafone Cash · InstaPay · Binance</span><span>تأكيد الطلب على واتساب</span></div>'
+    :'<h2 class="hero-t">Activate your tool <em>in minutes</em></h2><p>Software tools — unlock, FRP, schematics and activations</p>'
+      +'<div class="trust">'+(n?'<span><b>'+n+'</b> tools</span>':'')+'<span>Pay with Vodafone Cash · InstaPay · Binance</span><span>Order confirmed on WhatsApp</span></div>';
 }
 
 // === LANGUAGE TOGGLE ===
@@ -3477,8 +3482,10 @@ async function submitTrack(e){
 }
 function accountScreenTitle(ar){const m={track:['تتبع الطلب','Track order'],home:['حسابي','My account'],login:['تسجيل الدخول','Sign in'],register:['إنشاء حساب','Create account'],recovery:['استعادة الحساب','Recover account']};const v=accountSession?['حسابي','My account']:(m[accountMode]||m.home);return ar?v[0]:v[1];}
 const ACX_IC={user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
+// the store logo (it used to sit in the header; the header now shows the small phone icon)
+const STORE_LOGO_SVG='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"> <rect x="25" y="10" width="50" height="80" rx="8" fill="none" stroke="#A855F7" stroke-width="2.5" class="phone-rect"/> <rect x="40" y="14" width="20" height="4" rx="2" fill="#A855F7" opacity="0.5"/> <circle cx="50" cy="82" r="3" fill="#A855F7" opacity="0.5"/> <path d="M38 88 Q50 55 62 88" fill="none" stroke="#C084FC" stroke-width="1.5" opacity="0.4" class="signal-wave"/> <path d="M30 92 Q50 42 70 92" fill="none" stroke="#C084FC" stroke-width="1.8" opacity="0.6" class="signal-wave"/> <path d="M22 96 Q50 30 78 96" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8" class="signal-wave"/> <path d="M14 100 Q50 15 86 100" fill="none" stroke="#A855F7" stroke-width="2.5" class="signal-wave"/> <circle cx="50" cy="18" r="4" fill="#E9D5FF" class="signal-dot"/> </svg>';
 function homeMarkup(ar){
-  const logo=(document.querySelector('.header .logo-svg svg')||{}).outerHTML||'';
+  const logo=STORE_LOGO_SVG;
   return '<div class="acx">'
     +'<div class="acx-brand"><div class="acx-logo">'+logo+'</div>'
     +'<h3>'+(ar?'سجّل دخولك':'Sign in')+'</h3>'

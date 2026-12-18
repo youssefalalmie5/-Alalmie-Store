@@ -33,40 +33,32 @@ window.__catalogReq=(function(){try{
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store — أدوات السوفت وير</title>
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
 <div class="theme-flash" id="themeFlash"></div>
-<div class="lamp-wrap" id="lampWrap">
-  <div class="lamp-widget" id="lampWidget">
-    <span class="lamp-light" aria-hidden="true"></span>
-    <span class="lamp-shade" aria-hidden="true"></span>
-    <span class="lamp-bulb" aria-hidden="true"></span>
-    <span class="lamp-cord" aria-hidden="true"></span>
-    <button class="lamp-bead" id="lampBead" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع فاتح / داكن"></button>
-    <span class="lamp-hint" id="lampHint">وضع داكن</span>
-  </div>
-</div>
 
-<button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
 <button class="account-btn" id="accountBtn" type="button" onclick="openAccount()">👤 حسابي</button>
 <div class="container">
   <div class="header">
-    <div class="logo-svg">
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <rect x="25" y="10" width="50" height="80" rx="8" fill="none" stroke="#A855F7" stroke-width="2.5" class="phone-rect"/>
-        <rect x="40" y="14" width="20" height="4" rx="2" fill="#A855F7" opacity="0.5"/>
-        <circle cx="50" cy="82" r="3" fill="#A855F7" opacity="0.5"/>
-        <path d="M38 88 Q50 55 62 88" fill="none" stroke="#C084FC" stroke-width="1.5" opacity="0.4" class="signal-wave"/>
-        <path d="M30 92 Q50 42 70 92" fill="none" stroke="#C084FC" stroke-width="1.8" opacity="0.6" class="signal-wave"/>
-        <path d="M22 96 Q50 30 78 96" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8" class="signal-wave"/>
-        <path d="M14 100 Q50 15 86 100" fill="none" stroke="#A855F7" stroke-width="2.5" class="signal-wave"/>
-        <circle cx="50" cy="18" r="4" fill="#E9D5FF" class="signal-dot"/>
-      </svg>
-    </div>
+    <div class="brand-ic logo-svg" aria-hidden="true"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"> <rect x="25" y="10" width="50" height="80" rx="8" fill="none" stroke="#A855F7" stroke-width="2.5" class="phone-rect"/> <rect x="40" y="14" width="20" height="4" rx="2" fill="#A855F7" opacity="0.5"/> <circle cx="50" cy="82" r="3" fill="#A855F7" opacity="0.5"/> <path d="M38 88 Q50 55 62 88" fill="none" stroke="#C084FC" stroke-width="1.5" opacity="0.4" class="signal-wave"/> <path d="M30 92 Q50 42 70 92" fill="none" stroke="#C084FC" stroke-width="1.8" opacity="0.6" class="signal-wave"/> <path d="M22 96 Q50 30 78 96" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8" class="signal-wave"/> <path d="M14 100 Q50 15 86 100" fill="none" stroke="#A855F7" stroke-width="2.5" class="signal-wave"/> <circle cx="50" cy="18" r="4" fill="#E9D5FF" class="signal-dot"/> </svg></div>
     <h1>العالمي <span>Store</span></h1>
     <p>أدوات السوفت وير — تفعيل فوري</p>
+    <div class="hdr-act">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    <div class="lamp-wrap" id="lampWrap">
+      <div class="lamp-widget" id="lampWidget">
+        <span class="lamp-light" aria-hidden="true"></span>
+        <span class="lamp-shade" aria-hidden="true"></span>
+        <span class="lamp-bulb" aria-hidden="true"></span>
+        <span class="lamp-cord" aria-hidden="true"></span>
+        <button class="lamp-bead" id="lampBead" type="button" role="switch" aria-checked="false" aria-label="تبديل الوضع فاتح / داكن"></button>
+        <span class="lamp-hint" id="lampHint">وضع داكن</span>
+      </div>
+    </div>
+    </div>
   </div>
+  <section class="hero" id="hero"></section>
 
   <div class="md-cards" id="mdCards" role="group" aria-label="بتدوّر على إيه؟">
     <button type="button" class="md-card on" id="mdTool" data-m="tool" aria-pressed="true" onclick="mdMode('tool')"><span class="md-ic" aria-hidden="true">🛠</span><b>تفعيل الأدوات</b><small dir="ltr">UnlockTool, Chimera, FRP…</small></button>
@@ -187,6 +179,7 @@ window.__catalogReq=(function(){try{
 <div id="toolModal" class="tm-overlay" style="display:none">
   <div class="tm-box">
     <button class="tm-x" type="button" onclick="closeTool()" aria-label="close">&times;</button>
+    <div id="tmHead"></div>
     <div id="flowTop"></div>
     <div id="tmBody"></div>
   </div>
@@ -229,7 +222,7 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<script src="app.js?v=50" defer></script>
+<script src="app.js?v=51" defer></script>
 <nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
   <div class="store-nav-social-menu" id="storeSocialMenu">
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>
