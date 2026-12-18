@@ -376,7 +376,7 @@ function placeRings(){
 function buildPanel(){
   const ar=currentLang==='ar';
   const plans=getPlans(selectedTool.name);
-  // the warning stays visible on every step
+  // the warning shows on the first step only (duration; offer orders start at account/payment)
   const policy=`<details class="policy-box"><summary class="policy-t">${RENT_POLICY[ar?'ar':'en'].title}</summary><div class="policy-b">${RENT_POLICY[ar?'ar':'en'].body}</div></details>`;
   let inline='', payBlock='';
   if(stage==='plan'){
@@ -899,7 +899,7 @@ function renderModal(){
   const backBtn=(stepIdx>0&&!orderSuccess)?`<button type="button" class="nx-back" onclick="event.stopPropagation();goBack()">${ar0?'→ رجوع':'← Back'}</button>`:'';
   document.getElementById('tmBody').dataset.stage=stage;
   document.getElementById('tmBody').innerHTML=
-    `${head?'':toolBar}${stage==='plan'?dlBtn+lk:''}${pnl.policy}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}${backBtn}`;
+    `${head?'':toolBar}${stage==='plan'?dlBtn+lk:''}${stepIdx===0?pnl.policy:''}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}${backBtn}`;
   const tb=document.getElementById('tmBody');
   tb.classList.remove('slide-fwd','slide-back');
   const playCascade=cascadeNext||slideDir!==0;
@@ -4061,6 +4061,7 @@ document.addEventListener('pointerdown',_armGuard,true);
       if(grid){
         // phones only: wider screens keep the 4/5-column layout from styles.css
         root.style.setProperty('--tools-cols',String(s.tools_columns));
+        root.dataset.toolsCols=String(s.tools_columns); // styles.css sizes the cards for 3/4 per row
         if(s.tools_gap!=null)root.style.setProperty('--tools-gap',s.tools_gap+'px');
       }
     }

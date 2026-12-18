@@ -1852,6 +1852,21 @@ html[dir="ltr"] .of-rail.loop .of-track{animation-name:nxOfRunL}
 
 /* ---------- tool grid + cards (2 / 3 / 5 per row) ---------- */
 .tools-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+/* phones: tools per row comes from the admin panel (Appearance → tools columns), 2 when not set */
+@media(max-width:559px){
+  .tools-grid{grid-template-columns:repeat(var(--tools-cols,2),minmax(0,1fr));gap:var(--tools-gap,12px)}
+  [data-tools-cols="3"] .tool-card{padding:14px 6px 11px}
+  [data-tools-cols="3"] .tool-card .tool-ic,[data-tools-cols="3"] .tool-card .tool-ic-emoji{width:48px;height:48px;margin-bottom:8px;border-radius:13px}
+  [data-tools-cols="3"] .tool-card .tool-nm{font-size:12px}
+  [data-tools-cols="3"] .tool-card .tool-price{font-size:11px;padding:3px 8px;margin-top:6px}
+  [data-tools-cols="3"] .tc-badge{top:6px;inset-inline-start:6px;font-size:10px;padding:2px 5px}
+  [data-tools-cols="4"] .tool-card{padding:10px 3px 9px;border-radius:14px!important}
+  [data-tools-cols="4"] .tool-card .tool-ic,[data-tools-cols="4"] .tool-card .tool-ic-emoji{width:38px;height:38px;margin-bottom:6px;border-radius:10px}
+  [data-tools-cols="4"] .tool-card .tool-ic-emoji{font-size:20px}
+  [data-tools-cols="4"] .tool-card .tool-nm{font-size:10.5px;min-height:2.7em}
+  [data-tools-cols="4"] .tool-card .tool-price{font-size:9.5px;padding:2px 5px;margin-top:5px;letter-spacing:-.3px}
+  [data-tools-cols="4"] .tc-badge{top:4px;inset-inline-start:4px;font-size:9px;padding:1px 4px;border-radius:6px}
+}
 @media(min-width:560px){.tools-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.tools-grid{grid-template-columns:repeat(5,1fr)}}
 @property --nx-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
@@ -2009,4 +2024,73 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
   .of-rail.loop{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
   .of-rail.loop .of-track{animation:none}
   .of-track .dup{display:none}
+}
+
+/* ---------- compact order sheet on phones: floats off the edges, each step fits one screen ---------- */
+@media(max-width:767px){
+  .tm-overlay{padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+  .tm-box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));border-radius:24px;padding:6px 12px 12px;
+    border:1px solid var(--nx-stroke);border-top:1.5px solid var(--nx-neon)}
+  .tm-box::before{width:36px;height:4px;margin:4px auto 12px}
+  #tmHead .tm-tool{gap:10px;padding:7px 8px;border-radius:15px}
+  #tmHead .tm-tool .tool-ic,#tmHead .tm-tool .tool-ic-emoji{width:40px;height:40px;border-radius:11px}
+  #tmHead .tm-tool .tool-nm{font-size:15px}
+  #tmHead .tm-sub{gap:4px;margin-top:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #tmHead .tm-sub::-webkit-scrollbar{display:none}
+  #tmHead .tm-sub span{flex-shrink:0;white-space:nowrap}
+  #tmHead .tm-tool-info{flex:1;min-width:0}
+  #tmHead .tm-sub span{font-size:10.5px;padding:1px 7px}
+  #tmHead .nx-x{width:32px;height:32px}
+  #flowTop{margin:8px 2px 6px}
+  .nx-step{gap:3px;width:52px;font-size:11px}
+  .nx-dot{width:24px;height:24px;font-size:11.5px}
+  .nx-line{margin:0 -6px 15px}
+  #tmBody .dl-row{margin:0 0 6px;gap:6px}
+  #tmBody .dl-row .ring-dl{height:34px;font-size:12px;border-radius:10px}
+  #tmBody .policy-box{margin:6px 0 8px;border-radius:10px}
+  #tmBody .policy-box>summary{padding-top:6px;padding-bottom:6px;font-size:12px}
+  #tmBody .stage-title{margin:0 0 6px;font-size:14px}
+  /* duration: 3 per row */
+  #tmBody .inline-plans{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #tmBody .ip-btn{padding:10px 3px 8px;border-radius:12px}
+  #tmBody .ip-d{font-size:12.5px;margin-bottom:2px}
+  #tmBody .ip-old{font-size:10.5px}
+  #tmBody .ip-eg{font-size:13.5px}
+  #tmBody .ip-usd{font-size:10.5px;margin-top:0}
+  #tmBody .ip-ends{font-size:9px;margin-top:2px;letter-spacing:-.2px}
+  #tmBody .ip-off{top:-7px;inset-inline-start:-3px;padding:1px 5px;font-size:9.5px;border-radius:6px}
+  /* payment */
+  #tmBody .inline-pay{gap:7px}
+  #tmBody .inline-pay .pay-opt{padding:9px 4px}
+  #tmBody .pay-opt .pay-img{width:36px;height:36px;margin-bottom:2px}
+  #tmBody .pay-opt .pay-nm{font-size:11px}
+  /* account (new / renew) */
+  #tmBody .account-choice{gap:8px}
+  #tmBody .ac-btn{padding-top:10px;padding-bottom:10px}
+  /* transfer + confirm: the tool/plan/payment chips already show in the header */
+  #tmBody .os-chips{display:none}
+  #tmBody .pay-card{margin-bottom:8px;border-radius:14px}
+  #tmBody .pay-card-header{padding:8px 12px}
+  #tmBody .pay-card-header .pay-method{font-size:13px}
+  #tmBody .pay-card-header .pay-amount{font-size:15px}
+  #tmBody .pay-card-body{padding:8px 10px;gap:6px}
+  #tmBody .info-row{padding:4px 10px;min-height:38px;border-radius:10px}
+  #tmBody .info-row .info-value{font-size:13.5px}
+  #tmBody .info-row .copy-ic{width:28px;height:28px}
+  #tmBody .sender-field{flex-direction:row;align-items:center;gap:8px}
+  #tmBody .sender-field .field-label{flex:0 1 auto;max-width:42%;line-height:1.3}
+  #tmBody .sender-field .field-input{flex:1;min-width:0;padding:6px 10px}
+  #tmBody .upload-area{padding:6px 10px;gap:10px;border-radius:10px}
+  #tmBody .upload-ic{width:28px;height:28px;font-size:15px;border-radius:8px}
+  #tmBody .upload-text{font-size:10.5px;line-height:1.3}
+  #tmBody .upload-text b{font-size:12px}
+  #tmBody .discount-card{margin-top:0;border-radius:12px}
+  #tmBody .dc-input-wrap{padding:2px}
+  #tmBody .dc-input{padding:4px 4px}
+  #tmBody .dc-btn{padding:6px 14px;margin:2px}
+  #tmBody .sel-confirm{margin-top:10px}
+  .nx-cta,.order-cta{height:46px;border-radius:14px}
+  .order-cta{margin-top:10px}
+  /* back sits in the top row beside the grab handle instead of taking a line under the button */
+  .nx-back{position:absolute;top:2px;inset-inline-start:10px;margin:0;padding:3px 8px;font-size:12.5px;line-height:1.4}
 }
