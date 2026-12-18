@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alalmie-store-v59';
+const CACHE_NAME = 'alalmie-store-v60';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const STATIC_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './manifest.json'
+  './manifest.json',
+  './fonts/cairo-arabic.woff2',
+  './fonts/cairo-latin.woff2'
 ];
 
 self.addEventListener('install', function(e) {

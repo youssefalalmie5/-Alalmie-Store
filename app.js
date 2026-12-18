@@ -241,7 +241,7 @@ async function loadCatalog(){
   _catalogReadyRes();
   // ?tool=<key> or #tool=<key> opens that tool directly
   const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
-  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;const t0=Date.now();(function go(){if(document.getElementById('intro')&&Date.now()-t0<8000)return setTimeout(go,150);setTimeout(()=>selectTool(want),250);})();}
+  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;const t0=Date.now();setTimeout(()=>selectTool(want),250);}
 }
 
 function fmtEgp(v){v=Number(v);return Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -448,12 +448,12 @@ function buildPanel(){
         <div class="sender-field"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div>
         <div class="proof-section">${proofHtml}</div></div></div>
         <div class="discount-card">${discountValid?`<div class="discount-applied"><div class="da-top"><span class="da-icon">🎟️</span><span class="da-text">${ar?'كود الخصم':'Discount code'}: <b>${accountEsc(discountCode)}</b></span><button type="button" class="discount-rm" onclick="event.stopPropagation();removeDiscount()">✕</button></div><div class="da-row"><span>${ar?'خصم':'Discount'}</span><span class="da-minus">-${fmtEgp(discountAmount)} ${ar?'ج.م':'EGP'}</span></div><div class="da-row da-total"><span>${ar?'الإجمالي':'Total'}</span><span>${fmtEgp(getDiscountedPrice())} ${ar?'ج.م':'EGP'}</span></div>`:`<div class="dc-input-wrap"><span class="dc-icon">🎟️</span><input type="text" class="dc-input" value="${(discountCode||'').replace(/"/g,'&quot;')}" placeholder="${ar?'عندك كود خصم؟':'Have a discount code?'}" oninput="discountCode=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="dc-btn${discountChecking?' dc-loading':''}" onclick="event.stopPropagation();applyDiscount()" ${discountChecking?'disabled':''}>${discountChecking?'…':(ar?'تطبيق':'Apply')}</button></div>`}</div>${phoneBlock}
-        <div class="swipe-cta" role="button" data-act="continueOrder" aria-label="${ar?'اسحب للتأكيد':'Swipe to confirm'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب للتأكيد':'Swipe to confirm'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
+        <button type="button" class="order-cta" data-act="continueOrder"><span class="oc-label">${ar?'تأكيد الطلب':'Confirm order'}</span><span class="oc-ic" aria-hidden="true">✓</span></button>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
         <button class="copy-btn" onclick="event.stopPropagation();openWaForCode()">📲 ${ar?'تابع على الواتساب عشان تاخد الكود':'Open WhatsApp to get the code'}</button>
         <input type="text" class="sender-input" inputmode="numeric" maxlength="6" value="${codeVal}" placeholder="${ar?'اكتب الكود':'Enter the code'}" oninput="codeVal=this.value" onclick="event.stopPropagation()" dir="ltr">
-        <div class="swipe-cta" role="button" data-act="verifyCode" aria-label="${ar?'اسحب لتأكيد الكود':'Swipe to confirm code'}"><div class="sw-fill"></div><div class="sw-text"><span class="sw-label">${ar?'اسحب لتأكيد الكود':'Swipe to confirm code'}</span></div><div class="sw-knob" tabindex="0">&#10148;</div></div>`;
+        <button type="button" class="order-cta" data-act="verifyCode"><span class="oc-label">${ar?'تأكيد الكود':'Confirm code'}</span><span class="oc-ic" aria-hidden="true">✓</span></button>`;
     }
   }
   return {policy,inline,payBlock};
@@ -954,7 +954,7 @@ function toolOfferBadge(t){
     const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));});
   return best>0?'<span class="tc-badge">-'+best+'%</span>':'';
 }
-// offers arrive after the grid: add the badges in place (no re-render, so the intro cascade is untouched)
+// offers arrive after the grid: add the badges in place (no re-render)
 function applyOfferBadges(){
   TOOLS.forEach(t=>{
     const card=document.getElementById('tc_'+t.id);if(!card||card.querySelector('.tc-badge'))return;
@@ -1190,6 +1190,17 @@ function swEnd(){
 }
 document.addEventListener('pointerup',swEnd);
 document.addEventListener('pointercancel',swEnd);
+// order button (replaced the swipe): one tap runs data-act; locked until the action finishes so a double tap can't send twice
+document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('.order-cta[data-act]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(b.dataset.busy)return;
+  const fn=window[b.dataset.act];if(typeof fn!=='function')return;
+  b.dataset.busy='1';b.classList.add('busy');b.setAttribute('aria-busy','true');
+  const done=function(){delete b.dataset.busy;b.classList.remove('busy');b.removeAttribute('aria-busy');};
+  if(navigator.vibrate)try{navigator.vibrate(10);}catch(_){}
+  Promise.resolve().then(function(){return fn();}).catch(function(err){console.warn(err);}).then(function(){setTimeout(done,400);});
+},true);
 async function completeOrder(){return continueOrder();}
 async function legacyCompleteOrder(){
   const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
@@ -1225,31 +1236,53 @@ _______________
 })();
 renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();if(window.updateNavOffersCount)updateNavOffersCount();});
 
-// slim strip above the tools: how many offers are live + the best discount; tapping it opens the offers page
+// offers banner above the tools: title + best discount + nearest end (live countdown) + a sliding row of offer chips
+// a chip opens that offer's order straight away (offerOrder); the header button opens the full offers page
 function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
-  const now=new Date();
   const live=liveOffersByPlan();
-  if(!live.length){wrap.style.display='none';wrap.innerHTML='';return;}
+  if(!live.length){wrap.style.display='none';wrap.innerHTML='';clearInterval(renderOffersBanner._t);return;}
   const ar=currentLang==='ar',n=live.length;
-  let best=0;
-  live.forEach(o=>{const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));});
-  const seen={},logos=[];
-  live.forEach(o=>{const t=o.plan.tool;if(logos.length<3&&!seen[t.key]){seen[t.key]=1;logos.push(t);}});
-  const logoHtml=logos.map(t=>t.logo_url
-    ?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">'
-    :'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</i>').join('');
+  let best=0,soonest=0;
+  live.forEach(o=>{const op=Number(o.offer_price)||0,pp=Number(o.plan.price)||0;if(pp>0&&op<pp)best=Math.max(best,Math.round((1-op/pp)*100));
+    if(o.expires_at){const t=new Date(o.expires_at).getTime();if(!soonest||t<soonest)soonest=t;}});
   const title=ar
     ?(n===1?'عرض واحد شغال':n===2?'عرضين شغالين':n<=10?n+' عروض شغالة':n+' عرض شغال')
     :(n===1?'1 live offer':n+' live offers');
   const sub=best>0?(ar?'خصم لحد <bdi dir="ltr">'+best+'%</bdi>':'Up to '+best+'% off'):'';
+  const chip=o=>{const t=o.plan.tool,pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;
+    const pc=pp>0&&op<pp?Math.round((1-op/pp)*100):0;
+    const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,2))+'</i>';
+    const dur=ar?(o.plan.duration_ar||''):(o.plan.duration_en||o.plan.duration_ar||'');
+    return '<button type="button" class="ob-chip" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'
+      +'<span class="ob-logo">'+logo+'</span>'
+      +'<span class="ob-ct"><b>'+_esc(t.name)+'</b><small>'+_esc(dur)+'</small></span>'
+      +'<span class="ob-pr"><s>'+pp+'</s> <b>'+op+'</b> '+(ar?'ج':'EGP')+'</span>'
+      +(pc?'<span class="ob-pc"><bdi dir="ltr">-'+pc+'%</bdi></span>':'')+'</button>';};
+  const chips=live.map(chip).join('');
+  const loop=live.length>1;
   wrap.style.display='';
-  wrap.innerHTML='<button type="button" class="ob-strip" onclick="openOffers()">'
-    +'<span class="ob-fire" aria-hidden="true">🔥</span>'
-    +'<span class="ob-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
-    +'<span class="ob-logos" aria-hidden="true">'+logoHtml+'</span>'
-    +'<span class="ob-go">'+(ar?'اعرضها ←':'View →')+'</span></button>';
+  wrap.innerHTML='<div class="ob-box">'
+    +'<button type="button" class="ob-head" onclick="openOffers()">'
+      +'<span class="ob-fire" aria-hidden="true">🔥</span>'
+      +'<span class="ob-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
+      +(soonest?'<span class="ob-end">'+(ar?'ينتهي خلال ':'Ends in ')+'<em data-end="'+soonest+'"></em></span>':'')
+      +'<span class="ob-go">'+(ar?'الكل ←':'All →')+'</span></button>'
+    +'<div class="ob-rail'+(loop?' loop':'')+'"><div class="ob-track">'+chips
+      +(loop?chips.replace(/<button type="button" class="ob-chip"/g,'<button type="button" class="ob-chip dup" tabindex="-1" aria-hidden="true"'):'')
+    +'</div></div></div>';
+  const track=wrap.querySelector('.ob-track');
+  if(track)track.style.setProperty('--ob-dur',Math.max(18,live.length*5)+'s');
+  const tick=()=>{const em=wrap.querySelector('.ob-end em');if(!em)return;
+    let ms=Number(em.dataset.end)-Date.now();
+    if(ms<=0){clearInterval(renderOffersBanner._t);em.textContent=ar?'دلوقتي':'now';return;}
+    const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);
+    const p2=v=>String(v).padStart(2,'0');
+    const clock='<bdi dir="ltr">'+p2(h)+':'+p2(m)+':'+p2(sec)+'</bdi>';
+    em.innerHTML=d?(ar?d+' يوم و '+clock:d+'d '+clock):clock;};
+  clearInterval(renderOffersBanner._t);tick();
+  if(soonest)renderOffersBanner._t=setInterval(tick,1000);
 }
 
 // === LANGUAGE TOGGLE ===
@@ -1467,121 +1500,13 @@ function toggleLang(){
 })();
 
 // the saved language was read at start-up but never applied: the page opened in Arabic with some English parts.
-// Here (before the intro measures the header) only direction + title; the full applyLang() runs at the end of
+// Here only direction + title; the full applyLang() runs at the end of
 // this file, once every variable it touches exists.
 if(currentLang!=='ar'){
   document.documentElement.lang='en';document.documentElement.dir='ltr';
   const _h1=document.querySelector('.header h1');if(_h1)_h1.innerHTML=T('siteTitle')+' <span>'+T('storeSuffix')+'</span>';
   const _lb=document.getElementById('langBtn');if(_lb)_lb.textContent='عربي';
 }
-
-// === INTRO: logo + name in the middle with a loading bar, then they rise to their place and the tools line up ===
-(function(){
-  const overlay=document.getElementById('intro');
-  if(!overlay)return;
-  const logo=document.querySelector('.header .logo-svg');
-  const title=document.querySelector('.header h1');
-  const grid=document.getElementById('toolsGrid');
-  const bar=document.getElementById('inBar');
-  const fill=bar.firstElementChild;
-  const skip=document.getElementById('introSkip');
-  const timers=[];
-  let ended=false;
-  let swallowClick=false;
-  const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
-  const W=innerWidth,H=innerHeight;
-
-  document.documentElement.classList.add('intro-lock');
-  document.body.classList.add('intro-on');
-  if(grid)grid.classList.add('intro-hide');
-
-  // put an element's center at (W/2, cy) with a scale, without animating
-  function place(el,cy,k){
-    el.style.transition='none';
-    el.style.transform='';
-    const r=el.getBoundingClientRect();
-    const dx=W/2-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
-    el.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
-    void el.offsetWidth;
-  }
-  if(logo)place(logo,H/2-70,Math.max(1.7,110/(logo.offsetWidth||64)));
-  if(title)place(title,H/2+30,1.35);
-  bar.style.top=(H/2+88)+'px';
-
-  // tools cascade in with staggered scale + fade
-  function gatherTools(){
-    if(!grid)return 0;
-    const cards=[...grid.querySelectorAll('.tool-card')];
-    cards.forEach(c=>{
-      c.style.transition='none';
-      c.style.opacity='0';
-      c.style.transform='translateY(30px) scale(0.85)';
-    });
-    void grid.offsetWidth;
-    cards.forEach((c,i)=>{
-      const d=(i*0.04).toFixed(3)+'s';
-      c.style.transition='transform .5s cubic-bezier(.2,.8,.3,1) '+d+', opacity .4s ease '+d;
-      c.style.transform='translateY(0) scale(1)';
-      c.style.opacity='1';
-    });
-    return cards.length;
-  }
-
-  function finish(){
-    if(ended)return;
-    ended=true;
-    timers.forEach(clearTimeout);
-    document.body.classList.remove('intro-on');
-    document.documentElement.classList.remove('intro-lock');
-    if(logo){logo.style.transition='';logo.style.transform='';logo.style.willChange='';}
-    if(title){title.style.transition='';title.style.transform='';title.style.willChange='';}
-    if(grid){
-      grid.classList.remove('intro-hide');
-      grid.querySelectorAll('.tool-card').forEach(c=>{c.style.transition='';c.style.transform='';c.style.opacity='';});
-    }
-    overlay.remove();
-    skip.remove();
-  }
-
-  // 1) loading bar fills while the tools (and the first logos) arrive
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    fill.style.transition='width .6s ease-out';
-    fill.style.width='70%';
-  }));
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  function firstLogos(){
-    const imgs=grid?[...grid.querySelectorAll('.tool-card img')].slice(0,12):[];
-    return Promise.race([Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())),wait(1500)]);
-  }
-  const ready=Promise.race([catalogReady.then(firstLogos),wait(3000)]); // never wait more than 3s
-  Promise.all([ready,wait(450)]).then(()=>{
-    if(ended)return;
-    fill.style.transition='width .2s ease-out';
-    fill.style.width='100%';
-    later(()=>{bar.style.opacity='0';},150);
-    // 2) logo and name rise to their place, the dark cover fades away
-    later(()=>{
-      const tr='transform .6s cubic-bezier(.4,0,.15,1)';
-      [logo,title].forEach(el=>{if(el){el.style.transition=tr;el.style.transform='translate(0px,0px) scale(1)';}});
-      overlay.style.background='transparent';
-      document.body.classList.remove('intro-on');
-    },200);
-    // 3) tools cascade in
-    later(()=>{
-      const n=gatherTools();
-      later(finish,Math.min(n*40,600)+500);
-    },550);
-  });
-
-  skip.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();finish();});
-  skip.addEventListener('pointerdown',function(e){e.stopPropagation();swallowClick=true;setTimeout(function(){swallowClick=false;},450);finish();});
-  // the skip tap must not fall through to a tool card: block clicks for a moment after the intro ends
-  document.addEventListener('click',function(e){
-    if(swallowClick){swallowClick=false;e.preventDefault();e.stopPropagation();}
-  },true);
-  window.addEventListener('wheel',finish,{once:true,passive:true});
-  window.addEventListener('touchmove',finish,{once:true,passive:true});
-})();
 
 // === SERVICE WORKER (needed for install prompt) ===
 let _pendingSW=null;
@@ -1617,9 +1542,7 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault();
   deferredPrompt = e;
-  if(!isInstallDismissed() && !isStandalone()){
-    document.getElementById('installBanner').style.display = 'flex';
-  }
+  if(!isInstallDismissed() && !isStandalone()) showInstallSoon();
 });
 function isStandalone(){
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1658,18 +1581,22 @@ function isInstallDismissed(){
   return (Date.now() - Number(ts)) < 86400000;
 }
 
-// Show install banner after 3 seconds for iOS/non-PWA
-// (skipped when already running as the installed app, or when the app is already installed on this device)
-setTimeout(async function(){
-  if(isInstallDismissed() || isStandalone()) return;
-  try{
-    if(navigator.getInstalledRelatedApps){
-      const apps = await navigator.getInstalledRelatedApps();
-      if(apps && apps.length) return;
-    }
-  }catch(e){}
-  document.getElementById('installBanner').style.display = 'flex';
-}, 3000);
+// install banner: shown once the visitor has engaged (scrolled or tapped a few times, then 4s idle),
+// never on first paint and never over an open order sheet (it used to cover the tools after 3s)
+let _instEng=0,_instShown=false;
+function showInstallSoon(){
+  if(_instShown||isInstallDismissed()||isStandalone())return;
+  if(_instEng<3)return;
+  clearTimeout(showInstallSoon._t);
+  showInstallSoon._t=setTimeout(async function(){
+    if(_instShown||isInstallDismissed()||isStandalone())return;
+    const m=document.getElementById('toolModal');
+    if(m&&m.style.display==='flex'){_instEng=2;return;}
+    try{if(navigator.getInstalledRelatedApps){const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length)return;}}catch(e){}
+    _instShown=true;document.getElementById('installBanner').style.display='flex';
+  },4000);
+}
+['scroll','pointerdown'].forEach(function(ev){addEventListener(ev,function(){_instEng++;showInstallSoon();},{passive:true});});
 
 // Customer accounts and order history
 const ACCOUNT_SB_URL='https://qlcywjjelhjykidecsbo.supabase.co';
@@ -3281,11 +3208,10 @@ function sdNotifySubmit(e){
   i.addEventListener('focus',function(){_fdEnsure();});
   _sdReady=true;
   sdApplyLang();
-  // one soft glow on the box once the intro is gone (once per visit)
+  // one soft glow on the box after load (once per visit)
   var seen=false;try{seen=!!sessionStorage.getItem('alalmie_sd_glow');}catch(e){}
   if(!seen&&!_sdCalm()){
     var t=setInterval(function(){
-      if(document.body.classList.contains('intro-on'))return;
       clearInterval(t);try{sessionStorage.setItem('alalmie_sd_glow','1');}catch(e){}
       setTimeout(function(){w.classList.add('glow');setTimeout(function(){w.classList.remove('glow');},3000);},400);
     },200);
@@ -4224,9 +4150,9 @@ document.addEventListener('pointerdown',_armGuard,true);
 // saved language (see the note above the intro)
 if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at start failed',e);}}
 
-/* bg C: animated "code rain" behind the page (canvas, ~24fps, paused when hidden, off for reduced motion) */
+/* bg C: animated "code rain" behind the page — turned off: the neon theme draws its background in CSS (styles.css, NEON CYBER) */
 (function(){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(true)return;
   var cv=document.createElement('canvas');cv.id='codeRain';cv.setAttribute('aria-hidden','true');
   cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none';
   document.body.prepend(cv);
