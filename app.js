@@ -1820,6 +1820,13 @@ const BOT_KB=[
    en:'Account Type (for some tools) 🔄\n\nSome tools like UnlockTool ask:\n\n🆕 New account: Register on the tool website first, then come back.\n🔄 Renewal: If you have an account, enter your tool username and email.\n\nThis only appears for daily or longer plans.',
    qr_ar:['إزاي أطلب؟','الأدوات المتاحة'],qr_en:['How to order?','Available tools']},
   {kw:['ايكلود','اي كلاود','ايكلاود','icloud','i cloud','hello screen','شاشه هالو','هالو','تخطي ايكلود','ايكلاود باي باس'],ar:'_icloud_',en:'_icloud_',qr_ar:[],qr_en:[]},
+  {kw:['انت مين','مين انت','انتا مين','اسمك ايه','اسمك','انت بوت','انت روبوت','مين معايا','بكلم مين','انت حقيقي','who are you','your name','are you a bot','are you human'],
+   ar:'أنا مساعد العالمي Store 🤖\nبساعدك تعرف أسعار الأدوات والعروض، وأشوفلك جهازك مدعوم ولا لأ، وأمشي معاك في خطوات الطلب والدفع.\nلو محتاج حد من فريق المتجر، كلّمنا على واتساب: 01060121682',
+   en:'I\'m the Alalmie Store assistant 🤖\nI can tell you tool prices and offers, check if your phone is supported, and walk you through ordering and payment.\nTo reach the store team, WhatsApp: 01060121682',
+   qr_ar:['الأدوات المتاحة','العروض','🔍 بدور على أداة لجهازي'],qr_en:['Available tools','Offers','🔍 Find a tool for my phone']},
+  {kw:['تمام','ماشي','اوك','اوكي','حاضر','طيب','okay'],
+   ar:'تمام 👌 لو عندك أي سؤال تاني أنا هنا.',en:'Great 👌 I\'m here if you need anything else.',
+   qr_ar:['إزاي أطلب؟','العروض','الأدوات المتاحة'],qr_en:['How to order?','Offers','Available tools']},
   {kw:['شكرا','شكراً','تسلم','مشكور','thanks','thank you','thx'],
    ar:'العفو! 😊 لو عندك أي سؤال تاني أنا هنا.',
    en:'You\'re welcome! 😊 If you have any other questions, I\'m here.',
@@ -2003,12 +2010,47 @@ function _botSmart(norm){
   if(tl.length)return _botToolPrice(norm,tl[0]);
   return null;
 }
-// typed questions the bot could not answer, so the store can teach it (no personal data: text only)
+// ---- AI assistant (Edge Function bot-chat) for questions the built-in bot can't answer.
+// Until the owner saves the API key the function answers {fallback:true} and the built-in bot stays as is.
+var BOT_AI=true,_botAiOff=false;
+function _botAiHistory(){
+  var out=[];
+  chatMsgs.forEach(function(m){
+    if(m.role==='user'){if(m.text&&!/^_.*_$/.test(m.text)&&!/^(عربي|English) /.test(m.text))out.push({role:'user',text:String(m.text).slice(0,500)});}
+    else if(m.ai)out.push({role:'assistant',text:m.ai});
+  });
+  return out.slice(-10);
+}
+function _botAiBtns(btns,ar){
+  return (btns||[]).map(function(b){
+    if(b.type==='order'){var t=TOOLS.find(function(x){return x.id===b.tool;});return t?_botOrderBtn(t,ar):'';}
+    if(b.type==='whatsapp')return _botWaBtn(ar);
+    var q={offers:['العروض','Offers'],payment:['طرق الدفع','Payment methods'],finder:['🔍 بدور على أداة لجهازي','🔍 Find a tool for my phone']}[b.type];
+    return q?'<button type="button" class="bot-link" onclick="chatQuick(\''+q[ar?0:1]+'\')">'+q[ar?0:1]+'</button>':'';
+  }).join('');
+}
+function _botAi(text){
+  var ar=(botLang||currentLang)==='ar',ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},15000);
+  var none=function(){_botLogMiss(text);return _botFallback();};
+  return fetch(SB_URL+'/functions/v1/bot-chat',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',apikey:SB_KEY},
+    body:JSON.stringify({lang:ar?'ar':'en',messages:_botAiHistory()})})
+  .then(function(r){return r.ok?r.json():null;})
+  .then(function(d){
+    clearTimeout(tm);
+    if(d&&d.reason==='no_key')_botAiOff=true;
+    if(!d||!d.reply)return none();
+    var msg=chatMsgs[chatMsgs.length-1];if(msg&&msg.role==='bot')msg.ai=d.reply;
+    _botLogMiss(text,'bot_ai');
+    return{html:_botCard(d.reply,_botAiBtns(d.buttons,ar)),qr_ar:['إزاي أطلب؟','العروض','تواصل معانا'],qr_en:['How to order?','Offers','Contact us']};
+  })
+  .catch(function(){clearTimeout(tm);return none();});
+}
+// typed questions the bot could not answer (bot_unanswered) or the AI answered (bot_ai), so the store can teach it
 var BOT_LOG_MISS=true;
-function _botLogMiss(text){
+function _botLogMiss(text,kind){
   if(!BOT_LOG_MISS)return;
   try{fetch(SB_URL+'/rest/v1/finder_searches',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-    body:JSON.stringify({lang:(botLang||currentLang)==='en'?'en':'ar',query:String(text||'').trim().slice(0,200)||'-',problem:'bot_unanswered',matched_count:0})}).catch(function(){});}catch(e){}
+    body:JSON.stringify({lang:(botLang||currentLang)==='en'?'en':'ar',query:String(text||'').trim().slice(0,200)||'-',problem:kind||'bot_unanswered',matched_count:0})}).catch(function(){});}catch(e){}
 }
 function _normAr(s){return s.replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي');}
 function botMatch(input){
@@ -2198,7 +2240,9 @@ function botSend(e){
       }else if(/القايمه|main menu|الرييسيه/.test(normCheck)){
         botOrder=null;result=_botWelcomeAfterLang();
       }else{
-        result=botMatch(text);if(!result){result=_botFallback();if(!viaChip)_botLogMiss(text);}
+        result=botMatch(text);
+        if(!result&&BOT_AI&&!viaChip&&!_botAiOff){_botAsync(_botAi(text));return;}
+        if(!result){result=_botFallback();if(!viaChip)_botLogMiss(text);}
       }
     }
     chatMsgs.push({role:'bot',text:result.text||'',html:result.html||'',time:new Date(),qr:result});
