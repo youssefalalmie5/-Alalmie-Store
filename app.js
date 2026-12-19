@@ -4195,3 +4195,51 @@ if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at star
   cv.style.opacity=light()?'.35':'.42';
   new MutationObserver(function(){cv.style.opacity=light()?'.35':'.42';size();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
+
+/* ---------- phones: drag the order sheet down by its handle (or from the top of its content) to close it ---------- */
+(function(){
+  const tm=document.getElementById('toolModal');if(!tm)return;
+  const box=tm.querySelector('.tm-box');if(!box)return;
+  const phone=()=>matchMedia('(max-width:767px)').matches;
+  let y0=0,x0=0,t0=0,dy=0,mode=null,fromTop=false;
+  box.addEventListener('touchstart',function(e){
+    if(!phone()||e.touches.length!==1||tm.classList.contains('closing'))return;
+    const t=e.target;
+    if(t.closest&&t.closest('input,textarea,select,.sw-knob,.swipe-cta,.of-rail'))return;
+    const r=box.getBoundingClientRect();
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();dy=0;mode='wait';
+    fromTop=(y0-r.top)<48||box.scrollTop<=0; // handle zone always, rest of the sheet only when it is scrolled to the top
+    if(!fromTop)mode=null;
+  },{passive:true});
+  box.addEventListener('touchmove',function(e){
+    if(!mode)return;
+    const my=e.touches[0].clientY-y0,mx=e.touches[0].clientX-x0;
+    if(mode==='wait'){
+      if(Math.abs(mx)>Math.abs(my)&&Math.abs(mx)>6){mode=null;return;}
+      if(my<-4||(box.scrollTop>0&&(y0-box.getBoundingClientRect().top)>=48)){mode=null;return;}
+      if(my<8)return;
+      mode='drag';box.style.transition='none';tm.style.transition='none';
+    }
+    dy=Math.max(0,my);
+    box.style.translate='0 '+dy+'px';
+    tm.style.opacity=String(1-Math.min(.6,dy/(box.offsetHeight||600)));
+    e.preventDefault();
+  },{passive:false});
+  function end(){
+    if(mode!=='drag'){mode=null;return;}
+    mode=null;
+    const h=box.offsetHeight||600,v=dy/Math.max(1,Date.now()-t0);
+    box.style.transition='translate .22s ease';tm.style.transition='opacity .22s ease';
+    if(dy>h*0.3||(v>0.6&&dy>40)){
+      box.style.translate='0 110%';tm.style.opacity='0';
+      setTimeout(function(){
+        if(typeof closeTool==='function')closeTool();
+        setTimeout(function(){box.style.translate='';box.style.transition='';tm.style.opacity='';tm.style.transition='';},360);
+      },200);
+    }else{
+      box.style.translate='';tm.style.opacity='';
+      setTimeout(function(){box.style.transition='';tm.style.transition='';},240);
+    }
+  }
+  box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
+})();
