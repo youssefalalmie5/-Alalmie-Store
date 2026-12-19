@@ -861,7 +861,7 @@ function ringRun(btn,id,key){
   bar.style.strokeDashoffset='0';
   setTimeout(function(){
     btn.dataset.state='done';
-    if(url)window.location.href=url;
+    if(url)goExternal(url);
   },1250);
   setTimeout(function(){
     btn.dataset.state='idle';
@@ -1238,7 +1238,7 @@ _______________
 
 ✅ *أنا عايز أطلب الأداة دي*`;
   const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
-  window.location.href=link;
+  goExternal(link);
   }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
 }
 
@@ -1628,7 +1628,7 @@ async function saveStoreOrder(proofUrl=''){
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
+function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
 function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
@@ -4283,7 +4283,7 @@ if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at star
 // ---- حسابي: link Telegram (order confirmations, progress, activation details, offers) ----
 function accTgCard(me,ar){
   if(!me)return '';
-  if(!me.telegram_chat_id)return '<div class="acp-tg"><div class="acp-tg-h"><span>✈️</span><div><b>'+accountText('اربط Telegram','Link Telegram')+'</b><small>'+accountText('يوصلك تأكيد طلبك ومراحل التنفيذ وبيانات التفعيل والعروض أول بأول.','Get order confirmations, progress, activation details and offers instantly.')+'</small></div></div><button type="button" class="acp-tg-btn" id="accTgBtn" onclick="accTgLink()">'+accountText('اربط الآن','Link now')+'</button></div>';
+  if(!me.telegram_chat_id)return '<div class="acp-tg"><div class="acp-tg-h"><span>✈️</span><div><b>'+accountText('اربط Telegram','Link Telegram')+'</b><small>'+(tgApp()?accountText('دوسة واحدة: يوصلك هنا تأكيد طلباتك وبيانات التفعيل والعروض، وتدخل المتجر من Telegram من غير تسجيل دخول.','One tap: order updates, activation details and offers here, and sign in to the store from Telegram automatically.'):accountText('يوصلك تأكيد طلبك ومراحل التنفيذ وبيانات التفعيل والعروض أول بأول.','Get order confirmations, progress, activation details and offers instantly.'))+'</small></div></div><button type="button" class="acp-tg-btn" id="accTgBtn" onclick="accTgLink()">'+accountText('اربط الآن','Link now')+'</button></div>';
   return '<div class="acp-tg on"><div class="acp-tg-h"><span>✅</span><div><b>'+accountText('Telegram مربوط','Telegram linked')+'</b><small>'+accountText('هيوصلك هناك كل تحديث لطلباتك.','Every order update reaches you there.')+'</small></div></div>'
     +'<label class="acp-tg-row"><span>'+accountText('العروض والخصومات','Offers & discounts')+'</span><input type="checkbox" class="acp-tg-sw" '+(me.telegram_offers!==false?'checked':'')+' onchange="accTgOffers(this)"></label>'
     +'<div class="acp-tg-acts"><a href="https://t.me/AlalmieStorebot" target="_blank" rel="noopener">'+accountText('افتح البوت','Open the bot')+'</a><button type="button" onclick="accTgUnlink()">'+accountText('إلغاء الربط','Unlink')+'</button></div></div>';
@@ -4291,6 +4291,7 @@ function accTgCard(me,ar){
 function accTgPaint(){const d=window.customerDashboard;const box=document.getElementById('accTg');if(box&&d)box.innerHTML=accTgCard(d.profile,currentLang==='ar');}
 let accTgPoll=null;
 async function accTgLink(){
+  if(tgApp())return accTgLinkWebApp();
   const b=document.getElementById('accTgBtn');
   const w=window.open('about:blank','_blank'); // opened inside the tap so the browser does not block it
   if(b){b.disabled=true;b.textContent='⏳';}
@@ -4320,3 +4321,85 @@ async function accTgUnlink(){
   try{const token=await accountToken();await accountFunction({action:'telegram_unlink'},token);window.customerDashboard.profile.telegram_chat_id=null;accTgPaint();toast(accountText('اتلغى الربط','Unlinked'));}
   catch(e){toast(e.message);}
 }
+
+// ---- Telegram Mini App: the store opened from the bot (menu button / web_app buttons) ----
+// Telegram passes its signed launch data in the URL hash; the official script reads it (and keeps it for reloads).
+let TG=null;
+function tgApp(){return TG&&TG.initData?TG:null;}
+function tgOpenExternal(u){
+  const w=tgApp();if(!w||!u)return false;
+  let url;try{url=new URL(u,location.href);}catch(e){return false;}
+  if(url.origin===location.origin||!/^https?:$/.test(url.protocol))return false;
+  try{if(url.hostname==='t.me')w.openTelegramLink(url.href);else w.openLink(url.href);return true;}catch(e){return false;}
+}
+function goExternal(u){if(!tgOpenExternal(u))window.location.href=u;}
+(function tgBoot(){
+  let inTg=false;
+  try{inTg=/(^#|&)tgWebAppData=/.test(location.hash)||!!sessionStorage.getItem('__telegram__initParams');}catch(e){}
+  if(!inTg)return;                                    // normal browsers never load the Telegram script
+  const sc=document.createElement('script');
+  sc.src='https://telegram.org/js/telegram-web-app.js';
+  sc.onload=tgInit;
+  document.head.appendChild(sc);
+})();
+function tgInit(){
+  const w=window.Telegram&&window.Telegram.WebApp;
+  if(!w||!w.initData)return;
+  TG=w;document.documentElement.classList.add('in-tg');
+  try{w.ready();w.expand();}catch(e){}
+  try{if(w.isVersionAtLeast&&w.isVersionAtLeast('7.7'))w.disableVerticalSwipes();}catch(e){} // scrolling sheets must not close the store
+  try{w.setHeaderColor('#0a0a0f');w.setBackgroundColor('#0a0a0f');}catch(e){}
+  // WhatsApp, Binance, t.me ... open outside the Mini App instead of replacing the store
+  const nativeOpen=window.open;
+  window.open=function(u){if(typeof u==='string'&&tgOpenExternal(u))return null;return nativeOpen.apply(window,arguments);};
+  document.addEventListener('click',e=>{
+    const a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.hasAttribute('download'))return;
+    if(tgOpenExternal(a.href)){e.preventDefault();e.stopPropagation();}
+  },true);
+  // Telegram's Back button follows the store's own back steps (open sheets, tool popup)
+  try{
+    const bb=w.BackButton;
+    const sync=()=>{const st=history.state||{};if((st.L&&st.L.length)||st.tm)bb.show();else bb.hide();};
+    bb.onClick(()=>history.back());
+    ['pushState','replaceState'].forEach(k=>{const o=history[k];history[k]=function(){const r=o.apply(this,arguments);setTimeout(sync,0);return r;};});
+    window.addEventListener('popstate',()=>setTimeout(sync,0));
+    sync();
+  }catch(e){}
+  tgAutoLogin();
+}
+// a Telegram user whose chat is linked to an account opens the store already signed in
+async function tgAutoLogin(){
+  const w=tgApp();if(!w||accountSession)return;
+  try{
+    const d=await accountFunction({action:'telegram_webapp_login',init_data:w.initData});
+    if(!d||!d.linked||!d.token_hash)return;
+    let s=null;
+    for(const type of ['magiclink','email']){
+      const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/verify',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({type,token_hash:d.token_hash})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.access_token){s=j;break;}
+    }
+    if(!s||accountSession)return;
+    accountSession={access_token:s.access_token,refresh_token:s.refresh_token,user_id:s.user&&s.user.id,username:d.username};
+    saveAccountSession(accountSession,true);
+    renderAccountButton();
+    if(document.getElementById('accountOverlay')?.classList.contains('on'))renderAccount();
+    toast(accountText('👋 أهلاً '+d.username+'، دخلت بحسابك من Telegram','👋 Welcome '+d.username+', signed in with Telegram'));
+  }catch(e){console.warn('telegram sign-in',e&&e.message);}
+}
+// one tap inside Telegram: tie the signed-in account to this Telegram user
+async function accTgLinkWebApp(){
+  const w=tgApp();const b=document.getElementById('accTgBtn');
+  if(b){b.disabled=true;b.textContent='⏳';}
+  try{
+    const token=await accountToken();if(!token)throw new Error(accountErrText('invalid_session'));
+    await accountFunction({action:'telegram_webapp_link',init_data:w.initData},token);
+    const p=window.customerDashboard&&window.customerDashboard.profile;
+    if(p){p.telegram_chat_id=(w.initDataUnsafe&&w.initDataUnsafe.user&&w.initDataUnsafe.user.id)||true;p.telegram_offers=true;}
+    accTgPaint();
+    toast(accountText('✅ اتربط حسابك بـ Telegram، وهتدخل من هنا تلقائي بعد كده','✅ Linked. You will be signed in automatically from Telegram'));
+  }catch(e){toast(e.message);}
+  finally{const b2=document.getElementById('accTgBtn');if(b2){b2.disabled=false;b2.textContent=accountText('اربط الآن','Link now');}}
+}
+
