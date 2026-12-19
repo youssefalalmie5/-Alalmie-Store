@@ -3699,13 +3699,47 @@ async function copyCustomerCode(button){
 }
 function customerOrderMarkup(order,ar){
   const id=order.order_id||order.id||'—';
-  return '<div class="acp-item">'
+  return '<div class="acp-item acp-ord" onclick="accToggleOrder(this,event)">'
     +'<span class="og-logo">'+accToolLogo(order.tool)+'</span>'
     +'<div class="acp-main"><b>'+accountEsc(order.tool||'—')+'</b>'
     +'<small>'+accountEsc(accPlan(order.tool,order.plan,ar))+(order.payment_method?' · '+accountEsc(order.payment_method):'')+'</small>'
     +'<small class="acp-meta"><bdi dir="ltr">'+accountEsc(id)+'</bdi> · '+accountDate(order.created_at)+'</small></div>'
     +'<div class="acp-side"><b>'+accMoney(order.price,ar)+'</b>'+accStatus(order.status,ar)+'</div>'
+    +'<i class="acp-chev" aria-hidden="true">⌄</i>'
+    +customerOrderDetails(order,ar,id)
     +'</div>';
+}
+// tap an order: progress, copyable order number and (once the owner sends them) the activation details
+function customerOrderDetails(order,ar,id){
+  const T=(a,e)=>ar?a:e;
+  const steps=[['pending',T('اتبعت','Sent')],['paid',T('الدفع اتأكد','Paid')],['processing',T('جاري التنفيذ','In progress')],['completed',T('اتسلّم','Delivered')]];
+  const st=order.status,closed=st==='cancelled'||st==='refunded';
+  const idx=st==='completed'?steps.length:Math.max(0,steps.findIndex(s=>s[0]===st)); // completed: every step done
+  const track=closed
+    ?'<div class="ord-closed">'+(st==='refunded'?T('↩️ الطلب ده اتردّ','↩️ This order was refunded'):T('✖️ الطلب ده اتلغى','✖️ This order was cancelled'))+'</div>'
+    :'<div class="ord-steps">'+steps.map((s,i)=>'<div class="os'+(i<idx?' done':i===idx?' now':'')+'"><i>'+(i<idx?'✓':i+1)+'</i><span>'+s[1]+'</span></div>').join('')+'</div>';
+  const copyBtn=v=>'<button type="button" class="acp-copy" data-copy="'+accountEsc(v)+'" onclick="accCopyBtn(this,event)">'+T('نسخ','Copy')+'</button>';
+  const row=(label,v,ltr)=>'<div class="ord-row"><span>'+label+'</span><b'+(ltr?' dir="ltr"':'')+'>'+accountEsc(v)+'</b>'+copyBtn(v)+'</div>';
+  const d=order.delivery&&typeof order.delivery==='object'?order.delivery:null;
+  let dlv='';
+  if(d&&(d.user||d.pass||d.note)){
+    dlv='<div class="ord-dlv"><div class="ord-dlv-h">🔑 '+T('بيانات التفعيل','Activation details')+'</div>'
+      +(d.user?row(T('اليوزر','Username'),d.user,true):'')
+      +(d.pass?row(T('الباسورد','Password'),d.pass,true):'')
+      +(d.note?'<div class="ord-note">'+accountEsc(d.note)+copyBtn(d.note)+'</div>':'')+'</div>';
+  }else if(st==='paid'||st==='processing'){
+    dlv='<div class="ord-wait">⏳ '+T('بيانات التفعيل هتظهر هنا أول ما تجهز','Your activation details will appear here once ready')+'</div>';
+  }
+  return '<div class="acp-more">'+track
+    +row(T('رقم الطلب','Order no.'),id,true)
+    +'<div class="ord-row"><span>'+T('التاريخ','Date')+'</span><b>'+accountDate(order.created_at)+'</b></div>'
+    +dlv+'</div>';
+}
+function accToggleOrder(el,e){if(e&&e.target.closest&&e.target.closest('.acp-more'))return;el.classList.toggle('open');}
+function accCopyBtn(btn,e){
+  if(e)e.stopPropagation();
+  const v=btn.dataset.copy||'';const done=()=>{btn.classList.add('ok');btn.textContent=currentLang==='ar'?'اتنسخ ✓':'Copied ✓';setTimeout(()=>{btn.classList.remove('ok');btn.textContent=currentLang==='ar'?'نسخ':'Copy';},1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));else fallbackCopy(v,done);
 }
 function customerSubscriptionMarkup(subscription,ar){
   const expiry=subscription.ends_at?accountDate(subscription.ends_at):accountText('غير محدد','Not set');

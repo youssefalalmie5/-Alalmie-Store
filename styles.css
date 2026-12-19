@@ -2111,3 +2111,32 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
   [data-tools-cols="3"] .tool-card .tool-usd{font-size:12px;margin-top:4px}
   [data-tools-cols="4"] .tool-card .tool-usd{font-size:10.5px;margin-top:3px;letter-spacing:-.3px}
 }
+
+/* ---------- account: tap an order to see its progress, order number and activation details ---------- */
+.acp-ord{flex-wrap:wrap;cursor:pointer;flex-shrink:0}
+.acp-chev{font-style:normal;color:var(--dim);font-size:16px;line-height:1;transition:transform .25s;align-self:center}
+.acp-ord.open .acp-chev{transform:rotate(180deg)}
+.acp-more{display:none;flex-basis:100%;margin-top:6px;padding-top:10px;border-top:1px dashed var(--border);cursor:default}
+.acp-ord.open .acp-more{display:block;animation:acpOpen .25s ease both}
+@keyframes acpOpen{from{opacity:0;transform:translateY(-4px)}}
+.ord-steps{display:flex;gap:4px;margin-bottom:10px}
+.ord-steps .os{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--dim);position:relative}
+.ord-steps .os::before{content:'';position:absolute;top:12px;inset-inline-start:calc(-50% + 14px);width:calc(100% - 28px);height:2px;background:var(--border)}
+.ord-steps .os:first-child::before{display:none}
+.ord-steps .os i{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--card);border:1.5px solid var(--border)}
+.ord-steps .os.done{color:#4ade80}.ord-steps .os.done::before{background:#22c55e}
+.ord-steps .os.done i{background:#22c55e;border-color:#22c55e;color:#fff}
+.ord-steps .os.now{color:var(--bright)}.ord-steps .os.now::before{background:#22c55e}
+.ord-steps .os.now i{border-color:#22d3ee;color:#22d3ee;box-shadow:0 0 12px -2px #22d3ee}
+.ord-closed{padding:9px 10px;border-radius:11px;margin-bottom:10px;font-size:12.5px;font-weight:800;color:#f87171;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3)}
+.ord-row{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;border-bottom:1px solid var(--border)}
+.ord-row:last-child{border-bottom:0}
+.ord-row span{color:var(--dim);flex-shrink:0}
+.ord-row b{flex:1;min-width:0;text-align:end;color:var(--bright);font-weight:800;word-break:break-all}
+.acp-copy{flex-shrink:0;padding:5px 11px;border-radius:9px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;color:#22d3ee;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35)}
+.acp-copy.ok{color:#4ade80;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4)}
+.ord-dlv{margin-top:10px;padding:10px;border-radius:13px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.3)}
+.ord-dlv-h{font-size:13px;font-weight:900;color:var(--bright);margin-bottom:2px}
+.ord-note{display:flex;align-items:flex-start;gap:8px;padding-top:8px;font-size:12.5px;color:var(--bright);white-space:pre-wrap;word-break:break-word}
+.ord-note .acp-copy{margin-inline-start:auto}
+.ord-wait{margin-top:10px;font-size:12px;color:var(--dim);padding:9px 10px;border-radius:11px;border:1px dashed var(--border)}
