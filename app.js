@@ -430,7 +430,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'إكمال الطلب على واتساب':'Complete order on WhatsApp'}</a></div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'إكمال الطلب على واتساب':'Complete order on WhatsApp'}</a>${orderSuccess.tg?`<a class="copy-btn od-tg" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener">✈️ ${ar?'تابع طلبك على Telegram':'Follow your order on Telegram'}</a><p class="od-note">${ar?'هيوصلك على Telegram تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Get payment confirmation, progress and activation details on Telegram.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -759,15 +759,14 @@ _______________
 💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
 💳 *الدفع:* ${selectedPay.name}
 🔁 *المحوّل منه:* ${senderVal.trim()}
-📧 *الإيميل:* ${otpEmail.trim().toLowerCase()}
-${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
 ✅ *أنا حولت وعايز أكمل الطلب*`;
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
-    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link};
+    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:''};
     emailVerifyMode=false;
     renderModal();
     toast(ar?'تم تسجيل طلبك رقم '+orderSuccess.ref+' ✓':'Order '+orderSuccess.ref+' saved ✓');
@@ -779,6 +778,8 @@ async function continueOrder(){
   if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
   if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
   if(sending)return;
+  // signed-in customers are already verified by their login: no email code, save the order directly
+  if(accountSession){otpEmail=accountSession.email||'';emailVerifyMode=false;toast(currentLang==='ar'?'⏳ جاري تسجيل الطلب...':'⏳ Saving your order...');return saveOrderAfterOtp();}
   otpEmail=accountSession?.email||otpEmail||'';
   emailVerifyMode=true;
   otpSent=false;otpCodeInput='';
@@ -3666,6 +3667,7 @@ function accountDashboardShell(me,ar){
     +tab('orders','🧾','الطلبات','Orders')+tab('subs','🔁','الاشتراكات','Subs')+tab('codes','🔑','الأكواد','Codes')+tab('balance','💰','الرصيد','Balance')
     +'</div>'
     +'<div id="dashboardBody"></div>'
+    +'<div id="accTg">'+accTgCard(me,ar)+'</div>'
     +'<div class="acp-menu">'
     +'<button type="button" onclick="beginPasswordRecovery()"><span>🔒</span><b>'+accountText('تغيير كلمة المرور','Change password')+'</b><i>›</i></button>'
     +'<a href="'+accountEsc(customerSupportUrl(accountText('مرحبًا، أحتاج مساعدة في حسابي. اسم المستخدم: ','Hello, I need help with my account. Username: ')+accountSession.username))+'" target="_blank" rel="noopener noreferrer"><span>💬</span><b>'+accountText('الدعم عبر واتساب','Support on WhatsApp')+'</b><i>›</i></a>'
@@ -4277,3 +4279,44 @@ if(currentLang!=='ar'){try{applyLang();}catch(e){console.warn('applyLang at star
   }
   box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
 })();
+
+// ---- حسابي: link Telegram (order confirmations, progress, activation details, offers) ----
+function accTgCard(me,ar){
+  if(!me)return '';
+  if(!me.telegram_chat_id)return '<div class="acp-tg"><div class="acp-tg-h"><span>✈️</span><div><b>'+accountText('اربط Telegram','Link Telegram')+'</b><small>'+accountText('يوصلك تأكيد طلبك ومراحل التنفيذ وبيانات التفعيل والعروض أول بأول.','Get order confirmations, progress, activation details and offers instantly.')+'</small></div></div><button type="button" class="acp-tg-btn" id="accTgBtn" onclick="accTgLink()">'+accountText('اربط الآن','Link now')+'</button></div>';
+  return '<div class="acp-tg on"><div class="acp-tg-h"><span>✅</span><div><b>'+accountText('Telegram مربوط','Telegram linked')+'</b><small>'+accountText('هيوصلك هناك كل تحديث لطلباتك.','Every order update reaches you there.')+'</small></div></div>'
+    +'<label class="acp-tg-row"><span>'+accountText('العروض والخصومات','Offers & discounts')+'</span><input type="checkbox" class="acp-tg-sw" '+(me.telegram_offers!==false?'checked':'')+' onchange="accTgOffers(this)"></label>'
+    +'<div class="acp-tg-acts"><a href="https://t.me/AlalmieStorebot" target="_blank" rel="noopener">'+accountText('افتح البوت','Open the bot')+'</a><button type="button" onclick="accTgUnlink()">'+accountText('إلغاء الربط','Unlink')+'</button></div></div>';
+}
+function accTgPaint(){const d=window.customerDashboard;const box=document.getElementById('accTg');if(box&&d)box.innerHTML=accTgCard(d.profile,currentLang==='ar');}
+let accTgPoll=null;
+async function accTgLink(){
+  const b=document.getElementById('accTgBtn');
+  const w=window.open('about:blank','_blank'); // opened inside the tap so the browser does not block it
+  if(b){b.disabled=true;b.textContent='⏳';}
+  try{
+    const token=await accountToken();if(!token)throw new Error(accountErrText('invalid_session'));
+    const d=await accountFunction({action:'telegram_link'},token);
+    if(!/^https:\/\/t\.me\//.test(d.url||''))throw new Error(accountErrText(''));
+    if(w&&!w.closed)w.location.href=d.url;else location.href=d.url;
+    toast(accountText('دوس Start في البوت عشان الربط يكمل','Press Start in the bot to finish linking'));
+    clearInterval(accTgPoll);let n=0;
+    accTgPoll=setInterval(async()=>{
+      if(++n>60||!accountSession||!document.getElementById('accTg')){clearInterval(accTgPoll);return;}
+      try{const t=await accountToken();const p=await accountRest('customer_profiles?user_id=eq.'+encodeURIComponent(accountSession.user_id)+'&select=telegram_chat_id,telegram_offers',t);
+        if(p[0]&&p[0].telegram_chat_id){clearInterval(accTgPoll);Object.assign(window.customerDashboard.profile,p[0]);accTgPaint();toast(accountText('✅ اتربط Telegram','✅ Telegram linked'));}}catch(e){}
+    },3000);
+  }catch(e){if(w&&!w.closed)w.close();toast(e.message);}
+  finally{const b2=document.getElementById('accTgBtn');if(b2){b2.disabled=false;b2.textContent=accountText('اربط الآن','Link now');}}
+}
+async function accTgOffers(el){
+  const on=el.checked;el.disabled=true;
+  try{const token=await accountToken();await accountFunction({action:'telegram_offers',on},token);window.customerDashboard.profile.telegram_offers=on;toast(on?accountText('🔔 العروض هتوصلك على Telegram','🔔 Offers on'):accountText('🔕 وقفنا العروض','🔕 Offers off'));}
+  catch(e){el.checked=!on;toast(e.message);}
+  finally{el.disabled=false;}
+}
+async function accTgUnlink(){
+  if(!confirm(accountText('إلغاء ربط Telegram؟ مش هيوصلك تحديثات طلباتك هناك.','Unlink Telegram? You will stop getting order updates there.')))return;
+  try{const token=await accountToken();await accountFunction({action:'telegram_unlink'},token);window.customerDashboard.profile.telegram_chat_id=null;accTgPaint();toast(accountText('اتلغى الربط','Unlinked'));}
+  catch(e){toast(e.message);}
+}
