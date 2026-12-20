@@ -1642,7 +1642,7 @@ async function saveStoreOrder(proofUrl=''){
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
+function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
 function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
@@ -4573,11 +4573,11 @@ function fwOpen(){
 function fwClose(){var ov=document.getElementById('fwSheet');if(ov&&ov.classList.contains('on')){ov.classList.remove('on');document.body.style.overflow='';}}
 
 // top button / card button: remote service sheet
-var _rm={dev:null,fn:''};
+var _rm={dev:null,fn:'',step:'',prog:'anydesk',rid:'',pass:'',email:'',busy:false,err:'',res:null};
 function rmOpen(id){
   var ov=document.getElementById('rmSheet');if(!ov)return;
   closeDevice();
-  _rm={dev:null,fn:''};
+  _rm={dev:null,fn:'',step:'',prog:'anydesk',rid:'',pass:'',email:'',busy:false,err:'',res:null};
   ov.classList.add('on');document.body.style.overflow='hidden';
   var go=function(){if(id!=null&&FD){var d=FD.find(function(x){return x.id===id;});if(d){_rm.dev=d;}}rmRender();};
   if(FD)go();else{rmRender(true);_fdEnsure().then(go,function(){rmRender();});}
@@ -4586,7 +4586,7 @@ function rmClose(){var ov=document.getElementById('rmSheet');if(ov&&ov.classList
 function rmRender(loading){
   var ar=_sdAr(),b=document.getElementById('rmBody');if(!b)return;
   var h='<div class="sw-hd rm"><span>💻</span><div><b>'+(ar?'خدمة عن بُعد':'Remote service')+'</b><small>'+(ar?'مش عايز تأجّر أداة؟ وصّل الجهاز بالكمبيوتر وإحنا نشتغل عليه أونلاين':'Don\'t want to rent a tool? Connect the phone to your PC and we do the job online')+'</small></div></div>'
-   +'<div class="rm-flow"><div><i>📱</i>'+(ar?'اختار جهازك':'Pick your phone')+'</div><div><i>🛠️</i>'+(ar?'اختار المشكلة':'Pick the problem')+'</div><div><i>💬</i>'+(ar?'ابعت الطلب':'Send the request')+'</div><div><i>💻</i>'+(ar?'نتصل ونخلّص':'We connect & fix')+'</div></div>';
+   +'<div class="rm-flow"><div><i>📱</i>'+(ar?'اختار جهازك':'Pick your phone')+'</div><div><i>🛠️</i>'+(ar?'اختار المشكلة':'Pick the problem')+'</div><div><i>✅</i>'+(ar?'أكّد الطلب':'Confirm')+'</div><div><i>💻</i>'+(ar?'نتصل ونخلّص':'We connect & fix')+'</div></div>';
   if(loading){b.innerHTML=h+'<div class="sw-why" style="text-align:center;padding:20px">⏳ '+(ar?'بنحمّل قائمة الأجهزة…':'Loading phones…')+'</div>';return;}
   var d=_rm.dev;
   if(!d){
@@ -4594,7 +4594,7 @@ function rmRender(loading){
     b.innerHTML=h;setTimeout(function(){var q=document.getElementById('rmQ');if(q)q.focus();},120);return;
   }
   var g=_fdGroup(d.fn),codes=_mdCodes(d),br=_mdBrand(d),conn=_dvConn(d.fam,ar);
-  h+='<div class="rm-dev" style="--tc:'+_mdBCol(br)+'">'+_mdMono(br,'')+'<div class="m"><b dir="ltr">'+_esc(d.name)+'</b><small dir="ltr">'+_esc([codes[0],d.chip].filter(Boolean).join(' · '))+'</small></div><button type="button" class="sw-mini" onclick="_rm.dev=null;_rm.fn=\'\';rmRender()">'+(ar?'تغيير':'Change')+'</button></div>';
+  h+='<div class="rm-dev" style="--tc:'+_mdBCol(br)+'">'+_mdMono(br,'')+'<div class="m"><b dir="ltr">'+_esc(d.name)+'</b><small dir="ltr">'+_esc([codes[0],d.chip].filter(Boolean).join(' · '))+'</small></div><button type="button" class="sw-mini" onclick="_rm.dev=null;_rm.fn=\'\';_rm.step=\'\';_rm.res=null;rmRender()">'+(ar?'تغيير':'Change')+'</button></div>';
   if(conn)h+='<div class="rm-info">🔌 '+(ar?'طريقة التوصيل: ':'Connection: ')+'<b dir="ltr">'+_esc(conn)+'</b></div>';
   h+='<div class="sw-lbl">'+(ar?'المشكلة':'The problem')+'</div><div class="rm-opts">';
   var any=false;
@@ -4603,11 +4603,89 @@ function rmRender(loading){
     h+='<button type="button" class="rm-o'+(_rm.fn===c.k?' on':'')+'" onclick="_rm.fn=\''+c.k+'\';rmRender()"><span>'+(DV_IC[c.k]||'✓')+'</span>'+_esc(lb)+'</button>';});
   h+='<button type="button" class="rm-o'+(_rm.fn==='other'?' on':'')+'" onclick="_rm.fn=\'other\';rmRender()"><span>💬</span>'+(ar?'حاجة تانية':'Something else')+'</button></div>';
   h+='<div class="sw-lbl">'+(ar?'المطلوب عندك':'What you need')+'</div><ul class="rm-req"><li>'+(ar?'كمبيوتر Windows ونت كويس':'A Windows PC with a good connection')+'</li><li>'+(ar?'برنامج AnyDesk أو UltraViewer':'AnyDesk or UltraViewer')+'</li><li>'+(ar?'كابل USB كويس، وتعريف الجهاز متسطب':'A good USB cable and the phone\'s USB driver')+'</li></ul>';
-  var fnLb=_rm.fn==='other'?(ar?'حاجة تانية':'Something else'):(_rm.fn&&DV_LB[_rm.fn]?DV_LB[_rm.fn][ar?0:1]:'');
-  var msg=(ar?'السلام عليكم، عايز خدمة عن بُعد\nالجهاز: ':'Hi, I want a remote service\nPhone: ')+d.name+(codes[0]?' ('+codes[0]+')':'')+(fnLb?(ar?'\nالمشكلة: ':'\nProblem: ')+fnLb:'');
-  h+='<a class="rm-send'+(_rm.fn?'':' off')+'" '+(_rm.fn?'href="https://wa.me/'+SW_WA+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>💬 '+(_rm.fn?(ar?'ابعت الطلب على واتساب':'Send request on WhatsApp'):(ar?'اختار المشكلة الأول':'Pick the problem first'))+'</a>'
+  h+='<div id="rmAct"></div>';
+  b.innerHTML=h;rmAct();
+}
+// request area under the problem list: confirm button + small WhatsApp, then program/ID, then guest verification
+function _rmFnLb(ar){return _rm.fn==='other'?(ar?'حاجة تانية':'Something else'):(_rm.fn&&DV_LB[_rm.fn]?DV_LB[_rm.fn][ar?0:1]:'');}
+function _rmWa(ar){var d=_rm.dev,c=d?_mdCodes(d):[],fl=_rmFnLb(ar);
+  var msg=(ar?'السلام عليكم، عايز خدمة عن بُعد\nالجهاز: ':'Hi, I want a remote service\nPhone: ')+(d?d.name:'')+(c[0]?' ('+c[0]+')':'')+(fl?(ar?'\nالمشكلة: ':'\nProblem: ')+fl:'');
+  return '<a class="rm-wa" href="https://wa.me/'+SW_WA+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>';}
+function _rmValid(){var id=String(_rm.rid||'').replace(/[\s-]/g,'');if(!/^\d{6,12}$/.test(id))return false;if(_rm.prog==='ultraviewer'){var p=String(_rm.pass||'').trim();if(!p||p.length>40||/[<>\n]/.test(p))return false;}return true;}
+function _rmPayload(){var d=_rm.dev,c=_mdCodes(d),ar=_sdAr();return {action:'create_remote',program:_rm.prog,remote_id:String(_rm.rid).replace(/[\s-]/g,''),remote_pass:_rm.prog==='ultraviewer'?String(_rm.pass).trim():'',device:d.name,codes:c[0]||'',problem:_rmFnLb(true)||_rmFnLb(ar),conn:_dvConn(d.fam,true)||''};}
+function rmAct(){
+  var box=document.getElementById('rmAct');if(!box||!_rm.dev)return;
+  var ar=_sdAr(),st=_rm.step,h='',err=_rm.err?'<div class="rm-err">⚠️ '+_esc(_rm.err)+'</div>':'';
+  var row=function(main){return '<div class="rm-act">'+_rmWa(ar)+main+'</div>';};
+  if(st==='done'){var r=_rm.res||{},o=r.order||{};
+    h='<div class="rm-done"><div class="rm-ok">✅</div><b>'+(ar?'طلبك اتسجل':'Your request is saved')+'</b><div class="rm-ref" dir="ltr">'+_esc(o.order_id||'')+'</div><p>'+(ar?'هنكلمك بالسعر والميعاد قبل ما نبدأ. خلّي البرنامج مفتوح والجهاز متوصل.':'We\'ll contact you with the price and time before we start. Keep the program open and the phone connected.')+'</p>'
+     +'<button type="button" class="rm-main" onclick="rmClose();openOrderStatus(\''+_esc(o.order_id||'')+'\')">🧾 '+(ar?'حالة الطلب':'Order status')+'</button>'
+     +(r.tg_url?'<a class="rm-tg" href="'+_esc(r.tg_url)+'" target="_blank" rel="noopener">✈️ '+(ar?'تابع الطلب على Telegram':'Follow on Telegram')+'</a>':'')+'</div>';
+    box.innerHTML=h;return;}
+  if(st==='tg'){var u=(_rm.res||{}).tg_url||'';
+    h='<div class="rm-box"><b>✈️ '+(ar?'أكّد طلبك على Telegram':'Confirm on Telegram')+'</b><p>'+(ar?'افتح البوت واضغط <b>Start</b>، والطلب هيتسجل فورًا ويوصلك تأكيده هناك. الرابط صالح 30 دقيقة.':'Open the bot and press <b>Start</b>; the request is saved at once and you get the confirmation there. The link is valid for 30 minutes.')+'</p>'
+     +'<a class="rm-main rm-tgb" href="'+_esc(u)+'" target="_blank" rel="noopener">'+(ar?'افتح Telegram واضغط Start':'Open Telegram & press Start')+'</a>'
+     +'<button type="button" class="rm-link" onclick="_rm.step=\'verify\';_rm.err=\'\';rmAct()">'+(ar?'← رجوع':'← Back')+'</button></div>';
+    box.innerHTML=h;return;}
+  if(st==='email'||st==='code'){
+    h='<div class="rm-box"><b>📧 '+(ar?'تأكيد بالإيميل':'Confirm by email')+'</b>'
+     +(st==='email'
+       ?'<p>'+(ar?'اكتب إيميلك وهنبعتلك كود من 6 أرقام.':'Enter your email and we\'ll send a 6-digit code.')+'</p><input class="sw-in rm-f" id="rmEm" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" value="'+_esc(_rm.email)+'" oninput="_rm.email=this.value;rmChk()"><button type="button" class="rm-main" id="rmGo" onclick="rmSendCode()">'+(_rm.busy?'⏳':(ar?'ابعت الكود':'Send code'))+'</button>'
+       :'<p>'+(ar?'اكتب الكود اللي وصلك على ':'Enter the code sent to ')+'<b dir="ltr">'+_esc(_rm.email)+'</b></p><input class="sw-in rm-f" id="rmCode" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="10" placeholder="123456" oninput="rmChk()"><button type="button" class="rm-main" id="rmGo" onclick="rmVerifyCode()">'+(_rm.busy?'⏳':(ar?'تأكيد الطلب':'Confirm request'))+'</button><button type="button" class="rm-link" onclick="rmSendCode(true)">'+(ar?'ابعت الكود تاني':'Resend code')+'</button>')
+     +err+'<button type="button" class="rm-link" onclick="_rm.step=\'verify\';_rm.err=\'\';rmAct()">'+(ar?'← رجوع':'← Back')+'</button></div>';
+    box.innerHTML=h;rmChk();setTimeout(function(){var i=document.getElementById(st==='email'?'rmEm':'rmCode');if(i)i.focus();},80);return;}
+  if(st==='verify'){
+    h='<div class="rm-box"><b>🔐 '+(ar?'أكّد طلبك':'Confirm your request')+'</b><p>'+(ar?'إنت مش مسجّل دخول، فلازم نتأكد إن الطلب منك. اختار طريقة:':'You\'re not signed in, so we need to verify the request. Choose a way:')+'</p>'
+     +'<button type="button" class="rm-vb tg" onclick="rmTelegram()" '+(_rm.busy?'disabled':'')+'><span>✈️</span><div><b>Telegram</b><small>'+(ar?'افتح البوت واضغط Start':'Open the bot and press Start')+'</small></div></button>'
+     +'<button type="button" class="rm-vb" onclick="_rm.step=\'email\';_rm.err=\'\';rmAct()" '+(_rm.busy?'disabled':'')+'><span>📧</span><div><b>'+(ar?'الإيميل':'Email')+'</b><small>'+(ar?'كود تأكيد على الجيميل':'A confirmation code by email')+'</small></div></button>'
+     +err+'<button type="button" class="rm-link" onclick="_rm.step=\'form\';_rm.err=\'\';rmAct()">'+(ar?'← رجوع':'← Back')+'</button></div>';
+    box.innerHTML=h;return;}
+  if(st==='form'){
+    h='<div class="rm-box"><div class="sw-lbl" style="margin-top:0">'+(ar?'البرنامج اللي هنتصل بيه':'Remote program')+'</div><div class="rm-prog">'
+     +['anydesk','ultraviewer'].map(function(k){return '<button type="button" class="rm-o'+(_rm.prog===k?' on':'')+'" onclick="_rm.prog=\''+k+'\';_rm.err=\'\';rmAct()"><span>'+(k==='anydesk'?'🟥':'🟦')+'</span>'+(k==='anydesk'?'AnyDesk':'UltraViewer')+'</button>';}).join('')+'</div>'
+     +'<div class="sw-lbl">'+(_rm.prog==='anydesk'?(ar?'رقم AnyDesk':'AnyDesk ID'):(ar?'بيانات UltraViewer':'UltraViewer details'))+'</div>'
+     +'<input class="sw-in rm-f" id="rmId" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="'+(_rm.prog==='anydesk'?'123 456 789':'ID: 123 456 789')+'" value="'+_esc(_rm.rid)+'" oninput="_rm.rid=this.value;rmChk()">'
+     +(_rm.prog==='ultraviewer'?'<input class="sw-in rm-f" id="rmPw" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="'+(ar?'الباسورد':'Password')+'" value="'+_esc(_rm.pass)+'" oninput="_rm.pass=this.value;rmChk()" style="margin-top:8px">':'')
+     +'<div class="sw-why" style="margin-top:6px">'+(_rm.prog==='anydesk'?(ar?'الرقم اللي ظاهر في أول شاشة في AnyDesk (This Desk / هذا المكتب).':'The number shown on AnyDesk\'s main screen (This Desk).'):(ar?'الـ ID والباسورد اللي ظاهرين في UltraViewer. الباسورد بيتمسح تلقائيًا بعد ما الطلب يخلص.':'The ID and password shown in UltraViewer. The password is deleted automatically once the order is finished.'))+'</div>'
+     +err+'</div>'
+     +row('<button type="button" class="rm-main" id="rmGo" onclick="rmSubmit()">'+(_rm.busy?'⏳ '+(ar?'جاري الإرسال…':'Sending…'):'✅ '+(ar?'تأكيد الطلب':'Confirm request'))+'</button>');
+    box.innerHTML=h;rmChk();return;}
+  h=row('<button type="button" class="rm-main" '+(_rm.fn?'onclick="_rm.step=\'form\';_rm.err=\'\';rmAct();setTimeout(function(){var i=document.getElementById(\'rmId\');if(i){i.scrollIntoView({block:\'center\',behavior:\'smooth\'});i.focus();}},60)"':'disabled')+'>'+(_rm.fn?'✅ '+(ar?'تأكيد الطلب':'Confirm request'):(ar?'اختار المشكلة الأول':'Pick the problem first'))+'</button>')
    +'<div class="sw-why" style="text-align:center;margin-top:8px">'+(ar?'هنرد عليك بالسعر والميعاد قبل ما نبدأ.':'We\'ll reply with the price and time before we start.')+'</div>';
-  b.innerHTML=h;
+  box.innerHTML=h;
+}
+// enable/disable the main button without re-rendering (keeps the keyboard open)
+function rmChk(){var b=document.getElementById('rmGo');if(!b)return;var ok;
+  if(_rm.step==='form')ok=_rmValid();
+  else if(_rm.step==='email')ok=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(String(_rm.email||'').trim());
+  else if(_rm.step==='code')ok=/^\d{6,10}$/.test(((document.getElementById('rmCode')||{}).value||'').trim());
+  else ok=true;
+  b.disabled=!ok||_rm.busy;}
+function _rmFail(e){_rm.busy=false;_rm.err=(e&&e.message)||accountErrText('');rmAct();}
+function _rmDone(r){_rm.busy=false;_rm.err='';_rm.res=r;_rm.pass='';_rm.step='done';rmAct();var s=document.querySelector('#rmSheet .sw-body');if(s)setTimeout(function(){var x=document.getElementById('rmAct');if(x)x.scrollIntoView({block:'center',behavior:'smooth'});},60);}
+async function rmSubmit(){
+  if(_rm.busy||!_rmValid())return;
+  if(!accountSession){_rm.step='verify';_rm.err='';rmAct();return;}
+  _rm.busy=true;_rm.err='';rmAct();
+  try{var t=await accountToken();if(!t){_rm.busy=false;_rm.step='verify';rmAct();return;}
+    _rmDone(await accountFunction(_rmPayload(),t));}catch(e){_rmFail(e);}
+}
+async function rmTelegram(){
+  if(_rm.busy)return;_rm.busy=true;_rm.err='';rmAct();
+  try{var p=_rmPayload();p.verify='telegram';var r=await accountFunction(p,null);_rm.busy=false;_rm.res=r;_rm.step='tg';rmAct();
+    try{window.open(r.tg_url,'_blank','noopener');}catch(e){}}catch(e){_rmFail(e);}
+}
+async function rmSendCode(again){
+  var em=String(_rm.email||'').trim().toLowerCase();if(_rm.busy||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(em))return;
+  _rm.email=em;_rm.busy=true;_rm.err='';rmAct();
+  try{await accountAuthRequest('otp',{email:em,create_user:true});_rm.busy=false;_rm.step='code';_rm.err=again?(_sdAr()?'اتبعت كود جديد.':'A new code was sent.'):'';rmAct();}catch(e){_rmFail(e);}
+}
+async function rmVerifyCode(){
+  var code=((document.getElementById('rmCode')||{}).value||'').trim();if(_rm.busy||!/^\d{6,10}$/.test(code))return;
+  _rm.busy=true;_rm.err='';rmAct();
+  try{var v=await accountAuthRequest('verify',{type:'email',email:_rm.email,token:code});var t=v&&(v.access_token||(v.session&&v.session.access_token));
+    if(!t)throw new Error(accountErrText('invalid_or_expired_code'));
+    _rmDone(await accountFunction(_rmPayload(),t));}catch(e){_rmFail(e);}
 }
 function rmSearch(){
   var ar=_sdAr(),q=(document.getElementById('rmQ')||{}).value||'',box=document.getElementById('rmList');if(!box)return;
@@ -4617,5 +4695,5 @@ function rmSearch(){
   if(!L.length){box.innerHTML='<div class="sw-why" style="padding:10px 2px">'+(ar?'مش لاقيين الجهاز ده في القائمة. ':'We couldn\'t find this phone. ')+'<a href="https://wa.me/'+SW_WA+'?text='+encodeURIComponent((ar?'السلام عليكم، عايز خدمة عن بُعد لجهاز: ':'Hi, I want a remote service for: ')+q)+'" target="_blank" rel="noopener">'+(ar?'ابعتلنا على واتساب ونشوفه ←':'Message us on WhatsApp →')+'</a></div>';return;}
   box.innerHTML=L.map(function(d){var c=_mdCodes(d),br=_mdBrand(d);return '<button type="button" class="rm-i" onclick="rmPick('+d.id+')">'+_mdMono(br,'')+'<div class="m"><b dir="ltr">'+_esc(d.name)+'</b><small dir="ltr">'+_esc([c[0],d.chip].filter(Boolean).join(' · '))+'</small></div><i>‹</i></button>';}).join('');
 }
-function rmPick(id){var d=FD&&FD.find(function(x){return x.id===id;});if(!d)return;_rm.dev=d;_rm.fn='';rmRender();var s=document.querySelector('#rmSheet .dv-sheet');if(s)s.scrollTop=0;}
+function rmPick(id){var d=FD&&FD.find(function(x){return x.id===id;});if(!d)return;_rm.dev=d;_rm.fn='';_rm.step='';_rm.res=null;rmRender();var s=document.querySelector('#rmSheet .dv-sheet');if(s)s.scrollTop=0;}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){fwClose();rmClose();}});

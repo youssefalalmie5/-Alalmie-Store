@@ -2304,8 +2304,27 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
 .rm-o span{font-size:16px}
 .rm-o.on{border-color:#ff6d00;background:rgba(255,109,0,.12)}
 .rm-req{font-size:12.5px;color:var(--dim);padding-inline-start:18px;line-height:1.8}
-.rm-send{display:block;text-align:center;margin-top:14px;padding:13px;border-radius:14px;font-weight:800;font-size:14px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#00c853,#00a344);box-shadow:0 6px 18px rgba(0,200,83,.3)}
-.rm-send.off{background:rgba(128,128,128,.25);box-shadow:none;color:var(--dim);pointer-events:none}
+.rm-act{display:flex;gap:8px;align-items:stretch;margin-top:14px;direction:ltr}
+.rm-wa{flex:0 0 50px;display:flex;align-items:center;justify-content:center;border-radius:14px;color:#fff;background:linear-gradient(135deg,#00c853,#00a344);box-shadow:0 6px 16px rgba(0,200,83,.28);text-decoration:none}
+.rm-main{flex:1;display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:14px;font-family:inherit;font-weight:800;font-size:14px;color:#fff;text-decoration:none;cursor:pointer;background:linear-gradient(135deg,#ff8f00,#ff6d00);box-shadow:0 6px 18px rgba(255,109,0,.3);direction:rtl}
+.rm-main:disabled{background:rgba(128,128,128,.25);box-shadow:none;color:var(--dim);cursor:not-allowed}
+.rm-box{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.03)}
+.rm-box>b{display:block;font-size:14.5px;margin-bottom:4px}
+.rm-box p{font-size:12.5px;color:var(--dim);line-height:1.7;margin:4px 0 10px}
+.rm-box .rm-main{margin-top:10px}
+.rm-prog{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw-in.rm-f{font-family:inherit;letter-spacing:.5px;text-align:left}
+.rm-vb{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,.03);color:var(--bright);font-family:inherit;cursor:pointer;text-align:start}
+.rm-vb span{font-size:22px}.rm-vb b{display:block;font-size:14px}.rm-vb small{display:block;font-size:11.5px;color:var(--dim)}
+.rm-vb.tg{border-color:rgba(42,171,238,.55)}.rm-vb:disabled{opacity:.5}
+.rm-tgb,.rm-tg{background:linear-gradient(135deg,#2aabee,#1e88d0);box-shadow:0 6px 18px rgba(42,171,238,.3)}
+.rm-tg{display:block;text-align:center;margin-top:8px;padding:12px;border-radius:14px;font-weight:800;font-size:13.5px;color:#fff;text-decoration:none}
+.rm-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--dim);font-family:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
+.rm-err{margin-top:8px;font-size:12.5px;color:#ff8a80}
+.rm-done{margin-top:14px;text-align:center;padding:16px;border-radius:16px;border:1px solid rgba(0,200,83,.4);background:rgba(0,200,83,.06)}
+.rm-ok{font-size:34px}.rm-done>b{display:block;font-size:16px;margin-top:4px}.rm-ref{font-weight:800;font-size:15px;color:#ff9100;margin-top:4px}
+.rm-done p{font-size:12.5px;color:var(--dim);line-height:1.7;margin:8px 0 4px}
+.sw-sheet .sw-body{margin-top:60px;padding-top:6px}
 
 /* order placed: status / Telegram / small WhatsApp */
 .od-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:4px}
