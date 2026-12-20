@@ -2895,11 +2895,11 @@ function mdApplyLang(){
   var ar=_sdAr(),c=document.getElementById('mdCards');if(!c)return;
   c.setAttribute('aria-label',ar?'بتدوّر على إيه؟':'What are you looking for?');
   var t=document.getElementById('mdTool'),v=document.getElementById('mdDev');
-  t.querySelector('b').textContent=ar?'الأدوات':'Tools';
-  v.querySelector('b').textContent=ar?'الأجهزة':'Phones';
+  t.querySelector('b').textContent=ar?'تفعيل الأدوات':'Tool activation';
+  v.querySelector('b').textContent=ar?'الأجهزة المدعومة':'Supported devices';
   var fwb=document.querySelector('#mdFw b'),rmb=document.querySelector('#mdRm b');
-  if(fwb)fwb.textContent=ar?'فلاشة سامسونج':'Samsung FW';
-  if(rmb)rmb.textContent=ar?'عن بُعد':'Remote';
+  if(fwb)fwb.textContent=ar?'فلاشة سامسونج':'Samsung firmware';
+  if(rmb)rmb.textContent=ar?'خدمة عن بُعد':'Remote service';
   if(document.getElementById('fwSheet')&&document.getElementById('fwSheet').classList.contains('on'))fwOpen();
   if(document.getElementById('rmSheet')&&document.getElementById('rmSheet').classList.contains('on'))rmRender();
   v.querySelector('small').textContent=ar?'اكتب الموديل واعرف الأداة المناسبة':'Type your model, find the right tool';

@@ -2214,12 +2214,10 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
 .dv3-hero{background:radial-gradient(130% 150% at 100% 0%,color-mix(in srgb,var(--tc) 60%,transparent),transparent 65%),linear-gradient(160deg,color-mix(in srgb,var(--tc) 24%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--tc) 65%,var(--border));box-shadow:0 10px 30px color-mix(in srgb,var(--tc) 28%,transparent)}
 [data-theme=light] .dv3-hero{background:radial-gradient(130% 150% at 100% 0%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 65%),linear-gradient(160deg,color-mix(in srgb,var(--tc) 22%,#fff),#fff);border-color:color-mix(in srgb,var(--tc) 60%,#fff)}
 
-/* ===== top selector: 4 buttons, icon on top ===== */
-.md-cards.md4{gap:2px;padding:4px}
-.md-cards.md4 .md-card{flex-direction:column;gap:3px;padding:9px 2px;min-width:0}
-.md-cards.md4 .md-card .md-ic{font-size:19px;line-height:1}
-.md-cards.md4 .md-card b{font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.2px;max-width:100%}
-@media (max-width:360px){.md-cards.md4 .md-card b{font-size:10px}}
+/* ===== top selector: 4 buttons, 2x2 grid ===== */
+.md-cards.md4{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.md-cards.md4 .md-card{flex-direction:row;justify-content:center;gap:6px;min-width:0}
+.md-cards.md4 .md-card b{white-space:nowrap}
 
 /* ===== firmware / modes / remote (sw-*) ===== */
 .sw-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:64px 16px 24px}
