@@ -432,7 +432,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><a class="copy-btn" href="${orderSuccess.link}" target="_blank" rel="noopener">📲 ${ar?'إكمال الطلب على واتساب':'Complete order on WhatsApp'}</a>${orderSuccess.tg?`<a class="copy-btn od-tg" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener">✈️ ${ar?'تابع طلبك على Telegram':'Follow your order on Telegram'}</a><p class="od-note">${ar?'هيوصلك على Telegram تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Get payment confirmation, progress and activation details on Telegram.'}</p>`:''}</div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><div class="od-acts"><button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -1047,6 +1047,18 @@ function easeScrollTo(targetY,duration){
   requestAnimationFrame(step);
 }
 
+function openOrderStatus(ref){
+  closeTool();
+  if(accountSession){
+    openAccountHistory();
+    let n=0;const find=()=>{const rows=[...document.querySelectorAll('.acp-ord')];const row=rows.find(r=>r.textContent.indexOf(ref)>=0);
+      if(row){row.classList.add('open');setTimeout(()=>row.scrollIntoView({behavior:'smooth',block:'center'}),120);return;}
+      if(n++<30)setTimeout(find,250);};
+    setTimeout(find,400);return;
+  }
+  openAccount();accountMode='track';renderAccount();
+  setTimeout(()=>{const i=document.getElementById('trkRef');if(!i)return;i.value=ref;const f=i.closest('form');if(f&&f.requestSubmit)f.requestSubmit();},150);
+}
 function closeTool(){
   if(tmDepth>0&&!tmFromPop){ const d=tmDepth; tmDepth=0; tmSilent=true; try{ history.go(-d); }catch(e){ tmSilent=false; } }
   const tm=document.getElementById('toolModal');
