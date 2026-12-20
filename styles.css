@@ -1911,10 +1911,6 @@ html[dir="ltr"] .of-rail.loop .of-track{animation-name:nxOfRunL}
 .store-nav-item.active{color:var(--nx-text)}
 .store-nav-item.active svg{stroke:var(--nx-neon);filter:drop-shadow(0 0 6px var(--nx-neon));transform:none}
 .nav-ind{display:none}
-.store-nav-contact::before{top:-26px;width:56px;height:56px;margin-left:-28px;background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 10px 24px -8px #25d366,0 0 0 5px var(--nx-bg)}
-.store-nav-contact svg{top:-12px}
-.store-nav-contact .fab-plus{top:-26px;width:56px;height:56px;margin-left:-28px}
-.store-nav-contact [data-nav-label]{visibility:hidden}
 :root[data-theme="light"] .store-bottom-nav::before{background:rgba(255,255,255,.9);border-color:var(--nx-stroke)}
 
 /* ---------- order sheet ---------- */
@@ -2222,7 +2218,8 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
 .md-cards.md4{gap:2px;padding:4px}
 .md-cards.md4 .md-card{flex-direction:column;gap:3px;padding:9px 2px;min-width:0}
 .md-cards.md4 .md-card .md-ic{font-size:19px;line-height:1}
-.md-cards.md4 .md-card b{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.md-cards.md4 .md-card b{font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.2px;max-width:100%}
+@media (max-width:360px){.md-cards.md4 .md-card b{font-size:10px}}
 
 /* ===== firmware / modes / remote (sw-*) ===== */
 .sw-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:64px 16px 24px}
