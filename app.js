@@ -241,6 +241,8 @@ async function loadCatalog(){
   _catalogReadyRes();
   // ?tool=<key> or #tool=<key> opens that tool directly
   const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
+  const dev=+(new URLSearchParams(location.search).get('device')||0);
+  if(dev&&!loadCatalog._devOpened){loadCatalog._devOpened=1;mdMode('dev');_fdEnsure().then(function(F){if(F&&F.some(function(x){return x.id===dev;}))setTimeout(function(){openDevice(dev);},250);});}
   if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;const t0=Date.now();setTimeout(()=>selectTool(want),250);}
 }
 
@@ -2844,7 +2846,7 @@ function _fdHandle(text){
 // Device mode swaps the tools section for a device browser: brand tabs (like the tool categories),
 // brand tiles under "All", device boxes per brand, and the search box searches the device list.
 // Tapping a device opens a full card (sheet) with chipset, connection mode, functions and method.
-var _md={mode:'tool',tab:'all',shown:30,T:null,logT:null,logged:'',stats:null,statsFor:null};
+var _md={mode:'tool',fn:'',tab:'all',shown:30,T:null,logT:null,logged:'',stats:null,statsFor:null};
 var MD_JUNK=/^(sc\d|please$|j2$|generic$)/i,MD_MERGE={Fpt:'FPT',Mi:'Xiaomi',Zenfone:'ASUS',Vllaon:'Villaon'},MD_TOP=14,MD_PAGE=30;
 var MD_SHORT={icloud:['تخطي آيكلود','iCloud Bypass'],frp:'FRP',mi:'Mi',apple:['باسكود','Passcode'],vendor:['حساب الشركة','Vendor ID'],reset:['فورمات','Reset'],flash:['تفليش','Flash'],efs:'IMEI',bl:'Bootloader',demo:'Demo'};
 function _mdBrand(d){return MD_JUNK.test(d.brand)?'':(MD_MERGE[d.brand]||d.brand);}
@@ -2943,6 +2945,22 @@ function _mdBox(d,ar,strip){
     +(code?'<small dir="ltr">'+_esc(code)+'</small>':'')
     +'<span class="md-fn">'+_mdFnTags(d,ar,3).map(function(x){return '<i>✓ '+_esc(x)+'</i>';}).join('')+'</span></button>';
 }
+var MD_FNS=['frp','mi','icloud','reset','flash','efs','vendor','bl'];
+function _mdHasFn(d){return !_md.fn||!!_fdGroup(d.fn).groups[_md.fn];}
+function _mdFnLabel(k,ar){var s=MD_SHORT[k]||k;return Array.isArray(s)?s[ar?0:1]:s;}
+function mdFn(k){_md.fn=_md.fn===k?'':k;_md.shown=MD_PAGE;mdRender(true);}
+function _mdFnRow(ar){
+  return '<div class="md-fnrow" role="group" aria-label="'+(ar?'فلتر بالمشكلة':'Filter by problem')+'"><span class="md-fnl">'+(ar?'المشكلة:':'Problem:')+'</span>'
+    +['',].concat(MD_FNS).map(function(k){return '<button type="button" class="md-fnc'+(_md.fn===k?' on':'')+'" aria-pressed="'+(_md.fn===k)+'" onclick="mdFn(\''+k+'\')">'+(k?_esc(_mdFnLabel(k,ar)):(ar?'الكل':'All'))+'</button>';}).join('')+'</div>';
+}
+function _dvLink(d){return location.origin+location.pathname+'?device='+d.id;}
+function dvShare(){
+  var d=_dvCur;if(!d)return;var ar=_sdAr(),url=_dvLink(d);
+  var txt=(ar?'✅ '+d.name+' مدعوم على العالمي Store — شوف الوظايف واطلب من هنا:':'✅ '+d.name+' is supported on Alalmie Store — see functions and order here:');
+  if(navigator.share){navigator.share({title:d.name,text:txt,url:url}).catch(function(){});return;}
+  var done=function(){var b=document.getElementById('dvShareBtn'),s=b&&b.querySelector('small');if(s){var o=s.textContent;s.textContent=ar?'اتنسخ ✓':'Copied ✓';setTimeout(function(){s.textContent=o;},1800);}};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+url).then(done,function(){prompt('',url);});else prompt('',url);
+}
 function _mdFind(q,S){
   var p=_fdParse(q),L;
   if(p.q.length)L=_fdSearch(p);
@@ -2970,7 +2988,7 @@ function _mdFind(q,S){
   if(p.problem&&FD_CATS.some(function(c){return c.k===p.problem;})){
     var L2=L.filter(function(d){return !!_fdGroup(d.fn).groups[p.problem];});if(L2.length)L=L2;
   }
-  return{p:p,list:L.filter(function(d){return _mdIn(d,_md.tab,S);})};
+  return{p:p,list:L.filter(function(d){return _mdIn(d,_md.tab,S)&&_mdHasFn(d);})};
 }
 function mdRender(noLog){
   var ar=_sdAr(),tabs=document.getElementById('devTabs'),cnt=document.getElementById('devCount'),G=document.getElementById('devGrid');
@@ -2991,7 +3009,10 @@ function mdRender(noLog){
     var n=x==='all'?FD.length:x==='_other'?S.rest.reduce(function(s,b){return s+S.cnt[b];},S.junk):x==='_misc'?S.junk:(S.cnt[x]||0);
     return '<button type="button" role="tab" class="cat-tab'+(x===t?' active':'')+'" aria-selected="'+(x===t)+'" data-t="'+_esc(x)+'" onclick="mdTab(this.dataset.t)">'+_esc(_mdTabLabel(x,ar))+'<small>'+num(n)+'</small></button>';
   }).join('');
-  if(!q&&(t==='all'||t==='_other')){
+  var fx=document.getElementById('devFilt');
+  if(!fx){fx=document.createElement('div');fx.id='devFilt';tabs.parentNode.insertBefore(fx,cnt);}
+  fx.innerHTML=_mdFnRow(ar);
+  if(!q&&!_md.fn&&(t==='all'||t==='_other')){
     var bs=t==='all'?S.top:S.rest;
     cnt.textContent=t==='all'?(ar?num(FD.length)+' جهاز مدعوم من '+S.brands.length+' ماركة':num(FD.length)+' supported phones from '+S.brands.length+' brands'):(ar?S.rest.length+' ماركة تانية':S.rest.length+' more brands');
     var tile=function(key,b,label,sub){return '<button type="button" class="md-brand" style="--tc:'+_mdBCol(b)+'" data-t="'+_esc(key)+'" onclick="mdTab(this.dataset.t,1)">'+_mdMono(b)+'<b>'+_esc(label)+'</b><small>'+sub+'</small></button>';};
@@ -3003,14 +3024,14 @@ function mdRender(noLog){
   }
   var L,p=null;
   if(q){var f=_mdFind(q,S);L=f.list;p=f.p;}
-  else L=FD.filter(function(d){return _mdIn(d,t,S);}).sort(function(a,b){return a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'});});
-  var scope=t==='all'?'':_mdTabLabel(t,ar);
+  else L=FD.filter(function(d){return _mdIn(d,t,S)&&_mdHasFn(d);}).sort(function(a,b){return a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'});});
+  var scope=[t==='all'?'':_mdTabLabel(t,ar),_md.fn?_mdFnLabel(_md.fn,ar):''].filter(Boolean).join(' · ');
   if(q&&!L.length){
     cnt.textContent='';G.className='';
     G.innerHTML=_sdHtml({q:q,p:p},[],ar)+(t!=='all'?'<button type="button" class="md-more" data-t="all" onclick="mdTab(this.dataset.t)">'+(ar?'🔍 دوّر في كل الماركات':'🔍 Search all brands')+'</button>':'');
   }else{
     cnt.textContent=q?(ar?num(L.length)+' نتيجة'+(scope?' في '+scope:''):num(L.length)+' result'+(L.length===1?'':'s')+(scope?' in '+scope:''))
-                    :(ar?num(L.length)+' جهاز — '+scope:num(L.length)+' phones — '+scope);
+                    :(ar?num(L.length)+' جهاز'+(scope?' — '+scope:''):num(L.length)+' phones'+(scope?' — '+scope:''));
     G.className='md-dgrid';
     var strip=t!=='all'&&t!=='_other'&&t!=='_misc';
     G.innerHTML=L.slice(0,_md.shown).map(function(d){return _mdBox(d,ar,strip);}).join('')
@@ -3029,25 +3050,42 @@ function mdRender(noLog){
 // ---- full device card (sheet) ----
 var _dvCur=null;
 function _dvConn(fam,ar){return {MediaTek:'BROM / Preloader',Qualcomm:'EDL 9008',Unisoc:'SPD Boot',Kirin:ar?'بالملفات (File)':'File-based',Exynos:'Download (Odin) / ADB',Apple:'Ramdisk'}[fam]||'';}
+var DV_LB={icloud:['تخطي آيكلود','iCloud bypass'],frp:['شيل حساب جوجل','Remove FRP'],mi:['حساب Mi','Mi account'],apple:['باسكود وحساب الآيفون','Passcode & account'],vendor:['حسابات الشركة','Vendor accounts'],reset:['فورمات','Factory reset'],flash:['تفليش وإصلاح السوفت','Flash & repair'],efs:['IMEI والشبكة','IMEI & network'],bl:['بوتلودر وروت','Bootloader & root'],demo:['ديمو والتحديثات','Demo & OTA']};
+var DV_IC={icloud:'☁️',frp:'🔓',mi:'🆔',apple:'🍏',vendor:'👤',reset:'🔄',flash:'⚡',efs:'📶',bl:'🔧',demo:'📺'};
 function _dvFill(d){
   var ar=_sdAr(),g=_fdGroup(d.fn),b=_mdBrand(d),codes=_mdCodes(d),conn=_fdHas(d,'unlocktool')?_dvConn(d.fam,ar):'';
   var n=d.fn.filter(function(f){return !FD_MODE_RE.test(f);}).length;
   var wa='https://wa.me/201060121682?text='+encodeURIComponent((ar?'السلام عليكم، عايز أستفسر عن جهاز: ':'Hi, I have a question about this phone: ')+d.name+(codes.length?' ('+codes[0]+')':''));
-  var cell=function(ic,l,v,wide){return v?'<div class="dv-i'+(wide?' wide':'')+'"><span>'+ic+' '+l+'</span><b dir="ltr">'+v+'</b></div>':'';};
-  var h='<div class="dv-head">'+_mdMono(b,'lg')+'<div class="dv-ht">'+_fdOkHtml(d,ar,'sd-ok')+'<h3 id="dvName" dir="ltr">'+_esc(d.name)+'</h3>'+(b?'<small>'+_esc(b)+'</small>':'')+'</div></div>';
-  h+='<div class="dv-info">'
-    +cell('🔢',ar?'كود الموديل':'Model code',codes.map(_esc).join(' · '),1)
-    +cell('🧠',ar?'المعالج':'Chipset',_esc(d.chip||''),0)
-    +cell('🏷',ar?'نوع المعالج':'Platform',d.fam&&d.fam!=='Other'?_esc(d.fam):'',0)
-    +cell('🔌',ar?'وضع التوصيل':'Connection mode',_esc(conn),0)
-    +cell('🛠',ar?'عدد الوظائف':'Functions',String(n),0)
+  // header: brand colour, logo, name, "supported" badge
+  var h='<div class="dv3-hero" style="--tc:'+_mdBCol(b)+'"><div class="dv3-logo">'+_mdMono(b,'lg')+'</div><div class="dv3-ht">'
+    +'<h3 id="dvName" dir="ltr">'+_esc(d.name)+'</h3>'+(b?'<small>'+_esc(b)+'</small>':'')+'<div class="dv3-badges">'+_fdOkHtml(d,ar,'sd-ok')+'</div></div></div>';
+  // specs: every value has its label (and a short hint for the connection mode)
+  var row=function(ic,label,val,hint,extra){return val?'<div class="dv3-row"><span class="dv3-ic">'+ic+'</span><div class="dv3-l"><b>'+label+'</b>'+(hint?'<small>'+hint+'</small>':'')+'</div><div class="dv3-v" dir="ltr">'+val+(extra||'')+'</div></div>':'';};
+  var chip=_esc(d.chip||'')+(d.fam&&d.fam!=='Other'&&String(d.chip||'').toLowerCase().indexOf(d.fam.toLowerCase())<0?'<small>'+_esc(d.fam)+'</small>':'');
+  h+='<div class="dv3-card"><div class="dv3-sec">📋 '+(ar?'بيانات الجهاز':'Phone details')+'</div>'
+    +row('🔢',ar?'كود الموديل':'Model code',codes.length?codes.slice(0,3).map(_esc).join('<br>'):'',ar?'المكتوب في الإعدادات أو على العلبة':'As shown in Settings or on the box',codes.length?'<button type="button" class="dv3-copy" onclick="dvCopy(this)" data-c="'+_esc(codes[0])+'">'+(ar?'نسخ':'Copy')+'</button>':'')
+    +row('🧠',ar?'المعالج':'Chipset',chip,'','')
+    +row('🔌',ar?'طريقة التوصيل بالكمبيوتر':'Connection to PC',_esc(conn),ar?'الوضع اللي الأداة بتشتغل عليه':'The mode the tool works in','')
+    +row('🛠',ar?'الوظايف المتاحة':'Available functions',n+(ar?(n>10?' وظيفة':' وظايف'):' functions'),'','')
     +'</div>';
-  h+='<div class="sd-fns dv-fns">'+_sdFnChips(d,null,ar)+'</div>';
-  h+='<div class="sd-det dv-det">'+_sdDetHtml(d,g,ar)+'</div>';
+  // functions as tiles: plain Arabic name + the tool's own function names
+  h+='<div class="dv3-sec dv3-sec2">✅ '+(ar?'تقدر تعمل إيه على الجهاز ده':'What you can do on this phone')+'</div><div class="dv3-tiles">';
+  FD_CATS.forEach(function(c){var L=g.groups[c.k];if(!L)return;
+    h+='<div class="dv3-tile"><span class="dv3-tic">'+(DV_IC[c.k]||'✓')+'</span><div><b>'+_esc(DV_LB[c.k]?DV_LB[c.k][ar?0:1]:(ar?c.ar:c.en))+'</b><small dir="ltr">'+_esc(L.join(' · '))+'</small></div></div>';});
+  if(g.other.length)h+='<div class="dv3-tile"><span class="dv3-tic">➕</span><div><b>'+(ar?'وظايف تانية':'Other')+'</b><small dir="ltr">'+_esc(g.other.join(' · '))+'</small></div></div>';
+  h+='</div>';
+  var m=_fdMethod(d,g,ar);
+  if(m.length||g.modes.length)h+='<details class="dv3-tech"><summary><span>🔧 '+(ar?'التفاصيل الفنية للفني':'Technical details')+'</span><i>⌄</i></summary><div class="fd-method">'+m.map(function(x){return '<p>'+_esc(x)+'</p>';}).join('')+(g.modes.length?'<div class="fd-tags" dir="ltr">'+g.modes.map(function(x){return '<span>'+_esc(x)+'</span>';}).join('')+'</div>':'')+'</div></details>';
+  h+=_fdNoteHtml(d,ar);
   document.getElementById('dvBody').innerHTML=h;
-  document.getElementById('dvActs').innerHTML=_fdTools(d).map(function(k){return '<button type="button" class="sd-btn main" onclick="dvOrder(\''+k+'\')">🛒 '+_fdT(k).order[ar?0:1]+'</button>';}).join('')+'<a class="sd-btn sd-wa" href="'+wa+'" target="_blank" rel="noopener">💬 '+(ar?'اسأل على واتساب':'Ask on WhatsApp')+'</a>';
+  document.getElementById('dvActs').innerHTML=_fdTools(d).map(function(k){var tt=TOOLS.find(function(x){return x.id===_fdT(k).tool;}),mp=tt&&_botMinPlan(tt);
+      return '<button type="button" class="sd-btn main dv3-order" onclick="dvOrder(\''+k+'\')"><span>🛒 '+_fdT(k).order[ar?0:1]+'</span>'+(mp?'<small>'+(ar?'يبدأ من ':'from ')+fmtEgp(mp.price)+(ar?' ج.م':' EGP')+'</small>':'')+'</button>';}).join('')
+    +'<a class="dv3-mini wa" href="'+wa+'" target="_blank" rel="noopener"><span>💬</span><small>'+(ar?'واتساب':'WhatsApp')+'</small></a>'
+    +'<button type="button" class="dv3-mini" id="dvShareBtn" onclick="dvShare()"><span>🔗</span><small>'+(ar?'مشاركة':'Share')+'</small></button>';
   var x=document.querySelector('#devSheet .dv-x');if(x)x.setAttribute('aria-label',ar?'إغلاق':'Close');
 }
+function dvCopy(el){var c=el.dataset.c,ar=_sdAr(),t=el.textContent;if(!navigator.clipboard)return;
+  navigator.clipboard.writeText(c).then(function(){el.classList.add('ok');el.textContent=ar?'✓ اتنسخ':'✓ Copied';setTimeout(function(){el.classList.remove('ok');el.textContent=t;},1400);},function(){});}
 function openDevice(id){
   if(!FD)return;
   var d=FD.find(function(x){return x.id===id;});if(!d)return;
