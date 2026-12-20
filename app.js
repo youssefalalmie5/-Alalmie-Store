@@ -2895,8 +2895,13 @@ function mdApplyLang(){
   var ar=_sdAr(),c=document.getElementById('mdCards');if(!c)return;
   c.setAttribute('aria-label',ar?'بتدوّر على إيه؟':'What are you looking for?');
   var t=document.getElementById('mdTool'),v=document.getElementById('mdDev');
-  t.querySelector('b').textContent=ar?'تفعيل الأدوات':'Tool activation';
-  v.querySelector('b').textContent=ar?'الأجهزة المدعومة':'Supported devices';
+  t.querySelector('b').textContent=ar?'الأدوات':'Tools';
+  v.querySelector('b').textContent=ar?'الأجهزة':'Phones';
+  var fwb=document.querySelector('#mdFw b'),rmb=document.querySelector('#mdRm b');
+  if(fwb)fwb.textContent=ar?'فلاشة سامسونج':'Samsung FW';
+  if(rmb)rmb.textContent=ar?'عن بُعد':'Remote';
+  if(document.getElementById('fwSheet')&&document.getElementById('fwSheet').classList.contains('on'))fwOpen();
+  if(document.getElementById('rmSheet')&&document.getElementById('rmSheet').classList.contains('on'))rmRender();
   v.querySelector('small').textContent=ar?'اكتب الموديل واعرف الأداة المناسبة':'Type your model, find the right tool';
   var dt=document.getElementById('devTitle');if(dt)dt.innerHTML='&#9655; '+(ar?'اختار ماركة جهازك':'Pick your phone brand');
   _mdPlaceholder();
@@ -3073,7 +3078,7 @@ function _dvFill(d){
   FD_CATS.forEach(function(c){var L=g.groups[c.k];if(!L)return;
     h+='<div class="dv3-tile"><span class="dv3-tic">'+(DV_IC[c.k]||'✓')+'</span><div><b>'+_esc(DV_LB[c.k]?DV_LB[c.k][ar?0:1]:(ar?c.ar:c.en))+'</b><small dir="ltr">'+_esc(L.join(' · '))+'</small></div></div>';});
   if(g.other.length)h+='<div class="dv3-tile"><span class="dv3-tic">➕</span><div><b>'+(ar?'وظايف تانية':'Other')+'</b><small dir="ltr">'+_esc(g.other.join(' · '))+'</small></div></div>';
-  h+='</div>';
+  h+='</div>'+swCardActs(d);
   var m=_fdMethod(d,g,ar);
   if(m.length||g.modes.length)h+='<details class="dv3-tech"><summary><span>🔧 '+(ar?'التفاصيل الفنية للفني':'Technical details')+'</span><i>⌄</i></summary><div class="fd-method">'+m.map(function(x){return '<p>'+_esc(x)+'</p>';}).join('')+(g.modes.length?'<div class="fd-tags" dir="ltr">'+g.modes.map(function(x){return '<span>'+_esc(x)+'</span>';}).join('')+'</div>':'')+'</div></details>';
   h+=_fdNoteHtml(d,ar);
@@ -4441,3 +4446,164 @@ async function accTgLinkWebApp(){
   finally{const b2=document.getElementById('accTgBtn');if(b2){b2.disabled=false;b2.textContent=accountText('اربط الآن','Link now');}}
 }
 
+
+/* ===== Samsung firmware (binary) check, software modes, remote service ===== */
+var SW_WA='201060121682',SW_MON='ABCDEFGHIJKL';
+var SW_TZ={'Africa/Cairo':['EGY','🇪🇬 مصر','🇪🇬 Egypt'],'Asia/Riyadh':['KSA','🇸🇦 السعودية','🇸🇦 Saudi Arabia'],'Asia/Dubai':['XSG','🇦🇪 الإمارات','🇦🇪 UAE']};
+function _swMyC(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}return SW_TZ[z]||null;}
+function _swK(s){return '<span class="sw-k">'+s.split('+').map(function(k){return '<b>'+k.trim()+'</b>';}).join('+')+'</span>';}
+function _swLink(model,csc,v){return 'https://samfw.com/firmware/SM-'+encodeURIComponent(model)+'/'+encodeURIComponent(csc)+'/'+encodeURIComponent(v);}
+// parse a Samsung build number, e.g. A025FXXU4CVJ1 -> model A025F, binary 4, Oct 2022
+function swParse(v){
+  v=String(v||'').toUpperCase().replace(/\s+/g,'').replace(/^SM-/,'');
+  var m=v.match(/^([A-Z]\d{3}[A-Z0-9]{0,4})([A-Z]{2})([US])([1-9A-Z])([A-Z])([A-Z])([A-L])([0-9A-Z])$/);
+  if(!m)return null;
+  var bit=/\d/.test(m[4])?+m[4]:m[4].charCodeAt(0)-55,yr=m[6].charCodeAt(0)-82+2018,mo=SW_MON.indexOf(m[7])+1;
+  if(yr<2010||yr>2035||mo<1)return null;
+  return {v:v,model:m[1],bit:bit,sec:m[3]==='S',os:m[5].charCodeAt(0)-64,yr:yr,mo:mo};
+}
+function swResult(val,codes,id){
+  var ar=_sdAr(),f=swParse(val);
+  if(!String(val||'').trim())return '';
+  if(!f)return '<div class="sw-err">'+(ar?'الرقم ده مش مكتوب صح. لازم يكون زي كده: A025FXXU4CVJ1':'That number doesn\'t look right. It should look like: A025FXXU4CVJ1')+'</div>';
+  codes=codes||[];
+  var match=!codes.length||codes.some(function(c){return c.toUpperCase().replace(/^SM-/,'')===f.model;});
+  var top=Math.max(f.bit+2,5),lad='';
+  for(var i=1;i<=top;i++)lad+='<div class="sw-l '+(i<f.bit?'no':i===f.bit?'me':'ok')+'"><b>'+i+'</b><small>'+(i<f.bit?'⛔':i===f.bit?(ar?'جهازك':'yours'):'✓')+'</small></div>';
+  var c=_swMyC(),code=c?c[0]:'';
+  var h='';
+  if(!match)h+='<div class="sw-warn">⚠️ '+(ar?'الرقم ده لموديل SM-'+_esc(f.model)+'، مش لنفس الجهاز ده ('+_esc(codes.slice(0,2).join(' / '))+'). اتأكد إنك كاتب رقم السوفت الصح.':'This number is for SM-'+_esc(f.model)+', not this phone ('+_esc(codes.slice(0,2).join(' / '))+'). Check the build number.')+'</div>';
+  h+='<div class="sw-rc"><div class="sw-rh"><div class="sw-bd"><small>'+(ar?'الحماية':'Binary')+'</small><b>'+f.bit+'</b></div><div class="sw-ri"><b dir="ltr">SM-'+_esc(f.model)+'</b><div class="sw-ch"><span>📅 '+f.mo+'/'+f.yr+'</span><span>🤖 '+(ar?'ترقية ':'Upgrade ')+f.os+'</span>'+(f.sec?'<span>🔒 '+(ar?'أمني':'Security')+'</span>':'')+'</div></div></div>'
+   +'<div class="sw-lad">'+lad+'<div class="sw-l more"><b>…</b></div></div>'
+   +'<div class="sw-lg"><span class="g">✅ '+(ar?'تنزّل '+f.bit+' أو أعلى':'Flash '+f.bit+' or higher')+'</span>'+(f.bit>1?'<span class="r">⛔ '+(ar?'أقل من '+f.bit+' الجهاز هيرفضه':'Below '+f.bit+' will be rejected')+'</span>':'')+'</div></div>';
+  h+='<div class="sw-csc" data-m="'+_esc(f.model)+'" data-v="'+_esc(f.v)+'">'
+   +'<div class="sw-cl"><span>🌍</span><div class="m">'+(ar?'دولة الفلاشة: ':'Firmware region: ')+'<b>'+(c?(ar?c[1]:c[2])+' <i dir="ltr">('+code+')</i>':(ar?'مش محددة':'not set'))+'</b><small>'+(c?(ar?'اتحددت تلقائي من مكانك':'Detected from your location'):(ar?'اكتب كود الدولة تحت':'Type the region code below'))+'</small></div><button type="button" class="sw-mini" onclick="swCscToggle(this)">'+(ar?'تغيير':'Change')+'</button></div>'
+   +'<div class="sw-cr"'+(c?' hidden':'')+'><div class="sw-why">'+(ar?'اكتب كود الدولة اللي في <b>إصدار برنامج مزود الخدمة</b> (الإعدادات ← حول الهاتف ← معلومات البرامج)، مثلاً <b dir="ltr">EGY</b>.':'Type the region code shown in <b>Service provider software version</b> (Settings › About phone › Software information), e.g. <b dir="ltr">EGY</b>.')+'</div><input class="sw-cin" maxlength="3" placeholder="EGY" dir="ltr" autocomplete="off" oninput="swCscInput(this)"></div>'
+   +'<a class="sw-dl" target="_blank" rel="noopener"'+(code?' href="'+_swLink(f.model,code,f.v)+'"':' hidden')+'><span>⬇️</span><div><b>'+(ar?'حمّل الإصدار ده بالظبط':'Download this exact version')+'</b><small dir="ltr">SM-'+_esc(f.model)+' · '+code+' · '+_esc(f.v)+'</small></div></a>'
+   +'<a class="sw-alt" target="_blank" rel="noopener" href="https://samfw.com/firmware/SM-'+encodeURIComponent(f.model)+'">'+(ar?'مش لاقي الإصدار؟ <b>شوف كل إصدارات SM-'+_esc(f.model)+'</b> واختار حماية '+f.bit+' أو أعلى ←':'Not found? <b>See all SM-'+_esc(f.model)+' versions</b> and pick binary '+f.bit+' or higher →')+'</a></div>';
+  return h;
+}
+function swCscToggle(b){var r=b.closest('.sw-csc').querySelector('.sw-cr');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('input').focus();}
+function swCscInput(el){
+  el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(el.value.length!==3)return;
+  var ar=_sdAr(),box=el.closest('.sw-csc'),a=box.querySelector('.sw-dl'),m=box.dataset.m,v=box.dataset.v,c=el.value;
+  a.hidden=false;a.href=_swLink(m,c,v);a.querySelector('small').textContent='SM-'+m+' · '+c+' · '+v;
+  box.querySelector('.sw-cl b').innerHTML='<i dir="ltr">'+c+'</i>';box.querySelector('.sw-cl small').textContent=ar?'اخترتها بنفسك':'Chosen by you';
+}
+function swField(id,ex){var ar=_sdAr();
+  return '<div class="sw-fw"><input class="sw-in" id="'+id+'" placeholder="'+ex+'" autocomplete="off" spellcheck="false" autocapitalize="characters" dir="ltr"><button type="button" class="sw-paste" onclick="swPaste(\''+id+'\')">📋 '+(ar?'لصق':'Paste')+'</button></div>'
+   +'<button type="button" class="sw-ex" onclick="swExample(\''+id+'\',\''+ex+'\')">'+(ar?'جرّب مثال: ':'Try an example: ')+'<b dir="ltr">'+ex+'</b></button>';}
+function swExample(id,ex){var i=document.getElementById(id);if(!i)return;i.value=ex;i.dispatchEvent(new Event('input'));}
+function swPaste(id){var i=document.getElementById(id);if(!i)return;
+  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){i.value=String(t||'').trim();i.dispatchEvent(new Event('input'));},function(){i.focus();});else i.focus();}
+function swBind(id,outId,codes,onOk){var i=document.getElementById(id);if(!i)return;
+  i.addEventListener('input',function(){var o=document.getElementById(outId);if(!o)return;o.innerHTML=swResult(i.value,codes);if(onOk)onOk(!!swParse(i.value));});}
+
+// software modes per brand / chipset (steps only where they're the same across that brand's phones)
+function swModes(d){
+  var ar=_sdAr(),b=(_mdBrand(d)||'').toLowerCase(),L=[];
+  var mode=function(t,c,why,steps,note){return '<div class="sw-mode"><span class="sw-tag '+c+'">'+t+'</span><div class="sw-why">'+why+'</div><ol class="sw-st">'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+(note?'<div class="sw-n">💡 '+note+'</div>':'')+'</div>';};
+  if(b==='samsung'){
+    L.push(mode('Download Mode','dl',ar?'الوضع اللي بتنزّل منه السوفت بـ Odin، وبتشتغل عليه أدوات كتير.':'Used to flash firmware with Odin and by many tools.',
+      ar?['اقفل الجهاز خالص','دوس '+_swK('Vol Up + Vol Down')+' مع بعض، ومن غير ما تسيبهم وصّل الكابل بالكمبيوتر','هتظهر شاشة تحذير زرقا، دوس '+_swK('Vol Up')+' عشان تدخل']:['Power the phone off','Hold '+_swK('Vol Up + Vol Down')+' and, while holding, plug the cable into the PC','On the blue warning screen press '+_swK('Vol Up')],
+      ar?'الأجهزة القديمة اللي فيها زرار Home: '+_swK('Vol Down + Home + Power')+'.':'Older phones with a Home button: '+_swK('Vol Down + Home + Power')+'.'));
+    L.push(mode('Recovery','rec',ar?'منه بتعمل فورمات (Wipe data) ومسح الكاش.':'Used for factory reset (Wipe data) and clearing cache.',
+      ar?['اقفل الجهاز ووصّله بالكمبيوتر بالكابل (في الأجهزة الجديدة لازم)','دوس '+_swK('Vol Up + Power')+' لحد ما اللوجو يظهر وسيب','اتحرك بأزرار الصوت، واختار بزرار Power']:['Power off and connect the cable (required on newer phones)','Hold '+_swK('Vol Up + Power')+' until the logo shows, then release','Move with the volume keys, select with Power']));
+  }else if(b==='xiaomi'||b==='redmi'||b==='poco'){
+    L.push(mode('Fastboot','fb',ar?'بيستخدم في تفليش السوفت ومع أدوات كتير.':'Used for flashing and by many tools.',ar?['اقفل الجهاز','دوس '+_swK('Vol Down + Power')+' لحد ما تظهر كلمة FASTBOOT']:['Power off','Hold '+_swK('Vol Down + Power')+' until FASTBOOT shows']));
+    L.push(mode('Recovery','rec',ar?'منه بتعمل فورمات.':'Used for factory reset.',ar?['اقفل الجهاز','دوس '+_swK('Vol Up + Power')+' لحد ما اللوجو يظهر، وسيب Power بس']:['Power off','Hold '+_swK('Vol Up + Power')+'; when the logo shows release Power only']));
+  }else if(b==='apple'||b==='iphone'){
+    L.push(mode('Recovery','rec',ar?'لتحديث أو استعادة الآيفون من الكمبيوتر.':'To update or restore the iPhone from a computer.',
+      ar?['وصّل الآيفون بالكمبيوتر','دوس '+_swK('Vol Up')+' وسيب، بعدين '+_swK('Vol Down')+' وسيب','دوس الزرار الجانبي ومتسيبهوش لحد ما تظهر شاشة الكمبيوتر']:['Connect the iPhone to the computer','Press and release '+_swK('Vol Up')+', then '+_swK('Vol Down'),'Hold the side button until the computer screen appears'],
+      ar?'الخطوات دي لـ iPhone 8 والأحدث.':'These steps are for iPhone 8 and newer.'));
+  }
+  if(d.fam==='MediaTek'&&b!=='samsung')L.push(mode('BROM / Preloader','brom',ar?'الوضع اللي أدوات MediaTek بتشتغل عليه.':'The mode MediaTek tools work in.',
+    ar?['اقفل الجهاز خالص','دوس '+_swK('Vol Up + Vol Down')+' ووصّل الكابل وانت لسه دايس','لو الكمبيوتر قرا MediaTek USB Port يبقى دخل']:['Power the phone off','Hold '+_swK('Vol Up + Vol Down')+' and plug in the cable while holding','If the PC shows MediaTek USB Port, you are in'],
+    ar?'بعض الموديلات بتدخل بزرار صوت واحد بس، والجديدة ممكن تحتاج Test Point.':'Some models use one volume key only; newer ones may need a test point.'));
+  if(d.fam==='Qualcomm'&&b!=='samsung')L.push(mode('EDL 9008','edl',ar?'الوضع اللي أدوات Qualcomm بتشتغل عليه.':'The mode Qualcomm tools work in.',
+    ar?['في أغلب الأجهزة الجديدة لازم Test Point أو كابل EDL','الطريقة بتختلف من موديل للتاني، كلّمنا واتساب ونقولك على جهازك']:['Most newer phones need a test point or an EDL cable','It differs by model — message us on WhatsApp for yours']));
+  return L.join('');
+}
+function _swIsSam(d){return (_mdBrand(d)||'').toLowerCase()==='samsung';}
+function swCardActs(d){
+  var ar=_sdAr(),hasM=!!swModes(d),sam=_swIsSam(d);
+  var b=function(k,ic,t,s){return '<button type="button" class="sw-btn" data-k="'+k+'" onclick="swTog(\''+k+'\')"><span>'+ic+'</span><div>'+t+'<small>'+s+'</small></div></button>';};
+  var h='<div class="sw-acts">'
+    +(hasM?b('m','💾',ar?'وضع السوفت وير':'Software modes','<bdi dir="ltr">Download · Recovery</bdi>'):'')
+    +(sam?b('b','🛡️',ar?'اعرف رقم الحماية':'Check binary',ar?'اكتب رقم الإصدار':'Type the build number'):'')
+    +'<button type="button" class="sw-btn rm" onclick="rmOpen('+d.id+')"><span>💻</span><div>'+(ar?'خدمة عن بُعد':'Remote service')+'<small>'+(ar?'إحنا نشتغل على جهازك أونلاين':'We work on your phone online')+'</small></div></button>'
+    +'</div><div class="sw-pan" id="swPan" hidden></div>';
+  return h;
+}
+function swTog(k){
+  var ar=_sdAr(),p=document.getElementById('swPan'),d=_dvCur;if(!p||!d)return;
+  var open=p.dataset.k===k&&!p.hidden;
+  document.querySelectorAll('.sw-btn[data-k]').forEach(function(x){x.classList.toggle('on',!open&&x.dataset.k===k);});
+  if(open){p.hidden=true;p.dataset.k='';return;}
+  p.dataset.k=k;p.hidden=false;
+  if(k==='m')p.innerHTML='<div class="sw-ph">💾 '+(ar?'أوضاع السوفت وير لـ ':'Software modes for ')+'<bdi>'+_esc(d.name)+'</bdi></div>'+swModes(d);
+  else{var codes=_mdCodes(d),ex=(codes[0]?codes[0].replace(/^SM-/i,''):'A025F')+'XXU4CVJ1';
+    p.innerHTML='<div class="sw-ph">🛡️ '+(ar?'اعرف رقم حماية جهازك':'Check your phone\'s binary')+'</div><div class="sw-why">'+(ar?'اكتب رقم الإصدار (Build Number). تلاقيه في الإعدادات ← حول الهاتف ← معلومات البرامج، أو على شاشة Download Mode.':'Type the build number. Find it in Settings › About phone › Software information, or on the Download Mode screen.')+'</div>'+swField('dvFwIn',ex)+'<div id="dvFwOut"></div>';
+    swBind('dvFwIn','dvFwOut',codes);}
+  setTimeout(function(){p.scrollIntoView({block:'nearest',behavior:'smooth'});},60);
+}
+
+// top button: "Samsung firmware" sheet
+function fwOpen(){
+  var ar=_sdAr(),ov=document.getElementById('fwSheet');if(!ov)return;
+  document.getElementById('fwBody').innerHTML='<div class="sw-hd fw"><span>📥</span><div><b>'+(ar?'تنزيل فلاشة سامسونج':'Samsung firmware download')+'</b><small>'+(ar?'اعرف رقم الحماية وحمّل الفلاشة المناسبة':'Find the binary and download the right firmware')+'</small></div></div>'
+    +'<div class="sw-steps"><span class="on">1 '+(ar?'اكتب الإصدار':'Build number')+'</span><i></i><span>2 '+(ar?'اعرف الحماية':'Binary')+'</span><i></i><span>3 '+(ar?'حمّل':'Download')+'</span></div>'
+    +'<div class="sw-why">'+(ar?'رقم الإصدار (Build Number) تلاقيه في الإعدادات ← حول الهاتف ← معلومات البرامج.':'Find the build number in Settings › About phone › Software information.')+'</div>'
+    +swField('fwIn','A025FXXU4CVJ1')+'<div id="fwOut"></div>';
+  swBind('fwIn','fwOut',[],function(ok){document.querySelectorAll('#fwBody .sw-steps span').forEach(function(x,k){x.classList.toggle('on',k===0||ok);});});
+  ov.classList.add('on');document.body.style.overflow='hidden';
+}
+function fwClose(){var ov=document.getElementById('fwSheet');if(ov&&ov.classList.contains('on')){ov.classList.remove('on');document.body.style.overflow='';}}
+
+// top button / card button: remote service sheet
+var _rm={dev:null,fn:''};
+function rmOpen(id){
+  var ov=document.getElementById('rmSheet');if(!ov)return;
+  closeDevice();
+  _rm={dev:null,fn:''};
+  ov.classList.add('on');document.body.style.overflow='hidden';
+  var go=function(){if(id!=null&&FD){var d=FD.find(function(x){return x.id===id;});if(d){_rm.dev=d;}}rmRender();};
+  if(FD)go();else{rmRender(true);_fdEnsure().then(go,function(){rmRender();});}
+}
+function rmClose(){var ov=document.getElementById('rmSheet');if(ov&&ov.classList.contains('on')){ov.classList.remove('on');document.body.style.overflow='';}}
+function rmRender(loading){
+  var ar=_sdAr(),b=document.getElementById('rmBody');if(!b)return;
+  var h='<div class="sw-hd rm"><span>💻</span><div><b>'+(ar?'خدمة عن بُعد':'Remote service')+'</b><small>'+(ar?'مش عايز تأجّر أداة؟ وصّل الجهاز بالكمبيوتر وإحنا نشتغل عليه أونلاين':'Don\'t want to rent a tool? Connect the phone to your PC and we do the job online')+'</small></div></div>'
+   +'<div class="rm-flow"><div><i>📱</i>'+(ar?'اختار جهازك':'Pick your phone')+'</div><div><i>🛠️</i>'+(ar?'اختار المشكلة':'Pick the problem')+'</div><div><i>💬</i>'+(ar?'ابعت الطلب':'Send the request')+'</div><div><i>💻</i>'+(ar?'نتصل ونخلّص':'We connect & fix')+'</div></div>';
+  if(loading){b.innerHTML=h+'<div class="sw-why" style="text-align:center;padding:20px">⏳ '+(ar?'بنحمّل قائمة الأجهزة…':'Loading phones…')+'</div>';return;}
+  var d=_rm.dev;
+  if(!d){
+    h+='<div class="sw-lbl">'+(ar?'اكتب موديل جهازك':'Type your phone model')+'</div><input class="sw-in rm-q" id="rmQ" placeholder="'+(ar?'مثلاً A02s أو SM-A025F':'e.g. A02s or SM-A025F')+'" autocomplete="off" spellcheck="false" oninput="rmSearch()"><div id="rmList" class="rm-list"></div>';
+    b.innerHTML=h;setTimeout(function(){var q=document.getElementById('rmQ');if(q)q.focus();},120);return;
+  }
+  var g=_fdGroup(d.fn),codes=_mdCodes(d),br=_mdBrand(d),conn=_dvConn(d.fam,ar);
+  h+='<div class="rm-dev" style="--tc:'+_mdBCol(br)+'">'+_mdMono(br,'')+'<div class="m"><b dir="ltr">'+_esc(d.name)+'</b><small dir="ltr">'+_esc([codes[0],d.chip].filter(Boolean).join(' · '))+'</small></div><button type="button" class="sw-mini" onclick="_rm.dev=null;_rm.fn=\'\';rmRender()">'+(ar?'تغيير':'Change')+'</button></div>';
+  if(conn)h+='<div class="rm-info">🔌 '+(ar?'طريقة التوصيل: ':'Connection: ')+'<b dir="ltr">'+_esc(conn)+'</b></div>';
+  h+='<div class="sw-lbl">'+(ar?'المشكلة':'The problem')+'</div><div class="rm-opts">';
+  var any=false;
+  FD_CATS.forEach(function(c){if(!g.groups[c.k]||c.k==='demo')return;any=true;
+    var lb=DV_LB[c.k]?DV_LB[c.k][ar?0:1]:(ar?c.ar:c.en);
+    h+='<button type="button" class="rm-o'+(_rm.fn===c.k?' on':'')+'" onclick="_rm.fn=\''+c.k+'\';rmRender()"><span>'+(DV_IC[c.k]||'✓')+'</span>'+_esc(lb)+'</button>';});
+  h+='<button type="button" class="rm-o'+(_rm.fn==='other'?' on':'')+'" onclick="_rm.fn=\'other\';rmRender()"><span>💬</span>'+(ar?'حاجة تانية':'Something else')+'</button></div>';
+  h+='<div class="sw-lbl">'+(ar?'المطلوب عندك':'What you need')+'</div><ul class="rm-req"><li>'+(ar?'كمبيوتر Windows ونت كويس':'A Windows PC with a good connection')+'</li><li>'+(ar?'برنامج AnyDesk أو UltraViewer':'AnyDesk or UltraViewer')+'</li><li>'+(ar?'كابل USB كويس، وتعريف الجهاز متسطب':'A good USB cable and the phone\'s USB driver')+'</li></ul>';
+  var fnLb=_rm.fn==='other'?(ar?'حاجة تانية':'Something else'):(_rm.fn&&DV_LB[_rm.fn]?DV_LB[_rm.fn][ar?0:1]:'');
+  var msg=(ar?'السلام عليكم، عايز خدمة عن بُعد\nالجهاز: ':'Hi, I want a remote service\nPhone: ')+d.name+(codes[0]?' ('+codes[0]+')':'')+(fnLb?(ar?'\nالمشكلة: ':'\nProblem: ')+fnLb:'');
+  h+='<a class="rm-send'+(_rm.fn?'':' off')+'" '+(_rm.fn?'href="https://wa.me/'+SW_WA+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>💬 '+(_rm.fn?(ar?'ابعت الطلب على واتساب':'Send request on WhatsApp'):(ar?'اختار المشكلة الأول':'Pick the problem first'))+'</a>'
+   +'<div class="sw-why" style="text-align:center;margin-top:8px">'+(ar?'هنرد عليك بالسعر والميعاد قبل ما نبدأ.':'We\'ll reply with the price and time before we start.')+'</div>';
+  b.innerHTML=h;
+}
+function rmSearch(){
+  var ar=_sdAr(),q=(document.getElementById('rmQ')||{}).value||'',box=document.getElementById('rmList');if(!box)return;
+  q=q.trim();if(!q||!FD){box.innerHTML='';return;}
+  var t0=_md.tab,f0=_md.fn,L;_md.tab='all';_md.fn='';
+  try{L=(_mdFind(q).list||[]).slice(0,8);}catch(e){L=[];}finally{_md.tab=t0;_md.fn=f0;}
+  if(!L.length){box.innerHTML='<div class="sw-why" style="padding:10px 2px">'+(ar?'مش لاقيين الجهاز ده في القائمة. ':'We couldn\'t find this phone. ')+'<a href="https://wa.me/'+SW_WA+'?text='+encodeURIComponent((ar?'السلام عليكم، عايز خدمة عن بُعد لجهاز: ':'Hi, I want a remote service for: ')+q)+'" target="_blank" rel="noopener">'+(ar?'ابعتلنا على واتساب ونشوفه ←':'Message us on WhatsApp →')+'</a></div>';return;}
+  box.innerHTML=L.map(function(d){var c=_mdCodes(d),br=_mdBrand(d);return '<button type="button" class="rm-i" onclick="rmPick('+d.id+')">'+_mdMono(br,'')+'<div class="m"><b dir="ltr">'+_esc(d.name)+'</b><small dir="ltr">'+_esc([c[0],d.chip].filter(Boolean).join(' · '))+'</small></div><i>‹</i></button>';}).join('');
+}
+function rmPick(id){var d=FD&&FD.find(function(x){return x.id===id;});if(!d)return;_rm.dev=d;_rm.fn='';rmRender();var s=document.querySelector('#rmSheet .dv-sheet');if(s)s.scrollTop=0;}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){fwClose();rmClose();}});
