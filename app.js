@@ -2142,7 +2142,7 @@ async function _botTrack(ref){
 async function _botMyOrders(ar){
   var token=await accountToken();
   if(!token){accountSession=null;return _botTrackIntent(ar);}
-  var orders=await accountRest('orders?select=*&order=created_at.desc&limit=5',token);
+  var orders=await accountRest('orders?customer_id=eq.'+encodeURIComponent(accountSession.user_id)+'&select=*&order=created_at.desc&limit=5',token);
   if(!orders.length)return{html:'<div class="bot-fb"><p>'+(ar?'لسه ما عندكش طلبات على الحساب ده.':'No orders on this account yet.')+'</p></div>',qr_ar:['🛒 ابدأ طلب جديد','العروض'],qr_en:['Start new order','Offers']};
   return{html:'<div class="bot-card"><div class="bot-card-h">🧾 '+(ar?'آخر طلباتك':'Your latest orders')+'</div><div class="acp-list">'+orders.map(function(o){return customerOrderMarkup(o,ar);}).join('')+'</div>'
     +'<button type="button" class="bot-link" onclick="closeHelp();openAccount()">'+(ar?'كل طلباتي في حسابي ›':'All my orders in my account ›')+'</button></div>',
@@ -3723,13 +3723,14 @@ function accountRows(items,empty){if(!items?.length)return `<p class="account-mu
 async function loadCustomerDashboard(){
   const token=await accountToken();
   if(!token)throw new Error(accountText('انتهت الجلسة. سجّل الدخول مجددًا.','Session expired. Sign in again.'));
+  // filter by the signed-in customer: the owner's account may read every row (admin), but "my account" shows only its own
   const uid=accountSession.user_id;
   const [profile,orders,subs,logs,ledger,codes]=await Promise.all([
     accountRest('customer_profiles?user_id=eq.'+encodeURIComponent(uid)+'&select=*',token),
-    accountRest('orders?select=*&order=created_at.desc&limit=100',token),
-    accountRest('customer_subscriptions?select=*&order=created_at.desc&limit=100',token),
-    accountRest('customer_activity_logs?select=*&order=created_at.desc&limit=100',token),
-    accountRest('customer_balance_ledger?select=*&order=created_at.desc&limit=100',token),
+    accountRest('orders?customer_id=eq.'+encodeURIComponent(uid)+'&select=*&order=created_at.desc&limit=100',token),
+    accountRest('customer_subscriptions?customer_id=eq.'+encodeURIComponent(uid)+'&select=*&order=created_at.desc&limit=100',token),
+    accountRest('customer_activity_logs?customer_id=eq.'+encodeURIComponent(uid)+'&select=*&order=created_at.desc&limit=100',token),
+    accountRest('customer_balance_ledger?customer_id=eq.'+encodeURIComponent(uid)+'&select=*&order=created_at.desc&limit=100',token),
     accountRest('customer_access_codes?customer_id=eq.'+encodeURIComponent(uid)+'&select=code,tool,plan,status,created_at,used_at&order=created_at.desc&limit=100',token)
   ]);
   const me=profile[0]||null;
