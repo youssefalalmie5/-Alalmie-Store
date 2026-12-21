@@ -32,6 +32,29 @@ let selectedTool=null,selectedPay=null,activeCat='all',senderVal='',proofFile=nu
 let toolAccountType='',toolAccountUsername='',toolAccountEmail='';
 let discountCode='',discountAmount=0,discountValid=false,discountChecking=false;
 let activeOffer=null;
+// account balance: a signed-in customer can pay all or part of the order from it (the server takes it under a row lock)
+let useBal=false,myBal=null,myBalLoading=false;
+function loadMyBalance(force){
+  if(!accountSession||!accountSession.user_id||myBalLoading||(myBal!=null&&!force))return;
+  myBalLoading=true;
+  accountToken().then(function(t){return accountRest('customer_profiles?user_id=eq.'+encodeURIComponent(accountSession.user_id)+'&select=balance',t);})
+    .then(function(r){myBal=Number(r&&r[0]&&r[0].balance)||0;})
+    .catch(function(){myBal=0;})
+    .finally(function(){myBalLoading=false;if(selectedTool&&(stage==='pay'||stage==='details')&&!orderSuccess)renderModal();});
+}
+// how much of the order the balance pays, and whether it pays all of it
+function balUse(){if(!useBal||!accountSession||!(myBal>0))return 0;return Math.min(myBal,getDiscountedPrice());}
+function balFull(){const p=getDiscountedPrice();return !!(useBal&&accountSession&&p>0&&myBal!=null&&myBal>=p);}
+function balPay(){return {id:'balance',name:currentLang==='ar'?'رصيد الحساب':'Account balance'};}
+function toggleBal(){useBal=!useBal;if(!useBal&&selectedPay&&selectedPay.id==='balance')selectedPay=null;resetOrderState();renderModal();}
+function balCard(ar){
+  if(!accountSession||!(getDiscountedPrice()>0))return '';
+  if(myBal==null){loadMyBalance();return `<div class="bal-card bal-wait">${ar?'💰 جاري تحميل رصيدك...':'💰 Loading your balance...'}</div>`;}
+  if(!(myBal>0))return '';
+  const cur=ar?' ج.م':' EGP',u=balUse(),rest=Math.max(0,getDiscountedPrice()-u);
+  const note=useBal?(balFull()?(ar?'رصيدك مكفي للطلب كله — مش محتاج تحوّل أي حاجة.':'Your balance covers the whole order — no transfer needed.'):(ar?'هيتخصم '+fmtEgp(u)+cur+' من رصيدك، والباقي '+fmtEgp(rest)+cur+' تدفعه بطريقة من دول.':fmtEgp(u)+cur+' from your balance; pay the remaining '+fmtEgp(rest)+cur+' with one of these methods.')):'';
+  return `<div class="bal-card${useBal?' on':''}"><div class="bal-top"><span>💰 ${ar?'رصيد حسابك':'Your balance'}</span><b>${fmtEgp(myBal)}${cur}</b></div><button type="button" class="bal-btn" onclick="event.stopPropagation();toggleBal()">${useBal?(ar?'✓ هيتخصم من رصيدك — إلغاء':'✓ Paying from balance — cancel'):(ar?'خصم من رصيد الحساب':'Pay from account balance')}</button>${note?`<div class="bal-note">${note}</div>`:''}</div>`;
+}
 // true when the offer was picked from the duration list (normal flow, plan step stays);
 // false when it came from the offers page / banner (short flow without the plan step)
 let offerViaPlan=false;
@@ -74,6 +97,7 @@ async function applyDiscount(){
   }catch(e){discountChecking=false;renderModal();toast(ar?'مشكلة في التحقق من الكود':'Error checking code');}
 }
 function removeDiscount(){discountCode='';discountAmount=0;discountValid=false;renderModal();}
+function discountHtml(ar){return `<div class="discount-card">${discountValid?`<div class="discount-applied"><div class="da-top"><span class="da-icon">🎟️</span><span class="da-text">${ar?'كود الخصم':'Discount code'}: <b>${accountEsc(discountCode)}</b></span><button type="button" class="discount-rm" onclick="event.stopPropagation();removeDiscount()">✕</button></div><div class="da-row"><span>${ar?'خصم':'Discount'}</span><span class="da-minus">-${fmtEgp(discountAmount)} ${ar?'ج.م':'EGP'}</span></div><div class="da-row da-total"><span>${ar?'الإجمالي':'Total'}</span><span>${fmtEgp(getDiscountedPrice())} ${ar?'ج.م':'EGP'}</span></div>`:`<div class="dc-input-wrap"><span class="dc-icon">🎟️</span><input type="text" class="dc-input" value="${(discountCode||'').replace(/"/g,'&quot;')}" placeholder="${ar?'عندك كود خصم؟':'Have a discount code?'}" oninput="discountCode=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="dc-btn${discountChecking?' dc-loading':''}" onclick="event.stopPropagation();applyDiscount()" ${discountChecking?'disabled':''}>${discountChecking?'…':(ar?'تطبيق':'Apply')}</button></div>`}</div>`;}
 function getDiscountedPrice(){
   if(!selectedPlan||!selectedPlan.price)return 0;
   const p=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan.price);
@@ -414,12 +438,17 @@ function buildPanel(){
     if(plans.length)payBlock=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPlan?'':' disabled'} onclick="event.stopPropagation();confirmPlanStep()">${ar?'التالي ←':'Next →'}</button></div>`;
   }
   if(stage==='pay'){
-    payBlock=`<div class="inline-pay-t">${ar?'طريقة الدفع':'Payment method'}</div>
+    const _bc=balCard(ar);
+    if(balFull()){
+      payBlock=_bc+`<div class="sel-confirm"><button type="button" class="nx-cta" onclick="event.stopPropagation();confirmPayStep()">${ar?'التالي ←':'Next →'}</button></div>`;
+    }else{
+    payBlock=_bc+`<div class="inline-pay-t">${ar?'طريقة الدفع':'Payment method'}</div>
         <div class="inline-pay sel-host" data-group="pay">${PAYMENTS.map(pm=>{
           const on=selectedPay&&selectedPay.id===pm.id;
           return `<div class="pay-opt"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPay('${pm.id}')"><div class="pay-ic">${pm.logo?'<img class="pay-img" src="'+pm.logo+'" alt="">':pm.icon}</div><div class="pay-nm">${pm.name}</div></div>`;
         }).join('')}<span class="sel-ring"></span></div>`;
-    payBlock+=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPay?'':' disabled'} onclick="event.stopPropagation();confirmPayStep()">${ar?'التالي ←':'Next →'}</button></div>`;
+    payBlock+=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPay&&selectedPay.id!=='balance'?'':' disabled'} onclick="event.stopPropagation();confirmPayStep()">${ar?'التالي ←':'Next →'}</button></div>`;
+    }
   }
   if(stage==='account'){
     if(!toolAccountType){
@@ -432,7 +461,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div><p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><div class="od-acts"><button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><div class="od-acts"><button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -448,22 +477,31 @@ function buildPanel(){
           <button type="button" class="ev-resend" onclick="event.stopPropagation();otpSent=false;renderModal()">${ar?'تغيير الإيميل أو إعادة إرسال':'Change email or resend'}</button>`;
       }
       payBlock=`${chipsHtml}<div class="ev-card"><div class="ev-title">${ar?'تأكيد الطلب':'Confirm order'}</div>${evBody}</div>`;
+    }else if(!pendingOrderId&&(balFull()||selectedPay.id==='balance')){
+      const cur=ar?' ج.م':' EGP',full=balFull(),tot=getDiscountedPrice();
+      const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
+      const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💰 <b>${ar?'رصيد الحساب':'Account balance'}</b></span></div>`;
+      payBlock=chipsHtml+(full?`<div class="pay-card bal-pay"><div class="pay-card-header"><span class="pay-method">💰 ${ar?'الدفع من الرصيد':'Pay from balance'}</span><span class="pay-amount">${fmtEgp(tot)}${cur}</span></div><div class="pay-card-body"><div class="info-row"><span class="info-label">${ar?'رصيدك دلوقتي':'Current balance'}</span><span class="info-value">${fmtEgp(myBal)}${cur}</span></div><div class="info-row"><span class="info-label">${ar?'هيتخصم':'Will be deducted'}</span><span class="info-value bal-minus">-${fmtEgp(tot)}${cur}</span></div><div class="info-row amt-row"><span class="info-label">${ar?'رصيدك بعد الطلب':'Balance after'}</span><span class="info-value amt-val">${fmtEgp(Math.max(0,myBal-tot))}${cur}</span></div></div></div>${discountHtml(ar)}
+        <button type="button" class="order-cta" data-act="continueOrder"><span class="oc-label">${ar?'تأكيد الطلب من الرصيد':'Confirm, pay from balance'}</span><span class="oc-ic" aria-hidden="true">✓</span></button>`
+        :`<div class="pay-info">${ar?'رصيدك مبقاش مكفي للطلب كله. ارجع واختار طريقة دفع للباقي.':'Your balance no longer covers the whole order. Go back and choose a payment method for the rest.'}</div>`);
     }else if(!pendingOrderId){
       const info=(ar?PAY_INFO:PAY_INFO_EN)[selectedPay.id];
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const priceTxt=selectedPlan?(activeOffer?fmtEgp(activeOffer.offer_price)+(ar?' ج.م':' EGP')+(activeOffer.offer_usd!=null?' | '+Number(activeOffer.offer_usd)+' $':''):priceLabel(selectedPlan)):'—';
-      const amtNum=selectedPlan&&selectedPlan.price!=null?fmtEgp(getDiscountedPrice()):'';
+      const _bu=balUse();
+      const amtNum=selectedPlan&&selectedPlan.price!=null?fmtEgp(Math.max(0,getDiscountedPrice()-_bu)):'';
+      const balRow=_bu>0?`<div class="info-row bal-row"><span class="info-label">${ar?'💰 من رصيدك':'💰 From your balance'}</span><span class="info-value bal-minus">-${fmtEgp(_bu)} ${ar?'ج.م':'EGP'}</span></div>`:'';
       const phoneBlock=orderEmailBlock(ar);
       const senderPlaceholder=selectedPay.id==='vodafone_cash'?(ar?'رقم التليفون المحوّل منه':'Phone you sent from'):(ar?'اليوزرنيم المحوّل منه':'Username you sent from');
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
       const proofHtml=`<label class="upload-area" for="proofInput"><div class="upload-ic">📎</div><div class="upload-text"><b>${ar?'ارفع صورة التحويل':'Upload proof'}</b>${ar?'بيسرّع التأكيد':'Speeds up confirmation'}</div></label><input type="file" id="proofInput" accept="image/jpeg,image/png,image/webp" hidden onchange="onProofPick(this)" onclick="event.stopPropagation()"><div class="proof-prev${proofUrl?' on':''}" id="proofPrev"><img id="proofImg" alt="" src="${proofUrl}"><button type="button" class="proof-rm" aria-label="${ar?'إزالة الصورة':'Remove image'}" onclick="event.stopPropagation();clearProof(true)">×</button></div>`;
       const copyIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
       const infoLines=info?info.split('\n').map((l,idx)=>{const m=l.match(/^.+?[:：]\s*(.+)$/);const val=m?m[1]:l;const lbl=m?l.replace(m[1],'').replace(/[:：]\s*$/,''):'';const isCopyable=idx===0;return `<div class="info-row">${lbl?`<span class="info-label">${accountEsc(lbl)}</span>`:''}<span class="info-value">${accountEsc(val)}</span>${isCopyable?`<button type="button" class="copy-ic" onclick="event.stopPropagation();copyPay('${selectedPay.id}',this)" title="${ar?'نسخ':'Copy'}">${copyIcon}</button>`:''}</div>`;}).join(''):'';
-      const amtRow=amtNum?`<div class="info-row amt-row"><span class="info-label">${ar?'المبلغ المطلوب':'Amount'}</span><span class="info-value amt-val">${amtNum} ${ar?'ج.م':'EGP'}</span><button type="button" class="copy-ic" onclick="event.stopPropagation();copyAmount(this)" title="${ar?'نسخ':'Copy'}">${copyIcon}</button></div>`:'';
-      payBlock=`${chipsHtml}<div class="pay-card"><div class="pay-card-header"><span class="pay-method">${accountEsc(selectedPay.name)}</span>${amtNum?`<span class="pay-amount">${amtNum} ${ar?'ج.م':'EGP'}</span>`:''}</div><div class="pay-card-body">${infoLines}${amtRow}
+      const amtRow=amtNum?`<div class="info-row amt-row"><span class="info-label">${_bu>0?(ar?'الباقي المطلوب':'Remaining'):(ar?'المبلغ المطلوب':'Amount')}</span><span class="info-value amt-val">${amtNum} ${ar?'ج.م':'EGP'}</span><button type="button" class="copy-ic" onclick="event.stopPropagation();copyAmount(this)" title="${ar?'نسخ':'Copy'}">${copyIcon}</button></div>`:'';
+      payBlock=`${chipsHtml}<div class="pay-card"><div class="pay-card-header"><span class="pay-method">${accountEsc(selectedPay.name)}</span>${amtNum?`<span class="pay-amount">${amtNum} ${ar?'ج.م':'EGP'}</span>`:''}</div><div class="pay-card-body">${infoLines}${balRow}${amtRow}
         <div class="sender-field"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div>
         <div class="proof-section">${proofHtml}</div></div></div>
-        <div class="discount-card">${discountValid?`<div class="discount-applied"><div class="da-top"><span class="da-icon">🎟️</span><span class="da-text">${ar?'كود الخصم':'Discount code'}: <b>${accountEsc(discountCode)}</b></span><button type="button" class="discount-rm" onclick="event.stopPropagation();removeDiscount()">✕</button></div><div class="da-row"><span>${ar?'خصم':'Discount'}</span><span class="da-minus">-${fmtEgp(discountAmount)} ${ar?'ج.م':'EGP'}</span></div><div class="da-row da-total"><span>${ar?'الإجمالي':'Total'}</span><span>${fmtEgp(getDiscountedPrice())} ${ar?'ج.م':'EGP'}</span></div>`:`<div class="dc-input-wrap"><span class="dc-icon">🎟️</span><input type="text" class="dc-input" value="${(discountCode||'').replace(/"/g,'&quot;')}" placeholder="${ar?'عندك كود خصم؟':'Have a discount code?'}" oninput="discountCode=this.value" onclick="event.stopPropagation()" dir="ltr"><button type="button" class="dc-btn${discountChecking?' dc-loading':''}" onclick="event.stopPropagation();applyDiscount()" ${discountChecking?'disabled':''}>${discountChecking?'…':(ar?'تطبيق':'Apply')}</button></div>`}</div>${phoneBlock}
+        ${discountHtml(ar)}${phoneBlock}
         <button type="button" class="order-cta" data-act="continueOrder"><span class="oc-label">${ar?'تأكيد الطلب':'Confirm order'}</span><span class="oc-ic" aria-hidden="true">✓</span></button>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -506,7 +544,7 @@ function nxLeft(ms,ar){
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
 function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
-function confirmPayStep(){ if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
+function confirmPayStep(){ if(balFull())selectedPay=balPay(); else if(selectedPay&&selectedPay.id==='balance')selectedPay=null; if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
 function chooseAccountType(type){
   toolAccountType=type;
   slideDir=1; renderModal();
@@ -747,8 +785,10 @@ async function saveOrderAfterOtp(){
   if(sending)return;sending=true;
   orderEmail=otpEmail.trim().toLowerCase();
   try{
-    let proof='';if(proofFile){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
+    const _full=balFull();
+    let proof='';if(proofFile&&!_full){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
     const saved=await saveStoreOrder(proof);
+    const _bused=Number(saved.order.balance_used||0);
     // discount use is counted by the server (storefront-api) when the order is saved
     const now=new Date();
     const _oprice=activeOffer?fmtEgp(activeOffer.offer_price):fmtEgp(selectedPlan.price);
@@ -759,26 +799,32 @@ _______________
 🛠️ *الأداة:* ${selectedTool.name}
 ⏱️ *المدة:* ${selectedPlan.duration_ar||selectedPlan.duration_en}
 💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
-💳 *الدفع:* ${selectedPay.name}
-🔁 *المحوّل منه:* ${senderVal.trim()}
-${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+💳 *الدفع:* ${_full?'رصيد الحساب':selectedPay.name}
+${_full?'':'🔁 *المحوّل منه:* '+senderVal.trim()+'\n'}${_bused>0?'💰 *من الرصيد:* '+fmtEgp(_bused)+' ج.م'+(_full?'':' — *الباقي:* '+fmtEgp(Math.max(0,Number(saved.order.price||0)-_bused))+' ج.م')+'\n':''}${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
-✅ *أنا حولت وعايز أكمل الطلب*`;
+${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعايز أكمل الطلب*'}`;
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
-    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:''};
+    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,paid:saved.order.status==='paid'};
+    if(_bused>0){myBal=null;useBal=false;}
     emailVerifyMode=false;
     renderModal();
     toast(ar?'تم تسجيل طلبك رقم '+orderSuccess.ref+' ✓':'Order '+orderSuccess.ref+' saved ✓');
-  }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
+  }catch(e){
+    // the balance was expected to cover the order but the server saw less (it changed meanwhile): say so and reload it
+    if(useBal){toast(balFull()&&/invalid|تعذر|Could not/i.test(e.message||'')?accountErrText('balance_changed'):(e.message||'حصلت مشكلة في تسجيل الطلب'));myBal=null;loadMyBalance(true);}
+    else toast(e.message||'حصلت مشكلة في تسجيل الطلب');
+  }
   finally{sending=false;otpVerifying=false;}
 }
 
 async function continueOrder(){
+  const _full=balFull();
   if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
-  if(!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
+  if(!_full&&selectedPay.id==='balance')return toast(currentLang==='ar'?'رصيدك مبقاش مكفي، ارجع واختار طريقة دفع للباقي':'Balance is not enough; choose a payment method for the rest');
+  if(!_full&&!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
   if(sending)return;
   // signed-in customers are already verified by their login: no email code, save the order directly
   if(accountSession){otpEmail=accountSession.email||'';emailVerifyMode=false;toast(currentLang==='ar'?'⏳ جاري تسجيل الطلب...':'⏳ Saving your order...');return saveOrderAfterOtp();}
@@ -900,7 +946,7 @@ function renderModal(){
   if(offerFlow()){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
   else{_sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};}
   const sn=_sn[stage]||1;
-  const stTitle=stage==='plan'?(ar0?'اختار المدة':'Choose duration'):stage==='account'?(ar0?'جديد ولا تجديد؟':'New or renewal?'):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm');
+  const stTitle=stage==='plan'?(ar0?'اختار المدة':'Choose duration'):stage==='account'?(ar0?'جديد ولا تجديد؟':'New or renewal?'):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(selectedPay&&selectedPay.id==='balance'?(ar0?'أكّد الطلب':'Confirm order'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm'));
   const offerTag=activeOffer?`<span class="tm-offer-tag">${ar0?'🔥 عرض':'🔥 Offer'}</span>`:'';
   const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${usdHead?`<span class="tm-usd" dir="ltr">${usdHead}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
   const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div><button type="button" class="nx-x" onclick="event.stopPropagation();closeTool()" aria-label="${ar0?'إغلاق':'Close'}">&times;</button></div>`;
@@ -1084,7 +1130,7 @@ function closeTool(){
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';useBal=false;myBal=null;
   if(history.replaceState)history.replaceState(null,'','#tool='+id);for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolAccountUsername='';toolAccountEmail='';discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;offerViaPlan=false;
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
@@ -1133,7 +1179,7 @@ function renderPayments(){
 }
 
 function copyAmount(btn){
-  const v=String(getDiscountedPrice()||'');if(!v)return;
+  const v=String(Math.max(0,getDiscountedPrice()-balUse())||'');if(!v)return;
   const done=()=>{toast(currentLang==='ar'?'اتنسخ المبلغ ✓':'Amount copied ✓');};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));else fallbackCopy(v,done);
 }
@@ -1638,11 +1684,12 @@ async function saveStoreOrder(proofUrl=''){
   const token=accountSession?await accountToken():null;
   const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
   const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
-  return await accountFunction({action:'create_order',plan_id:selectedPlan?.id||null,offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:selectedPay.name,sender:senderVal.trim(),proof_url:proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
+  const _bf=balFull(),_bu=balUse()>0;
+  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.id||null,offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':senderVal.trim(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',maintenance:ar?'المتجر بيتحدث دلوقتي، جرب بعد دقايق.':'The store is updating. Try again in a few minutes.',plan_required:ar?'اختار الباقة الأول.':'Choose a plan first.',plan_unavailable:ar?'الباقة دي مش متاحة دلوقتي، حدّث الصفحة واختار تاني.':'This plan is no longer available. Refresh and choose again.',offer_expired:ar?'العرض ده انتهى، حدّث الصفحة.':'This offer has ended. Refresh the page.',discount_invalid:ar?'كود الخصم مش صحيح أو منتهي أو خلص.':'Discount code is invalid, expired or used up.',catalog_unavailable:ar?'تعذر التحقق من السعر، حاول تاني.':'Could not verify the price. Try again.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
+function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',balance_changed:ar?'رصيدك اتغير، راجع المبلغ وجرب تاني.':'Your balance changed. Check the amount and try again.',maintenance:ar?'المتجر بيتحدث دلوقتي، جرب بعد دقايق.':'The store is updating. Try again in a few minutes.',plan_required:ar?'اختار الباقة الأول.':'Choose a plan first.',plan_unavailable:ar?'الباقة دي مش متاحة دلوقتي، حدّث الصفحة واختار تاني.':'This plan is no longer available. Refresh and choose again.',offer_expired:ar?'العرض ده انتهى، حدّث الصفحة.':'This offer has ended. Refresh the page.',discount_invalid:ar?'كود الخصم مش صحيح أو منتهي أو خلص.':'Discount code is invalid, expired or used up.',catalog_unavailable:ar?'تعذر التحقق من السعر، حاول تاني.':'Could not verify the price. Try again.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
 function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
@@ -3829,7 +3876,7 @@ function showDashboardView(view){
   if(view==='orders')html=(d.orders||[]).map(o=>customerOrderMarkup(o,ar)).join('')||accEmpty('🧾',accountText('لسه ما عملتش طلبات','No orders yet'));
   else if(view==='subs')html=(d.subs||[]).map(x=>customerSubscriptionMarkup(x,ar)).join('')||accEmpty('🔁',accountText('لا توجد اشتراكات','No subscriptions'));
   else if(view==='codes')html=(d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||accEmpty('🔑',accountText('لا توجد أكواد مرتبطة بحسابك','No codes are linked to this account'));
-  else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString(ar?'ar-EG':'en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
+  else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(({credit:accountText('إضافة رصيد','Top-up'),debit:accountText('خصم من الإدارة','Deduction'),purchase:accountText('دفع طلب','Order payment'),refund:accountText('رجوع رصيد','Refund')})[x.entry_type]||x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString(ar?'ar-EG':'en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
   root.innerHTML='<div class="acp-list">'+html+'</div>';
   root.querySelectorAll('.og-logo img').forEach(im=>{const it=im.closest('.acp-item');if(it&&typeof logoHue==='function')logoHue(im.getAttribute('src')).then(h=>{if(h!=null)it.style.setProperty('--tc','hsl('+h+' 85% 58%)');});});
 }

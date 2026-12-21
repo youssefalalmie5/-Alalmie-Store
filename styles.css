@@ -2364,3 +2364,20 @@ html.mnt-preview .mnt-badge{display:block}
 @keyframes mntWave{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes mntDot{0%,100%{opacity:.2}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.mnt-ring,.mnt-logo svg,.mnt-wave,.mnt-dots i{animation:none}}
+
+/* ---- pay from account balance ---- */
+.bal-card{margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(34,197,94,.28);background:linear-gradient(135deg,rgba(34,197,94,.10),rgba(34,197,94,.03));display:grid;gap:9px}
+.bal-card.bal-wait{font-size:12.5px;color:var(--dim);border-style:dashed}
+.bal-card.on{border-color:rgba(34,197,94,.6);box-shadow:0 0 0 3px rgba(34,197,94,.10)}
+.bal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--bright)}
+.bal-top b{font-size:16px;font-weight:900;color:#22c55e;direction:ltr}
+.bal-btn{width:100%;padding:11px 12px;border-radius:12px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);transition:transform .15s,filter .15s}
+.bal-btn:active{transform:scale(.98)}
+.bal-card.on .bal-btn{background:transparent;color:#22c55e;border:1.5px solid rgba(34,197,94,.55)}
+.bal-note{font-size:12.5px;line-height:1.6;color:var(--text,var(--bright))}
+.bal-minus{color:#22c55e;font-weight:800;direction:ltr}
+.bal-row .info-label{color:#22c55e}
+.pay-card.bal-pay{border-color:rgba(34,197,94,.35)}
+.pay-card.bal-pay .pay-card-header{background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(34,197,94,.04));border-bottom-color:rgba(34,197,94,.18)}
+.od-note.od-bal{color:#22c55e;font-weight:700}
+:root[data-theme="light"] .bal-card{background:linear-gradient(135deg,rgba(34,197,94,.10),rgba(34,197,94,.02))}
