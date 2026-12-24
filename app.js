@@ -47,6 +47,21 @@ function balUse(){if(!useBal||!accountSession||!(myBal>0))return 0;return Math.m
 function balFull(){const p=getDiscountedPrice();return !!(useBal&&accountSession&&p>0&&myBal!=null&&myBal>=p);}
 function balPay(){return {id:'balance',name:currentLang==='ar'?'رصيد الحساب':'Account balance'};}
 function toggleBal(){useBal=!useBal;if(!useBal&&selectedPay&&selectedPay.id==='balance')selectedPay=null;resetOrderState();renderModal();}
+// ---------- an order placed for someone else from a signed-in device ----------
+// It is sent without the account, so it never shows in "my account"; paying from the balance is always one's own order.
+let forCustomer=false;try{forCustomer=sessionStorage.getItem('alalmie_for_customer')==='1';}catch(e){}
+function asCustomer(){return forCustomer&&!!accountSession&&!(balUse()>0);}
+function setForCustomer(on,btn){
+  forCustomer=on;try{sessionStorage.setItem('alalmie_for_customer',on?'1':'0');}catch(e){}
+  const w=btn.closest('.who-for');w.querySelectorAll('button').forEach((b,i)=>{const x=(i===1)===on;b.classList.toggle('on',x);b.setAttribute('aria-pressed',x);});w.querySelector('p').hidden=!on;
+}
+function whoBlock(ar){
+  if(!accountSession||balUse()>0)return '';
+  const b=(on,ic,t,s)=>'<button type="button" class="'+(forCustomer===on?'on':'')+'" aria-pressed="'+(forCustomer===on)+'" onclick="event.stopPropagation();setForCustomer('+on+',this)"><b>'+ic+' '+t+'</b><small>'+s+'</small></button>';
+  return '<div class="who-for" role="group" aria-label="'+(ar?'الطلب ده لمين؟':'Who is this order for?')+'"><span>'+(ar?'الطلب ده لمين؟':'Who is this order for?')+'</span><div>'
+    +b(false,'👤',ar?'ليا':'Me',ar?'يتسجل في حسابي':'Saved in my account')+b(true,'👥',ar?'لزبون':'A customer',ar?'من غير حسابي':'Not in my account')
+    +'</div><p'+(forCustomer?'':' hidden')+'>'+(ar?'مش هيظهر في «حسابي». بعد التأكيد ادّي الزبون رقم الطلب عشان يتابع بيه.':'It will not show in your account. Give the customer the order number to track it.')+'</p></div>';
+}
 function balCard(ar){
   if(!accountSession||!(getDiscountedPrice()>0))return '';
   if(myBal==null){loadMyBalance();return `<div class="bal-card bal-wait">${ar?'💰 جاري تحميل رصيدك...':'💰 Loading your balance...'}</div>`;}
@@ -469,7 +484,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p><div class="od-acts"><button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${orderSuccess.cust?(ar?'👥 الطلب لزبون: ادّيله رقم الطلب، يتابع بيه من «تتبع طلب من غير حساب».':'👥 For a customer: give them this order number to track it without an account.'):(ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.')}</p><div class="od-acts">${orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>`}${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -509,7 +524,7 @@ function buildPanel(){
       payBlock=`${chipsHtml}<div class="pay-card"><div class="pay-card-header"><span class="pay-method">${accountEsc(selectedPay.name)}</span>${amtNum?`<span class="pay-amount">${amtNum} ${ar?'ج.م':'EGP'}</span>`:''}</div><div class="pay-card-body">${infoLines}${balRow}${amtRow}
         <div class="sender-field"><label class="field-label">${senderPlaceholder}</label><input type="text" class="field-input" value="${senderVal.replace(/"/g,'&quot;')}" placeholder="${selectedPay.id==='vodafone_cash'?'01xxxxxxxxx':'username'}" oninput="senderChanged(this.value)" onclick="event.stopPropagation()" dir="auto"></div>
         <div class="proof-section">${proofHtml}</div></div></div>
-        ${discountHtml(ar)}${phoneBlock}
+        ${discountHtml(ar)}${phoneBlock}${whoBlock(ar)}
         <button type="button" class="order-cta" data-act="continueOrder"><span class="oc-label">${ar?'تأكيد الطلب':'Confirm order'}</span><span class="oc-ic" aria-hidden="true">✓</span></button>`;
     }else{
       payBlock=`<div class="pay-info">${ar?'تم تسجيل طلبك ✓ رقم الطلب: ':'Order saved ✓ Order no: '}${pendingOrderId.slice(0,8).toUpperCase()}<br>${ar?'هيوصلك الكود على الواتساب، اكتبه هنا عشان نأكد الطلب':'You will get a code on WhatsApp, enter it here to confirm'}</div>
@@ -780,7 +795,7 @@ async function saveOrderAfterOtp(){
   if(sending)return;sending=true;
   orderEmail=otpEmail.trim().toLowerCase();
   try{
-    const _full=balFull();
+    const _full=balFull(),_cust=asCustomer();
     let proof='';if(proofFile&&!_full){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast(ar?'الصورة ما اترفعتش، ابعتها في الشات':'The picture did not upload, please send it in the chat');}}
     const saved=await saveStoreOrder(proof);
     const _bused=Number(saved.order.balance_used||0);
@@ -795,15 +810,15 @@ _______________
 ⏱️ *المدة:* ${selectedPlan.duration_ar||selectedPlan.duration_en}
 💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
 💳 *الدفع:* ${_full?'رصيد الحساب':selectedPay.name}
-${_full?'':'🔁 *المحوّل منه:* '+cleanSender()+'\n'}${_bused>0?'💰 *من الرصيد:* '+fmtEgp(_bused)+' ج.م'+(_full?'':' — *الباقي:* '+fmtEgp(Math.max(0,Number(saved.order.price||0)-_bused))+' ج.م')+'\n':''}${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+${_full?'':'🔁 *المحوّل منه:* '+cleanSender()+'\n'}${_bused>0?'💰 *من الرصيد:* '+fmtEgp(_bused)+' ج.م'+(_full?'':' — *الباقي:* '+fmtEgp(Math.max(0,Number(saved.order.price||0)-_bused))+' ج.م')+'\n':''}${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${_cust?'👥 *طلب لزبون*\n':accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
 ${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعايز أكمل الطلب*'}`;
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
-    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,paid:saved.order.status==='paid'};
-    if(accountSession)accWatch(true);
+    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,cust:_cust,paid:saved.order.status==='paid'};
+    if(accountSession&&!_cust)accWatch(true);
     if(_bused>0){myBal=null;useBal=false;}
     emailVerifyMode=false;
     renderModal();
@@ -823,7 +838,7 @@ async function continueOrder(){
   if(!_full&&!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?accountText('اكتب رقم المحفظة اللي حولت منه (11 رقم يبدأ بـ 01)','Enter the wallet number you sent from (11 digits, starts with 01)'):accountText('اكتب اسم اليوزر نيم الصحيح','Enter the correct username'));}
   if(sending)return;
   // signed-in customers are already verified by their login: no email code, save the order directly
-  if(accountSession){otpEmail=accountSession.email||'';emailVerifyMode=false;toast(currentLang==='ar'?'⏳ جاري تسجيل الطلب...':'⏳ Saving your order...');return saveOrderAfterOtp();}
+  if(accountSession){otpEmail=asCustomer()?'':accountSession.email||'';emailVerifyMode=false;toast(currentLang==='ar'?'⏳ جاري تسجيل الطلب...':'⏳ Saving your order...');return saveOrderAfterOtp();}
   otpEmail=accountSession?.email||otpEmail||'';
   emailVerifyMode=true;
   otpSent=false;otpCodeInput='';
@@ -1655,7 +1670,7 @@ let accountPendingRegistration=null;
 try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pending_email_registration')||'null');}catch{}
 let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'';
 async function saveStoreOrder(proofUrl=''){
-  const token=accountSession?await accountToken():null;
+  const token=accountSession&&!asCustomer()?await accountToken():null;
   const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
   const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
   const _bf=balFull(),_bu=balUse()>0;

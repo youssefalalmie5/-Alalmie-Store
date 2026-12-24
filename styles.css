@@ -2088,7 +2088,9 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
   .nx-cta,.order-cta{height:46px;border-radius:14px}
   .order-cta{margin-top:10px}
   /* back sits in the top row beside the grab handle instead of taking a line under the button */
-  .nx-back{position:absolute;top:2px;inset-inline-start:10px;margin:0;padding:3px 8px;font-size:12.5px;line-height:1.4}
+  /* on the title's line, at its other end (the step's slide animation decides what an absolute box is measured from, so the body is fixed as that box) */
+  #tmBody{position:relative}
+  .nx-back{position:absolute;top:0;inset-inline-end:0;margin:0;padding:6px 10px;font-size:13px;line-height:1.4;z-index:1}
 }
 
 /* ---------- USD price: bigger and clearly visible everywhere (gold) ---------- */
@@ -2386,6 +2388,15 @@ html.mnt-preview .mnt-badge{display:block}
 #tmBody .inline-pay .pay-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 #tmBody .inline-pay .pay-ic{display:grid;place-items:center;margin:0}
 #tmBody .inline-pay .pay-img{display:block;margin:0 auto}
+
+/* who the order is for (signed-in customers, at the confirm step) */
+.who-for{margin-top:14px}
+.who-for>span{display:block;margin-bottom:8px;font-size:13.5px;font-weight:800;color:var(--bright)}
+.who-for>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who-for button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px;border-radius:14px;border:1.5px solid var(--nx-stroke,var(--border));background:var(--nx-glass,var(--card));color:var(--bright);font:inherit;cursor:pointer}
+.who-for button b{font-size:14.5px;font-weight:800}.who-for button small{font-size:11.5px;color:var(--dim)}
+.who-for button.on{border-color:#22d3ee;background:rgba(34,211,238,.1);box-shadow:0 0 0 1px #22d3ee inset}
+.who-for p{margin:8px 2px 0;font-size:12.5px;line-height:1.7;color:var(--dim)}
 
 /* ===== my account: the tab bar never touches the list, the mail lines up with the name, tabs fit small phones ===== */
 #accountOverlay .acp-tabs{margin:0 auto 14px;max-width:none}
