@@ -552,7 +552,7 @@ function nxLeft(ms,ar){
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
 function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
-function confirmPayStep(){ if(balFull())selectedPay=balPay(); else if(selectedPay&&selectedPay.id==='balance')selectedPay=null; if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
+function confirmPayStep(){loadSuccessSound(); if(balFull())selectedPay=balPay(); else if(selectedPay&&selectedPay.id==='balance')selectedPay=null; if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
 function chooseAccountType(type){
   toolAccountType=type;
   slideDir=1; renderModal();
@@ -693,54 +693,33 @@ function clearProof(updateUi){
 
 // continue order: validate, then open WhatsApp with every detail the customer picked
 // ---- success sound (Super Mario) played when the order is confirmed, then WhatsApp opens ----
-const SUCCESS_SND_URL='sounds/success.mp3'; // loaded on the first touch, not with the page
-let _successAudio=null,_successBuf=null,_audioUnlocked=false,_decStarted=false;
+// The sound is stored as text on purpose: download managers (IDM) grab every .mp3 a page asks for and save it on the
+// customer's computer. It is asked for only when the customer reaches the payment step, never on ordinary taps.
+const SUCCESS_SND_URL='sounds/success.txt';
+let _successLoad=null;
 function _getCtx(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;_audioCtx=_audioCtx||new AC();return _audioCtx;}
-// phones block sound until the first touch, so on the first touch we "unlock" audio silently
-function unlockAudio(){
-  try{
-    const ctx=_getCtx();
-    if(ctx&&ctx.state==='suspended')ctx.resume();
-    if(ctx&&!_successBuf&&!_decStarted){
-      _decStarted=true;
-      fetch(SUCCESS_SND_URL).then(function(r){return r.arrayBuffer();}).then(function(b){
-        const pr=ctx.decodeAudioData(b,function(buf){_successBuf=buf;},function(){});
-        if(pr&&pr.catch)pr.catch(function(){});
-      }).catch(function(){});
-    }
-    if(!_successAudio){
-      _successAudio=new Audio(SUCCESS_SND_URL);
-      _successAudio.preload='auto';
-    }
-    if(!_audioUnlocked){
-      _successAudio.muted=true;
-      const p=_successAudio.play();
-      if(p&&p.then)p.then(function(){_successAudio.pause();_successAudio.currentTime=0;_successAudio.muted=false;_audioUnlocked=true;}).catch(function(){_successAudio.muted=false;});
-    }
-  }catch(e){}
-}
+// phones block sound until the first touch: waking the audio engine is enough, nothing is loaded or played here
+function unlockAudio(){try{const ctx=_getCtx();if(ctx&&ctx.state==='suspended')ctx.resume();}catch(e){}}
 ['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{capture:true,passive:true});});
+function loadSuccessSound(){
+  if(_successLoad)return _successLoad;
+  const ctx=_getCtx();if(!ctx)return Promise.resolve(null);
+  _successLoad=fetch(SUCCESS_SND_URL).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){
+    const s=atob(t.trim()),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+    return new Promise(function(ok,no){const p=ctx.decodeAudioData(b.buffer,ok,no);if(p&&p.catch)p.catch(no);});
+  }).catch(function(){_successLoad=null;return null;});
+  return _successLoad;
+}
 function playSuccess(){
   return new Promise(function(resolve){
     let done=false; const fin=function(){ if(!done){done=true;resolve();} };
     setTimeout(fin,3600); // never keep the customer waiting more than this
-    const viaCtx=function(){
-      try{
-        const ctx=_getCtx();
-        if(ctx&&_successBuf){
-          if(ctx.state==='suspended')ctx.resume();
-          const src=ctx.createBufferSource(); src.buffer=_successBuf; src.connect(ctx.destination); src.onended=fin; src.start(0);
-          return true;
-        }
-      }catch(e){}
-      return false;
-    };
-    try{
-      if(!_successAudio)unlockAudio();
-      _successAudio.muted=false; _successAudio.currentTime=0; _successAudio.onended=fin;
-      const p=_successAudio.play();
-      if(p&&p.catch)p.catch(function(){ if(!viaCtx())fin(); });
-    }catch(e){ if(!viaCtx())fin(); }
+    const ctx=_getCtx(); if(!ctx)return fin();
+    if(ctx.state==='suspended')ctx.resume();
+    loadSuccessSound().then(function(buf){
+      if(done||!buf)return fin();
+      const src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); src.onended=fin; src.start(0);
+    }).catch(fin);
   });
 }
 // shake + red border on the input when it is empty / wrong
