@@ -2171,7 +2171,7 @@ function _chatRender(){
   body.dir=chips.dir=ar?'rtl':'ltr';var ci=document.getElementById('chatInput');if(ci)ci.dir=ar?'rtl':'ltr';
   body.innerHTML=chatMsgs.map(function(m){
     var cls=m.role==='bot'?'chat-msg chat-msg-bot':'chat-msg chat-msg-user';
-    var time=m.time.toLocaleTimeString(ar?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
+    var time=m.time.toLocaleTimeString(ar?'ar-EG-u-nu-latn':'en-US',{hour:'2-digit',minute:'2-digit'});
     var txt=m.text;
     if(m.html)return '<div class="'+cls+' chat-msg-wide">'+m.html+'<span class="chat-time">'+time+'</span></div>';
     if(txt==='_langpicker_'){
@@ -3558,8 +3558,8 @@ function trackMarkup(ar){
 }
 function trackResultHtml(o,ar){
   if(!o)return '<p class="account-error">'+(ar?'ما لقيناش طلب برقم الطلب ده. اتأكد من الرقم.':'No order found with this number. Check it.')+'</p>';
-  const money=Number(o.price||0).toLocaleString(ar?'ar-EG':'en-US')+' '+(ar?'ج.م':'EGP');
-  const date=o.created_at?new Date(o.created_at).toLocaleDateString(ar?'ar-EG':'en-US'):'';
+  const money=Number(o.price||0).toLocaleString('en-US')+' '+(ar?'ج.م':'EGP');
+  const date=o.created_at?new Date(o.created_at).toLocaleDateString(ar?'ar-EG-u-nu-latn':'en-US'):'';
   const rows=[[ar?'الأداة':'Tool',o.tool],[ar?'المدة':'Duration',accPlan(o.tool,o.plan,ar)],[ar?'السعر':'Price',money],[ar?'طريقة الدفع':'Payment',o.payment_method],[ar?'البريد المستخدم':'Email used',o.email_masked],[ar?'تاريخ الطلب':'Order date',date],[ar?'صورة التحويل':'Transfer proof',o.has_proof?(ar?'مرفوعة':'Uploaded'):(ar?'مش مرفوعة':'Not uploaded')]]
     .map(([k,v])=>'<div class="os-row"><span>'+accountEsc(k)+'</span><b>'+accountEsc(v||'—')+'</b></div>').join('');
   const details='<div class="order-sum">'+rows+'</div>';
@@ -3713,7 +3713,7 @@ async function submitPasswordRecovery(e){
 }
 async function accountToken(){if(!accountSession)return null;const check=await fetch(ACCOUNT_SB_URL+'/auth/v1/user',{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}});if(check.ok)return accountSession.access_token;if(!accountSession.refresh_token)return null;const r=await fetch(ACCOUNT_SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:accountSession.refresh_token})});const d=await r.json().catch(()=>({}));if(!r.ok){await signOutAccount(false);return null;}accountSession={...accountSession,access_token:d.access_token,refresh_token:d.refresh_token||accountSession.refresh_token};saveAccountSession(accountSession,accountRememberMe());return accountSession.access_token;}
 async function accountRest(path,token){const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/'+path,{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+token}});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error('HTTP '+r.status);return d;}
-function accountDate(v){try{return new Date(v).toLocaleString(currentLang==='ar'?'ar-EG':'en-US',{dateStyle:'medium',timeStyle:'short'});}catch{return '';}}
+function accountDate(v){try{const d=new Date(v);return d.toLocaleString(currentLang==='ar'?'ar-EG-u-nu-latn':'en-US',{day:'numeric',month:'short',...(d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}),hour:'numeric',minute:'2-digit'});}catch{return '';}}
 function accountRows(items,empty){if(!items?.length)return `<p class="account-muted">${empty}</p>`;return items.map(x=>`<div class="account-row"><span>${accountEsc(x.label)}</span><span>${accountEsc(x.value)}</span></div>`).join('');}
 async function loadCustomerDashboard(){
   const token=await accountToken();
@@ -3736,7 +3736,7 @@ async function loadCustomerDashboard(){
   accountFillCounts();
   showDashboardView(window._accView||'orders');
 }
-function accMoney(v,ar){return Number(v||0).toLocaleString(ar?'ar-EG':'en-US')+'<small>'+(ar?' ج.م':' EGP')+'</small>';}
+function accMoney(v,ar){return Number(v||0).toLocaleString('en-US')+'<small>'+(ar?' ج.م':' EGP')+'</small>';}
 function accTool(name){const n=_nk(name||'');return TOOLS.find(t=>_nk(t.name)===n)||null;}
 function accToolLogo(name){
   const t=accTool(name);
@@ -3756,7 +3756,7 @@ function accountDashboardShell(me,ar){
   const name=me?.username||accountSession.username||'';
   const ini=String(name).trim().charAt(0).toUpperCase()||'?';
   const tab=(v,ic,a,e)=>'<button type="button" class="md-card" data-view="'+v+'" onclick="showDashboardView(\''+v+'\')"><span class="md-ic">'+ic+'</span><b>'+(ar?a:e)+'</b><em class="acp-n" data-n="'+v+'"></em></button>';
-  return '<div class="acp-hero">'
+  return '<div class="acp-dash"><div class="acp-hero">'
     +'<div class="acp-av">'+accountEsc(ini)+'</div>'
     +'<div class="acp-id"><b>'+accountEsc(name)+'</b><small dir="ltr">'+accountEsc(me?.email||'')+'</small></div>'
     +'<div class="acp-bal"><small>'+accountText('الرصيد','Balance')+'</small><b>'+accMoney(me?.balance,ar)+'</b></div>'
@@ -3770,7 +3770,7 @@ function accountDashboardShell(me,ar){
     +'<button type="button" onclick="beginPasswordRecovery()"><span>🔒</span><b>'+accountText('تغيير كلمة المرور','Change password')+'</b><i>›</i></button>'
     +'<a href="'+accountEsc(customerSupportUrl(accountText('مرحبًا، أحتاج مساعدة في حسابي. اسم المستخدم: ','Hello, I need help with my account. Username: ')+accountSession.username))+'" target="_blank" rel="noopener noreferrer"><span>💬</span><b>'+accountText('الدعم عبر واتساب','Support on WhatsApp')+'</b><i>›</i></a>'
     +'<button type="button" class="acp-out" onclick="signOutAccount()"><span>⎋</span><b>'+accountText('تسجيل الخروج','Sign out')+'</b></button>'
-    +'</div>';
+    +'</div></div>';
 }
 function accountFillCounts(){
   const d=window.customerDashboard||{};
@@ -3872,7 +3872,7 @@ function showDashboardView(view){
   if(view==='orders')html=(d.orders||[]).map(o=>customerOrderMarkup(o,ar)).join('')||accEmpty('🧾',accountText('لسه ما عملتش طلبات','No orders yet'));
   else if(view==='subs')html=(d.subs||[]).map(x=>customerSubscriptionMarkup(x,ar)).join('')||accEmpty('🔁',accountText('لا توجد اشتراكات','No subscriptions'));
   else if(view==='codes')html=(d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||accEmpty('🔑',accountText('لا توجد أكواد مرتبطة بحسابك','No codes are linked to this account'));
-  else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(({credit:accountText('إضافة رصيد','Top-up'),debit:accountText('خصم من الإدارة','Deduction'),purchase:accountText('دفع طلب','Order payment'),refund:accountText('رجوع رصيد','Refund')})[x.entry_type]||x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString(ar?'ar-EG':'en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
+  else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(({credit:accountText('إضافة رصيد','Top-up'),debit:accountText('خصم من الإدارة','Deduction'),purchase:accountText('دفع طلب','Order payment'),refund:accountText('رجوع رصيد','Refund')})[x.entry_type]||x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString('en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
   root.innerHTML='<div class="acp-list">'+html+'</div>';
   root.querySelectorAll('.og-logo img').forEach(im=>{const it=im.closest('.acp-item');if(it&&typeof logoHue==='function')logoHue(im.getAttribute('src')).then(h=>{if(h!=null)it.style.setProperty('--tc','hsl('+h+' 85% 58%)');});});
 }
