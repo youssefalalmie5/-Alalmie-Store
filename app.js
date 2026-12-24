@@ -803,6 +803,7 @@ ${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعاي
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
     orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,paid:saved.order.status==='paid'};
+    if(accountSession)accWatch(true);
     if(_bused>0){myBal=null;useBal=false;}
     emailVerifyMode=false;
     renderModal();
@@ -1672,7 +1673,7 @@ function openOffersFromNav(){closeAccount();openOffers();}
 
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
-function openAccountFromNav(){closeStoreSocial();closeOffers();openAccount();}
+function openAccountFromNav(){accDot(false);closeStoreSocial();closeOffers();openAccount();}
 let OFFERS=[],_offersLoaded=false;
 // ---- CHATBOT ----
 const chatMsgs=[];
@@ -3694,9 +3695,7 @@ async function accountToken(){if(!accountSession)return null;const check=await f
 async function accountRest(path,token){const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/'+path,{headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+token}});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error('HTTP '+r.status);return d;}
 function accountDate(v){try{const d=new Date(v);return d.toLocaleString(currentLang==='ar'?'ar-EG-u-nu-latn':'en-US',{day:'numeric',month:'short',...(d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}),hour:'numeric',minute:'2-digit'});}catch{return '';}}
 function accountRows(items,empty){if(!items?.length)return `<p class="account-muted">${empty}</p>`;return items.map(x=>`<div class="account-row"><span>${accountEsc(x.label)}</span><span>${accountEsc(x.value)}</span></div>`).join('');}
-async function loadCustomerDashboard(){
-  const token=await accountToken();
-  if(!token)throw new Error(accountText('انتهت الجلسة. سجّل الدخول مجددًا.','Session expired. Sign in again.'));
+async function accFetch(token){
   // filter by the signed-in customer: the owner's account may read every row (admin), but "my account" shows only its own
   const uid=accountSession.user_id;
   const [profile,orders,subs,logs,ledger,codes]=await Promise.all([
@@ -3707,14 +3706,97 @@ async function loadCustomerDashboard(){
     accountRest('customer_balance_ledger?customer_id=eq.'+encodeURIComponent(uid)+'&select=*&order=created_at.desc&limit=100',token),
     accountRest('customer_access_codes?customer_id=eq.'+encodeURIComponent(uid)+'&select=code,tool,plan,status,created_at,used_at&order=created_at.desc&limit=100',token)
   ]);
-  const me=profile[0]||null;
-  const ar=currentLang==='ar';
-  const content=document.getElementById('accountContent');
-  content.innerHTML=accountDashboardShell(me,ar);
-  window.customerDashboard={profile:me,orders,subs,logs,ledger,codes};
+  return {profile:profile[0]||null,orders,subs,logs,ledger,codes};
+}
+async function loadCustomerDashboard(){
+  const token=await accountToken();
+  if(!token)throw new Error(accountText('انتهت الجلسة. سجّل الدخول مجددًا.','Session expired. Sign in again.'));
+  const d=await accFetch(token);
+  document.getElementById('accountContent').innerHTML=accountDashboardShell(d.profile,currentLang==='ar');
+  window.customerDashboard=d;
   accountFillCounts();
   showDashboardView(window._accView||'orders');
+  accWatch();
 }
+// ---------- the account follows the order by itself ----------
+// While an order is waiting, a one-row question is asked every 20 seconds (a minute otherwise, and never in a hidden page);
+// the rest is read again only when that row changed.
+let _accTimer=null,_accStamp='',_accWaiting=false;
+const accIsOpen=o=>['pending','paid','processing'].includes(o.status);
+function accWatch(justOrdered){
+  const d=window.customerDashboard;
+  if(d){_accStamp=accStamp(d.orders);_accWaiting=d.orders.some(accIsOpen);}
+  if(justOrdered)_accWaiting=true;
+  clearTimeout(_accTimer);
+  if(accountSession)_accTimer=setTimeout(accPoll,_accWaiting?20000:60000);
+}
+const accStamp=L=>(L||[]).reduce((m,o)=>{const s=(o.updated_at||'')+'|'+o.order_id+'|'+o.status;return s>m?s:m;},'');
+async function accPoll(){
+  if(!accountSession)return;
+  const showing=document.getElementById('accountOverlay')?.classList.contains('on');
+  if(document.hidden||(!showing&&!_accWaiting))return accWatch();
+  try{
+    const uid=encodeURIComponent(accountSession.user_id),q='orders?customer_id=eq.'+uid+'&select=order_id,status,updated_at&order=updated_at.desc&limit=1';
+    let token=accountSession.access_token,row;
+    try{row=await accountRest(q,token);}catch(x){token=await accountToken();if(!token)return;row=await accountRest(q,token);}
+    if(accStamp(row)!==_accStamp)accApply(await accFetch(token));
+  }catch(x){}
+  accWatch();
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&accountSession&&window.customerDashboard){clearTimeout(_accTimer);accPoll();}});
+function accApply(d){
+  const old=window.customerDashboard,ar=currentLang==='ar',T=accountText;
+  window.customerDashboard=d;
+  if(old){
+    const was=new Map(old.orders.map(o=>[o.order_id,o]));let msg='';
+    d.orders.forEach(o=>{const w=was.get(o.order_id);if(!w)return;
+      if(o.delivery&&JSON.stringify(o.delivery)!==JSON.stringify(w.delivery||null))msg='🔑 '+T('بيانات التفعيل وصلت في حسابك','Your activation details are in your account');
+      else if(o.status!==w.status&&!msg)msg=({paid:'✅ '+T('الدفع اتأكد','Payment confirmed'),processing:'⚙️ '+T('طلبك بيتنفّذ دلوقتي','Your order is in progress'),completed:'✅ '+T('طلبك خلص','Your order is complete'),cancelled:'✖️ '+T('الطلب اتلغى، السبب في حسابك','Order cancelled, see the reason in your account'),refunded:'↩️ '+T('الطلب اتردّ','Order refunded')})[o.status]||'';});
+    if(msg){toast(msg);if(!document.getElementById('accountOverlay')?.classList.contains('on'))accDot(true);}
+  }
+  if(!document.getElementById('accNav'))return;
+  const open=[...document.querySelectorAll('#dashboardBody .acp-ord.open')].map(x=>x.dataset.oid);
+  const bal=document.querySelector('.acp-bal b');if(bal)bal.innerHTML=accMoney(d.profile?.balance,ar);
+  accountFillCounts();showDashboardView(window._accView||'orders');
+  document.querySelectorAll('#dashboardBody .acp-ord').forEach(x=>{if(open.includes(x.dataset.oid))x.classList.add('open');});
+}
+function accDot(on){const b=document.querySelector('.store-nav-item[data-nav="account"]');if(b)b.classList.toggle('has-news',on);}
+// ---------- order the same thing again ----------
+function accFindPlan(o){const t=accTool(o.tool);if(!t)return {};const w=[o.duration,o.plan].map(_nk).filter(Boolean);return {t,p:getPlansAll(t.name).find(p=>[p.duration_ar,p.duration_en,p.short_ar].some(x=>x&&w.includes(_nk(x))))};}
+function orderAgain(tool,plan,duration){
+  const {t,p}=accFindPlan({tool,plan,duration});
+  if(!t)return toast(accountText('الأداة دي مش متاحة دلوقتي','This tool is not available now'));
+  closeAccount();selectTool(t.id);
+  if(!p)return toast(accountText('المدة دي مش موجودة دلوقتي، اختار مدة تانية','This duration is not available now, choose another one'));
+  selectedPlan=p;activeOffer=planOffer(p);offerViaPlan=!!activeOffer; // the price is today's price
+  confirmPlanStep();
+}
+function accAgainBtn(o,cls,txt){return accTool(o.tool)?'<button type="button" class="'+cls+'" data-t="'+accountEsc(o.tool)+'" data-p="'+accountEsc(o.plan||'')+'" data-d="'+accountEsc(o.duration||'')+'" onclick="event.stopPropagation();orderAgain(this.dataset.t,this.dataset.p,this.dataset.d)">'+txt+'</button>':'';}
+// ---------- subscriptions: every delivered plan with an end, and how long is left ----------
+function accRentals(d){
+  const now=Date.now(),orders=d.orders||[],ids=new Set(orders.map(o=>o.id));
+  const L=orders.filter(o=>o.status==='completed'&&o.expires_at).map(o=>({tool:o.tool,plan:o.plan,duration:o.duration,end:Date.parse(o.expires_at),start:Date.parse(o.delivered_at||o.created_at)}));
+  (d.subs||[]).filter(s=>s.status==='active'&&!ids.has(s.order_id)).forEach(s=>L.push({tool:s.tool,plan:s.plan,end:s.ends_at?Date.parse(s.ends_at):Infinity,start:Date.parse(s.starts_at||s.created_at)}));
+  return L.filter(x=>x.end>now-30*864e5).sort((a,b)=>(a.end>now)!==(b.end>now)?(a.end>now?-1:1):a.end>now?a.end-b.end:b.end-a.end);
+}
+function accLeft(end){
+  const ar=currentLang==='ar',ms=end-Date.now(),m=Math.max(1,Math.round(Math.abs(ms)/6e4)),h=Math.floor(m/60),dy=Math.floor(h/24);
+  if(end===Infinity)return ar?'مدى الحياة':'Lifetime';
+  const n=(v,one,two,few,many)=>v===1?one:v===2?two:v<=10?v+' '+few:v+' '+many;
+  const txt=ar?(dy?n(dy,'يوم','يومين','أيام','يوم')+(dy<3&&h%24?' و'+n(h%24,'ساعة','ساعتين','ساعات','ساعة'):''):h?n(h,'ساعة','ساعتين','ساعات','ساعة')+(h<12&&m%60?' و'+n(m%60,'دقيقة','دقيقتين','دقايق','دقيقة'):''):n(m,'دقيقة','دقيقتين','دقايق','دقيقة'))
+    :(dy?dy+'d'+(dy<3&&h%24?' '+h%24+'h':''):h?h+'h'+(h<12&&m%60?' '+m%60+'m':''):m+'m');
+  return ms>0?(ar?'فاضل '+txt:txt+' left'):(ar?'خلص من '+txt:'Ended '+txt+' ago');
+}
+function accRentalMarkup(x,ar){
+  const live=x.end>Date.now(),part=x.end===Infinity?100:Math.max(0,Math.min(100,(x.end-Date.now())/(x.end-x.start)*100)),soon=live&&part<20;
+  return '<div class="acp-item acp-wrap acp-rent'+(live?soon?' soon':'':' over')+'"><span class="og-logo">'+accToolLogo(x.tool)+'</span>'
+    +'<div class="acp-main"><b>'+accountEsc(x.tool||'—')+'</b><small>'+accountEsc(accPlan(x.tool,x.plan,ar)||'—')+'</small>'
+    +(x.end===Infinity?'':'<small class="acp-meta">'+accountText(live?'بينتهي: ':'انتهى: ',live?'Ends: ':'Ended: ')+accountEsc(accountDate(x.end))+'</small>')+'</div>'
+    +'<div class="acp-side"><b class="acp-left" data-end="'+x.end+'">'+accLeft(x.end)+'</b>'+accStatus(live?'active':'expired',ar)+'</div>'
+    +(live&&x.end!==Infinity?'<div class="acp-bar"><i style="width:'+part.toFixed(1)+'%"></i></div>':'')
+    +(x.end===Infinity?'':accAgainBtn(x,'acp-act',accountText('🔁 جدّد نفس المدة','🔁 Renew the same plan')))+'</div>';
+}
+setInterval(function(){if(!document.hidden)document.querySelectorAll('.acp-left').forEach(b=>{b.textContent=accLeft(Number(b.dataset.end));});},30000);
 function accMoney(v,ar){return Number(v||0).toLocaleString('en-US')+'<small>'+(ar?' ج.م':' EGP')+'</small>';}
 function accTool(name){const n=_nk(name||'');return TOOLS.find(t=>_nk(t.name)===n)||null;}
 function accToolLogo(name){
@@ -3753,8 +3835,9 @@ function accountDashboardShell(me,ar){
 }
 function accountFillCounts(){
   const d=window.customerDashboard||{};
-  const n={orders:(d.orders||[]).length,subs:(d.subs||[]).filter(x=>x.status==='active').length,codes:(d.codes||[]).length,balance:0};
+  const n={orders:(d.orders||[]).length,subs:accRentals(d).filter(x=>x.end>Date.now()).length,codes:(d.codes||[]).length,balance:0};
   document.querySelectorAll('#accNav .acp-n').forEach(e=>{const v=n[e.dataset.n]||0;e.textContent=v>99?'99+':v;e.hidden=!v;});
+  const cb=document.querySelector('#accNav [data-view="codes"]');if(cb)cb.hidden=!n.codes; // nobody has codes yet: no empty tab
 }
 function accEmpty(ic,txt){return '<div class="acp-empty"><span>'+ic+'</span><p>'+txt+'</p></div>';}
 function customerSupportUrl(message){return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message);}
@@ -3778,12 +3861,14 @@ async function copyCustomerCode(button){
 }
 function customerOrderMarkup(order,ar){
   const id=order.order_id||order.id||'—';
-  return '<div class="acp-item acp-ord" onclick="accToggleOrder(this,event)">'
+  const again=!accIsOpen(order);
+  return '<div class="acp-item acp-ord" data-oid="'+accountEsc(id)+'" onclick="accToggleOrder(this,event)">'
     +'<span class="og-logo">'+accToolLogo(order.tool)+'</span>'
     +'<div class="acp-main"><b>'+accountEsc(order.tool||'—')+'</b>'
     +'<small>'+accountEsc(accPlan(order.tool,order.plan,ar))+(order.payment_method?' · '+accountEsc(order.payment_method):'')+'</small>'
     +'<small class="acp-meta"><bdi dir="ltr">'+accountEsc(id)+'</bdi> · '+accountDate(order.created_at)+'</small></div>'
     +'<div class="acp-side"><b>'+accMoney(order.price,ar)+'</b>'+accStatus(order.status,ar)+'</div>'
+    +(again?accAgainBtn(order,'acp-again',accountText('🔁 اطلب تاني','🔁 Order again')):'')
     +'<i class="acp-chev" aria-hidden="true">⌄</i>'
     +customerOrderDetails(order,ar,id)
     +'</div>';
@@ -3812,25 +3897,13 @@ function customerOrderDetails(order,ar,id){
   return '<div class="acp-more">'+track
     +row(T('رقم الطلب','Order no.'),id,true)
     +'<div class="ord-row"><span>'+T('التاريخ','Date')+'</span><b>'+accountDate(order.created_at)+'</b></div>'
-    +dlv+'</div>';
+    +dlv+(accIsOpen(order)?'':accAgainBtn(order,'acp-act acp-again2',accountText('🔁 اطلب تاني','🔁 Order again')))+'</div>';
 }
 function accToggleOrder(el,e){if(e&&e.target.closest&&e.target.closest('.acp-more'))return;el.classList.toggle('open');}
 function accCopyBtn(btn,e){
   if(e)e.stopPropagation();
   const v=btn.dataset.copy||'';const done=()=>{btn.classList.add('ok');btn.textContent=currentLang==='ar'?'اتنسخ ✓':'Copied ✓';setTimeout(()=>{btn.classList.remove('ok');btn.textContent=currentLang==='ar'?'نسخ':'Copy';},1500);};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));else fallbackCopy(v,done);
-}
-function customerSubscriptionMarkup(subscription,ar){
-  const expiry=subscription.ends_at?accountDate(subscription.ends_at):accountText('غير محدد','Not set');
-  const message=accountText('مرحبًا، أريد طلب تجديد اشتراكي. اسم المستخدم: ','Hello, I would like to renew my subscription. Username: ')+accountSession.username+' · '+(subscription.tool||'')+' · '+(subscription.plan||'')+' · '+accountText('ينتهي: ','Expires: ')+expiry;
-  return '<div class="acp-item acp-wrap">'
-    +'<span class="og-logo">'+accToolLogo(subscription.tool)+'</span>'
-    +'<div class="acp-main"><b>'+accountEsc(subscription.tool||'—')+'</b>'
-    +'<small>'+accountEsc(accPlan(subscription.tool,subscription.plan,ar)||'—')+'</small>'
-    +'<small class="acp-meta">'+accountText('ينتهي: ','Expires: ')+accountEsc(expiry)+'</small></div>'
-    +'<div class="acp-side">'+accStatus(subscription.status,ar)+'</div>'
-    +'<a class="acp-act" href="'+accountEsc(customerSupportUrl(message))+'" target="_blank" rel="noopener noreferrer">'+accountText('🔁 طلب تجديد عبر واتساب','🔁 Renew on WhatsApp')+'</a>'
-    +'</div>';
 }
 function customerCodeMarkup(code,ar){
   return '<div class="acp-item acp-wrap">'
@@ -3843,13 +3916,14 @@ function customerCodeMarkup(code,ar){
 }
 function showDashboardView(view){
   if(!['orders','subs','codes','balance'].includes(view))view='orders';
+  if(view==='codes'&&!(window.customerDashboard?.codes||[]).length)view='orders';
   window._accView=view;
   document.querySelectorAll('#accNav button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   const root=document.getElementById('dashboardBody');if(!root)return;
   const d=window.customerDashboard||{},ar=currentLang==='ar';
   let html='';
   if(view==='orders')html=(d.orders||[]).map(o=>customerOrderMarkup(o,ar)).join('')||accEmpty('🧾',accountText('لسه ما عملتش طلبات','No orders yet'));
-  else if(view==='subs')html=(d.subs||[]).map(x=>customerSubscriptionMarkup(x,ar)).join('')||accEmpty('🔁',accountText('لا توجد اشتراكات','No subscriptions'));
+  else if(view==='subs')html=accRentals(d).map(x=>accRentalMarkup(x,ar)).join('')||accEmpty('🔁',accountText('أول ما طلبك يتسلّم هتشوف هنا فاضلك قد إيه','Once an order is delivered you will see here how long is left'));
   else if(view==='codes')html=(d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||accEmpty('🔑',accountText('لا توجد أكواد مرتبطة بحسابك','No codes are linked to this account'));
   else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(({credit:accountText('إضافة رصيد','Top-up'),debit:accountText('خصم من الإدارة','Deduction'),purchase:accountText('دفع طلب','Order payment'),refund:accountText('رجوع رصيد','Refund')})[x.entry_type]||x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString('en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
   root.innerHTML='<div class="acp-list">'+html+'</div>';
