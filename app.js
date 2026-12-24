@@ -3816,7 +3816,7 @@ function customerOrderDetails(order,ar,id){
   const st=order.status,closed=st==='cancelled'||st==='refunded';
   const idx=st==='completed'?steps.length:Math.max(0,steps.findIndex(s=>s[0]===st)); // completed: every step done
   const track=closed
-    ?'<div class="ord-closed">'+(st==='refunded'?T('↩️ الطلب ده اتردّ','↩️ This order was refunded'):T('✖️ الطلب ده اتلغى','✖️ This order was cancelled'))+'</div>'
+    ?'<div class="ord-closed">'+(st==='refunded'?T('↩️ الطلب ده اتردّ','↩️ This order was refunded'):T('✖️ الطلب ده اتلغى','✖️ This order was cancelled'))+(order.close_reason?'<br><small>'+T('السبب: ','Reason: ')+accountEsc(order.close_reason)+'</small>':'')+'</div>'
     :'<div class="ord-steps">'+steps.map((s,i)=>'<div class="os'+(i<idx?' done':i===idx?' now':'')+'"><i>'+(i<idx?'✓':i+1)+'</i><span>'+s[1]+'</span></div>').join('')+'</div>';
   const copyBtn=v=>'<button type="button" class="acp-copy" data-copy="'+accountEsc(v)+'" onclick="accCopyBtn(this,event)">'+T('نسخ','Copy')+'</button>';
   const row=(label,v,ltr)=>'<div class="ord-row"><span>'+label+'</span><b'+(ltr?' dir="ltr"':'')+'>'+accountEsc(v)+'</b>'+copyBtn(v)+'</div>';
