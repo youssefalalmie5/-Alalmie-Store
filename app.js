@@ -85,13 +85,14 @@ async function applyDiscount(){
   if(!code){toast(ar?'اكتب كود الخصم':'Enter discount code');return;}
   discountChecking=true;renderModal();
   try{
-    const r=await fetch(SB_URL+'/rest/v1/discount_codes?code=eq.'+encodeURIComponent(code)+'&active=eq.true&select=id,code,discount_amount,max_uses,used_count,expires_at',{headers:{'apikey':SB_KEY}});
-    const data=await r.json();
-    if(!data.length){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود مش صحيح أو منتهي':'Invalid or expired code');return;}
-    const dc=data[0];
-    if(dc.expires_at&&new Date(dc.expires_at)<new Date()){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود منتهي':'Code expired');return;}
-    if(dc.max_uses!=null&&dc.used_count>=dc.max_uses){discountValid=false;discountAmount=0;discountChecking=false;renderModal();toast(ar?'الكود استُخدم الحد الأقصى':'Code usage limit reached');return;}
-    discountAmount=Number(dc.discount_amount)||0;
+    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/check_discount',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});
+    if(!r.ok)throw new Error('check '+r.status);
+    const dc=await r.json();
+    if(!dc||!dc.ok){
+      discountValid=false;discountAmount=0;discountChecking=false;renderModal();
+      toast(dc&&dc.reason==='expired'?(ar?'الكود منتهي':'Code expired'):dc&&dc.reason==='used'?(ar?'الكود استُخدم الحد الأقصى':'Code usage limit reached'):(ar?'الكود مش صحيح أو منتهي':'Invalid or expired code'));return;
+    }
+    discountAmount=Number(dc.amount)||0;
     discountValid=true;discountChecking=false;renderModal();
     toast(ar?'تم تطبيق الخصم ✓':'Discount applied ✓');
   }catch(e){discountChecking=false;renderModal();toast(ar?'مشكلة في التحقق من الكود':'Error checking code');}
@@ -167,13 +168,20 @@ function hasHourPlan(name){
   return getPlansAll(name).some(p=>HOUR_RE.test((p.duration_ar||'')+' '+(p.duration_en||'')));
 }
 
+function _toolMatches(t,q,nq){
+  if(t.name.toLowerCase().includes(q))return true;
+  if(nq.length<2)return false;
+  if(_botNorm(t.name).includes(nq)||(BOT_TOOL_AR[t.id]||[]).some(a=>_botNorm(a).includes(nq))||_botToolPos(nq,t)>=0)return true;
+  if(nq.length<3||/^\d+$/.test(nq))return false;
+  return getPlansAllRaw(t.name).some(p=>_botNorm([p.duration_ar,p.duration_en,p.short_ar,p.short_en,p.note_ar].filter(Boolean).join(' ')).includes(nq));
+}
 function getFiltered(){
-  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const q=document.getElementById('searchInput').value.trim().toLowerCase(),nq=q?_botNorm(q):'';
   return TOOLS.filter(t=>{
     if(activeCat==='unlock'){
       if(!hasHourPlan(t.name))return false;
     }else if(activeCat!=='all'&&t.cat!==activeCat)return false;
-    if(q&&!t.name.toLowerCase().includes(q))return false;
+    if(q&&!_toolMatches(t,q,nq))return false;
     return true;
   });
 }
@@ -637,9 +645,16 @@ function sbHeaders(){
   return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
 }
 
+function latinDigits(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}
+function egPhone(v){
+  const d=latinDigits(v).replace(/[^\d]/g,'').replace(/^0020|^20(?=1\d{9}$)/,'');
+  return /^1\d{9}$/.test(d)?'0'+d:d;
+}
+// what is saved with the order: a wallet number in one form, anything else as typed
+function cleanSender(){return selectedPay&&selectedPay.id==='vodafone_cash'?egPhone(senderVal):latinDigits(senderVal).trim();}
 function validSender(){
-  const v=senderVal.trim().replace(/[\s-]/g,'');
-  if(selectedPay.id==='vodafone_cash')return /^01[0-9]{9}$/.test(v);
+  const v=cleanSender();
+  if(selectedPay.id==='vodafone_cash')return /^01[0125][0-9]{8}$/.test(v);
   return v.length>=3;
 }
 
@@ -657,10 +672,11 @@ async function onProofPick(inp){
   if(f.size>5*1024*1024)return toast(ar?'الصورة لازم تكون أقل من 5 ميجا':'Image must be under 5 MB');
   try{const bmp=await createImageBitmap(f);bmp.close();}
   catch(e){inp.value='';return toast(ar?'الملف ده مش صورة صالحة':'This file is not a valid image');}
-  try{const dig=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());proofHash=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-  catch(e){proofHash='';}
+  let hash='';
+  try{const dig=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());hash=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+  catch(e){}
   clearProof();
-  proofFile=f;proofUrl=URL.createObjectURL(f);
+  proofHash=hash;proofFile=f;proofUrl=URL.createObjectURL(f);
   const img=document.getElementById('proofImg'),box=document.getElementById('proofPrev');
   if(img)img.src=proofUrl;
   if(box)box.classList.add('on');
@@ -786,7 +802,7 @@ async function saveOrderAfterOtp(){
   orderEmail=otpEmail.trim().toLowerCase();
   try{
     const _full=balFull();
-    let proof='';if(proofFile&&!_full){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast('الصورة ما اترفعتش، ابعتها في الشات');}}
+    let proof='';if(proofFile&&!_full){try{proof=await uploadProof(proofFile);}catch(e){console.error('proof upload failed',e);toast(ar?'الصورة ما اترفعتش، ابعتها في الشات':'The picture did not upload, please send it in the chat');}}
     const saved=await saveStoreOrder(proof);
     const _bused=Number(saved.order.balance_used||0);
     // discount use is counted by the server (storefront-api) when the order is saved
@@ -800,7 +816,7 @@ _______________
 ⏱️ *المدة:* ${selectedPlan.duration_ar||selectedPlan.duration_en}
 💰 *السعر:* ${_oprice} ج.م${_ousd!=null?' | '+_ousd+' دولار':''}${activeOffer?' (عرض)':''}
 💳 *الدفع:* ${_full?'رصيد الحساب':selectedPay.name}
-${_full?'':'🔁 *المحوّل منه:* '+senderVal.trim()+'\n'}${_bused>0?'💰 *من الرصيد:* '+fmtEgp(_bused)+' ج.م'+(_full?'':' — *الباقي:* '+fmtEgp(Math.max(0,Number(saved.order.price||0)-_bused))+' ج.م')+'\n':''}${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
+${_full?'':'🔁 *المحوّل منه:* '+cleanSender()+'\n'}${_bused>0?'💰 *من الرصيد:* '+fmtEgp(_bused)+' ج.م'+(_full?'':' — *الباقي:* '+fmtEgp(Math.max(0,Number(saved.order.price||0)-_bused))+' ج.م')+'\n':''}${otpEmail.trim()?'📧 *الإيميل:* '+otpEmail.trim().toLowerCase()+'\n':''}${accountSession?.username?'👤 *الحساب:* '+accountSession.username+'\n':''}${toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':''}${toolAccountType==='renew'&&toolAccountUsername?'👤 *يوزر الأداة:* '+toolAccountUsername.trim()+'\n':''}${toolAccountType==='renew'&&toolAccountEmail?'📩 *إيميل الأداة:* '+toolAccountEmail.trim()+'\n':''}${discountValid&&discountAmount>0?'🎟️ *كود خصم:* '+discountCode+' (-'+fmtEgp(discountAmount)+' ج.م)\n💰 *الإجمالي بعد الخصم:* '+fmtEgp(getDiscountedPrice())+' ج.م\n':''}${proof?'🧾 *صورة التحويل:*\n'+proof+'\n':''}_______________
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
@@ -822,9 +838,9 @@ ${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعاي
 
 async function continueOrder(){
   const _full=balFull();
-  if(!selectedTool||!selectedPlan||!selectedPay)return toast('اختار كل الخيارات الأول');
+  if(!selectedTool||!selectedPlan||!selectedPay)return toast(accountText('اختار كل الخيارات الأول','Choose all the options first'));
   if(!_full&&selectedPay.id==='balance')return toast(currentLang==='ar'?'رصيدك مبقاش مكفي، ارجع واختار طريقة دفع للباقي':'Balance is not enough; choose a payment method for the rest');
-  if(!_full&&!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?'اكتب رقم تليفون صحيح (11 رقم)':'اكتب اسم اليوزر نيم الصحيح');}
+  if(!_full&&!validSender()){shakeField();return toast(selectedPay.id==='vodafone_cash'?accountText('اكتب رقم المحفظة اللي حولت منه (11 رقم يبدأ بـ 01)','Enter the wallet number you sent from (11 digits, starts with 01)'):accountText('اكتب اسم اليوزر نيم الصحيح','Enter the correct username'));}
   if(sending)return;
   // signed-in customers are already verified by their login: no email code, save the order directly
   if(accountSession){otpEmail=accountSession.email||'';emailVerifyMode=false;toast(currentLang==='ar'?'⏳ جاري تسجيل الطلب...':'⏳ Saving your order...');return saveOrderAfterOtp();}
@@ -1277,31 +1293,6 @@ document.addEventListener('click',function(e){
   Promise.resolve().then(function(){return fn();}).catch(function(err){console.warn(err);}).then(function(){setTimeout(done,400);});
 },true);
 async function completeOrder(){return continueOrder();}
-async function legacyCompleteOrder(){
-  const dur=selectedPlan?(currentLang==='ar'?selectedPlan.duration_ar:selectedPlan.duration_en):document.getElementById('durInput').value.trim();
-  const price=selectedPlan&&selectedPlan.price!=null?priceLabel(selectedPlan):'غير محدد';
-  if(!selectedTool||!dur||!selectedPay)return toast('اختار كل الخيارات الأول');
-  if(!senderVal.trim())return toast('اكتب الرقم أو اليوزر اللي حولت منه');
-  try{
-  const saved=await saveStoreOrder();
-  const msg=`* طلب جديد — العالمي Store*
-_______________
-🧾 *رقم الطلب:* ${saved.order.order_id}
-🛠️ *الأداة:* ${selectedTool.name}
-⏱️ *المدة:* ${dur}
-💰 *السعر:* ${price}
-💳 *الدفع:* ${selectedPay.name}
-🔁 *المحوّل منه:* ${senderVal.trim()}
-_______________
-📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
-⏰ *الوقت:* ${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
-
-✅ *أنا عايز أطلب الأداة دي*`;
-  const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
-  goExternal(link);
-  }catch(e){toast(e.message||'حصلت مشكلة في تسجيل الطلب');}
-}
-
 // show skeleton cards while catalog loads
 (function(){
   if(TOOLS.length)return;
@@ -1441,7 +1432,10 @@ function applyLang(){
   const navLabels={social:currentLang==='ar'?'التواصل':'Social',offers:currentLang==='ar'?'العروض':'Offers',contact:currentLang==='ar'?'تواصل':'Contact',history:currentLang==='ar'?'السجل':'History',help:currentLang==='ar'?'مساعدة':'Help',tools:currentLang==='ar'?'الأدوات':'Tools',account:currentLang==='ar'?'حسابي':'Account'};
   d.querySelectorAll('.store-bottom-nav [data-nav-label]').forEach(el=>{el.textContent=navLabels[el.dataset.navLabel]||el.textContent;el.closest('.store-nav-item')?.setAttribute('aria-label',navLabels[el.dataset.navLabel]||el.textContent);});
   const contactNav=d.querySelector('.store-nav-contact');if(contactNav)contactNav.setAttribute('aria-label',currentLang==='ar'?'تواصل معنا على واتساب':'Contact us on WhatsApp');
-  d.querySelectorAll('.store-bottom-nav [data-social-label]').forEach(el=>{el.textContent=el.dataset.socialLabel==='group'?(currentLang==='ar'?'مجموعة المتجر':'Store group'):(currentLang==='ar'?'فيسبوك':'Facebook');});
+  d.querySelectorAll('.store-bottom-nav [data-social-label]').forEach(el=>{const L={group:['مجموعة المتجر','Store group'],facebook:['فيسبوك','Facebook'],share:['ادعي أصحابك','Invite friends']}[el.dataset.socialLabel];if(!L)return;const s=el.querySelector('svg');el.textContent=currentLang==='ar'?L[0]:L[1];if(s)el.prepend(s);});
+  d.querySelectorAll('[data-fab-label]').forEach(el=>{const L={contact:['تواصل معنا','Contact us'],group:['جروب الواتساب','WhatsApp group'],facebook:['فيسبوك','Facebook'],share:['ادعي أصحابك','Invite friends']}[el.dataset.fabLabel];if(L)el.textContent=currentLang==='ar'?L[0]:L[1];});
+  d.title=currentLang==='ar'?'العالمي Store — أدوات السوفت وير':'Alalmie Store — software tools';
+  const _sm=d.getElementById('swUpdateMsg'),_sb=d.getElementById('swUpdateBtn');if(_sm)_sm.textContent=currentLang==='ar'?'تحديث جديد متاح':'New update available';if(_sb)_sb.textContent=currentLang==='ar'?'تحديث':'Update';
   const bottomNav=d.querySelector('.store-bottom-nav');if(bottomNav)bottomNav.setAttribute('aria-label',currentLang==='ar'?'التنقل الرئيسي':'Main navigation');
   
   // Steps
@@ -1685,7 +1679,7 @@ async function saveStoreOrder(proofUrl=''){
   const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
   const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
   const _bf=balFull(),_bu=balUse()>0;
-  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.id||null,offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':senderVal.trim(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
+  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.id||null,offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':cleanSender(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:toolAccountUsername.trim()||null,tool_account_email:toolAccountEmail.trim()||null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1965,14 +1959,14 @@ function _botCard(txt,btns){return '<div class="bot-fb"><p>'+_botLinkify(account
 function _botToolPrice(norm,idx){
   var ar=(botLang||currentLang)==='ar';
   if(idx==null){var f=_botToolsIn(_botNorm(norm));if(!f.length)return null;idx=f[0];}
-  var t=TOOLS[idx],plans=getPlansAllRaw(t.name);
+  var t=TOOLS[idx],plans=getPlansAll(t.name);
   if(!plans.length)return{html:_botCard(ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.',_botWaBtn(ar))};
   var want=_botDurH(norm),hit=want?plans.filter(function(p){return _botPlanH(p)===want;}):[];
   var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
   if(hit.length)txt=(ar?'✅ اللي سألت عليه:\n':'✅ What you asked for:\n')+hit.map(function(p){return _botPlanLine(p,ar);}).join('\n')+'\n\n'+(ar?'كل مدد '+t.name+':\n':'All '+t.name+' plans:\n');
   else if(want)txt=(ar?'المدة دي مش متاحة لـ '+t.name+'، دي المدد المتاحة 👇\n':'That duration isn\'t available for '+t.name+'. Available plans 👇\n');
   txt+=plans.map(function(p){return _botPlanLine(p,ar);}).join('\n');
-  if(t.id==='unlocktool')txt+='\n\n'+(ar?'ℹ️ لمدة يوم أو أكتر هيسألك: حساب جديد ولا تجديد.':'ℹ️ For a day or longer you\'ll be asked: new account or renewal.');
+  if(t.id==='unlocktool')txt+='\n\n'+(ar?'ℹ️ في الاشتراكات من شهر وأكتر هيسألك: حساب جديد ولا تجديد.':'ℹ️ For a month or longer you\'ll be asked: new account or renewal.');
   return{html:_botCard(txt,_botOrderBtn(t,ar)),qr_ar:['إزاي أطلب؟','طرق الدفع','🔍 بدور على أداة لجهازي'],qr_en:['How to order?','Payment methods','🔍 Find a tool for my phone']};
 }
 function _botCatName(k,ar){var c=CATS.find(function(x){return x.id===k;});return c?(ar?c.name:(c.name_en||c.name)):k;}
@@ -2208,6 +2202,7 @@ function botSend(e){
   _chatRender();
   var body=document.getElementById('chatBody');
   var typ=document.createElement('div');typ.className='chat-typing chat-msg-bot';typ.id='chatTyping';typ.innerHTML='<span></span><span></span><span></span>';body.appendChild(typ);body.scrollTop=body.scrollHeight;
+  if(!botLang&&!/^\s*(عربي|عربى|english|انجليزي|انجلش|eng)\b/i.test(text.replace(/[^\w\u0600-\u06FF\s]/g,''))&&text.replace(/[^\w\u0600-\u06FF\s]/g,'').trim().length>=2){botLang=/[\u0621-\u064A]/.test(text)?'ar':'en';_updateBotUI();}
   setTimeout(function(){
     var el=document.getElementById('chatTyping');if(el)el.remove();
     var result;
@@ -2338,7 +2333,7 @@ function _botPickPay(idx){
   return{text:ar?'حوّل على البيانات دي 👇\n\n'+info+'\n\n✅ وبعد التحويل اكتبلي اسم اليوزر نيم أو الرقم اللي حولت منه 💳':'Transfer to these details 👇\n\n'+info+'\n\n✅ After transfer, type the username or number you sent from 💳',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
 }
 function _botSetSender(val){
-  if(botOrder.pay.id==='vodafone_cash'){var clean=val.replace(/[\s\-\+]/g,'');if(clean.indexOf('20')===0&&clean.length===12)clean=clean.slice(1);if(clean.indexOf('20')===0&&clean.length===12)clean='0'+clean.slice(2);if(!/^01[0-9]{9}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}val=clean;}
+  if(botOrder.pay.id==='vodafone_cash'){var clean=egPhone(val);if(!/^01[0125][0-9]{8}$/.test(clean)){var ar=(botLang||currentLang)==='ar';return{text:ar?'الرقم مش صح 😅 لازم يكون 11 رقم ويبدأ بـ 01\nجرب تاني:':'Invalid number 😅 Must be 11 digits starting with 01\nTry again:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}val=clean;}
   if(val.trim().length<3){var ar=(botLang||currentLang)==='ar';return{text:ar?'البيانات قصيرة أوي، اكتب الرقم أو اليوزر الصح:':'Too short, type the correct number or username:',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};}
   botOrder.sender=val.trim();botOrder.step='email';
   var ar=(botLang||currentLang)==='ar';
