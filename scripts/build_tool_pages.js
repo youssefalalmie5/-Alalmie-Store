@@ -2,7 +2,7 @@
 // Prices are written into the page and refreshed from the catalog when someone opens it.
 // Run after adding or renaming a tool:  node scripts/build_tool_pages.js
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 't'), SITE = 'https://youssefalalmie5.github.io', BASE = '/-Alalmie-Store/';
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 't'), SITE = 'https://alalmiestore.bbroot.com', BASE = '/';
 const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 const URL_ = app.match(/const SB_URL='([^']+)'/)[1], KEY = app.match(/const SB_KEY='([^']+)'/)[1];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +14,7 @@ const CSS = `@font-face{font-family:Cairo;src:url(${BASE}fonts/cairo-arabic.woff
 *{box-sizing:border-box;margin:0}body{font-family:Cairo,'Segoe UI',Tahoma,sans-serif;background:#0a0a0f;color:#f0f0f5;line-height:1.7;font-size:16px}a{color:#b79bff}main{max-width:720px;margin:0 auto;padding:20px 16px 60px}header{max-width:720px;margin:0 auto;padding:16px;display:flex;align-items:center;gap:10px;font-weight:800}header a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px}header img{width:36px;height:36px;border-radius:10px}
 .hero{display:flex;align-items:center;gap:16px;margin:12px 0 18px}.hero img{width:84px;height:84px;object-fit:contain;border-radius:18px}h1{font-size:26px;line-height:1.35}h2{font-size:19px;margin:28px 0 10px}p{color:#b4b4c6}table{width:100%;border-collapse:collapse;background:#14141d;border:1px solid #292938;border-radius:14px;overflow:hidden}td,th{padding:12px 14px;text-align:right;border-top:1px solid #292938}thead th{border-top:0;color:#9a9ab0;font-size:14px;font-weight:600}td:nth-child(n+2),th:nth-child(n+2){text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 .go{display:block;text-align:center;background:#7c4dff;color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:14px;margin:18px 0}ol{padding-inline-start:22px;color:#b4b4c6}.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:0;list-style:none}.all a{display:flex;align-items:center;gap:10px;background:#14141d;border:1px solid #292938;border-radius:14px;padding:10px 12px;color:inherit;text-decoration:none}.all img{width:40px;height:40px;object-fit:contain}.all small{display:block;color:#9a9ab0}.off{background:#2a1a1a;color:#ffb4b0;padding:10px 14px;border-radius:12px}`;
-// links and files inside a page are relative, so it works on github.io/-Alalmie-Store/ and at the root of a custom domain
+// links and files inside a page are relative, so it works at any address
 const rel = (html, up) => html.split('="' + BASE).join('="' + up).split('url(' + BASE).join('url(' + up);
 const page = (title, desc, url, img, body, ld) => `<!DOCTYPE html>
 <html lang="ar" dir="rtl">

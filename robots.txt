@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://youssefalalmie5.github.io/-Alalmie-Store/sitemap.xml
+Sitemap: https://alalmiestore.bbroot.com/sitemap.xml
