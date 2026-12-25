@@ -2,7 +2,7 @@
 // Prices are written into the page and refreshed from the catalog when someone opens it.
 // Run after adding or renaming a tool:  node scripts/build_tool_pages.js
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 't'), SITE = 'https://alalmiestore.bbroot.com', BASE = '/';
+const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 't'), SITE = 'https://youssefalalmie5.github.io', BASE = '/-Alalmie-Store/';
 const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 const URL_ = app.match(/const SB_URL='([^']+)'/)[1], KEY = app.match(/const SB_KEY='([^']+)'/)[1];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
