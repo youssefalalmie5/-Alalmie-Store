@@ -19,6 +19,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="logo">العالمي Store</div>
 <div class="code">404</div>
 <div class="msg">الصفحة مش موجودة</div>
-<a class="home-btn" href="/-Alalmie-Store/">&#8592; الرجوع للمتجر</a>
+<a class="home-btn" id="home" href="/">&#8592; الرجوع للمتجر</a>
+<script>if(location.pathname.indexOf('/-Alalmie-Store/')===0)document.getElementById('home').href='/-Alalmie-Store/';</script>
 </body>
 </html>

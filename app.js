@@ -4001,7 +4001,7 @@ window.addEventListener('online',function(){
 
 // === SHARE / INVITE FRIENDS ===
 function shareSite(){
-  const url='https://youssefalalmie5.github.io/-Alalmie-Store/';
+  const url=new URL('./',location.href).href;
   const title=currentLang==='ar'?'العالمي Store — أدوات السوفت وير':'Alalmie Store — Software Tools';
   const text=currentLang==='ar'?'جرب متجر العالمي — أدوات سوفت وير وتفعيل فوري بأسعار مميزة':'Check out Alalmie Store — software tools with instant activation at great prices';
   if(navigator.share){
