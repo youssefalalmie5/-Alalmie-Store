@@ -1740,15 +1740,17 @@ body{font-family:'Cairo',-apple-system,'Segoe UI',Roboto,sans-serif;background-c
 button,input,textarea,select{font-family:inherit}
 
 /* background: purple glow top, cyan glow bottom, running grid floor */
-body::before,body::after{content:'';position:fixed;pointer-events:none;z-index:-1}
+body::before,.nx-floor{content:'';position:fixed;pointer-events:none;z-index:-1}
 body::before{inset:0;background:radial-gradient(60% 40% at 80% 0%,rgba(168,85,247,.35),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(34,211,238,.22),transparent 70%)}
-body::after{left:-50%;right:-50%;bottom:-10%;height:60vh;
+/* the floor's lines sit on a layer of their own that only slides: moving background-position made the phone paint the whole floor again 60 times a second */
+.nx-floor{left:-50%;right:-50%;bottom:-10%;height:60vh;overflow:hidden;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+.nx-floor i{position:absolute;left:0;right:0;top:-56px;bottom:0;
   background-image:linear-gradient(rgba(168,85,247,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.35) 1px,transparent 1px);
-  background-size:56px 56px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
-  -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:nxGrid 6s linear infinite}
-@keyframes nxGrid{to{background-position:0 56px}}
+  background-size:56px 56px;animation:nxGrid 6s linear infinite}
+@keyframes nxGrid{to{transform:translateY(56px)}}
 :root[data-theme="light"] body::before{background:radial-gradient(60% 40% at 80% 0%,rgba(168,85,247,.2),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(8,145,178,.14),transparent 70%)}
-:root[data-theme="light"] body::after{opacity:.5}
+:root[data-theme="light"] .nx-floor{opacity:.5}
 
 .container{max-width:1080px;padding:6px 16px 16px}
 
@@ -1787,29 +1789,28 @@ body::after{left:-50%;right:-50%;bottom:-10%;height:60vh;
 
 /* ---------- mode switch + search ---------- */
 .md-cards{max-width:520px;margin:0 auto;padding:5px;gap:0;border-radius:18px;background:var(--nx-glass);border:1px solid var(--nx-stroke);
-  -webkit-backdrop-filter:var(--nx-blur);backdrop-filter:var(--nx-blur);box-shadow:var(--nx-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+  box-shadow:var(--nx-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
 .md-card{padding:11px;border-radius:13px;color:var(--nx-muted);font-size:14px}
 .md-card b{font-size:14px;font-weight:600}
 .md-card.on{color:#fff;background:var(--nx-grad);box-shadow:0 0 22px -4px #a855f7,0 0 30px -8px #22d3ee}
 .stick-bar{position:relative;top:auto;z-index:auto;max-width:520px;margin:12px auto 0;padding:0;background:none!important}
 .stick-bar::before,.stick-bar::after{content:none!important}
 .sd-search{height:54px;padding:0 16px;gap:10px;border-radius:18px;background:var(--nx-glass);border:1px solid var(--nx-stroke);
-  -webkit-backdrop-filter:var(--nx-blur);backdrop-filter:var(--nx-blur);box-shadow:var(--nx-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+  box-shadow:var(--nx-shadow),inset 0 1px 0 rgba(255,255,255,.08)}
 .sd-search:focus-within{border-color:var(--nx-stroke-hi);box-shadow:0 0 0 1px var(--nx-neon),0 0 26px -6px var(--nx-neon)}
 .sd-search-ic{stroke:var(--nx-brand)}
 .sd-search-input{font-size:15px;color:var(--nx-text)}
 .sd-search-input::placeholder{color:var(--nx-muted)}
 
 /* ---------- offers banner ---------- */
-@property --nx-oa{syntax:'<angle>';initial-value:0deg;inherits:false}
 .offers-banner{position:relative;isolation:isolate;max-width:720px;margin:14px auto 0;border-radius:18px;overflow:hidden;border:0!important;
   background:rgba(14,8,20,.85);box-shadow:0 0 30px -10px rgba(249,115,22,.55)}
-.offers-banner:empty{display:none!important}
-.offers-banner::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:-1;pointer-events:none;
-  background:conic-gradient(from var(--nx-oa),#ef4444,#f97316,#fbbf24,transparent 40%,transparent 60%,#a855f7,#ef4444);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nxOa 5s linear infinite}
+.offers-banner:empty:not([style*="min-height"]){display:none!important}
+.of-ring{position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:-1;pointer-events:none;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.of-ring i{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;animation:nxRot 5s linear infinite;
+  background:conic-gradient(#ef4444,#f97316,#fbbf24,transparent 40%,transparent 60%,#a855f7,#ef4444)}
 .offers-banner::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(70% 120% at 100% 0%,rgba(249,115,22,.18),transparent 60%)}
-@keyframes nxOa{to{--nx-oa:360deg}}
 .of-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
 .of-fire{font-size:22px;line-height:1;animation:nxFire 1.6s ease-in-out infinite}
 @keyframes nxFire{50%{transform:scale(1.15) rotate(-6deg)}}
@@ -1878,7 +1879,12 @@ html[dir="ltr"] .of-rail.loop .of-track{animation-name:nxOfRunL}
   animation:nxRise .48s var(--nx-ease) both;transition:transform .22s var(--nx-ease),box-shadow .22s}
 .tool-card:nth-child(2){animation-delay:35ms}.tool-card:nth-child(3){animation-delay:70ms}.tool-card:nth-child(4){animation-delay:105ms}.tool-card:nth-child(5){animation-delay:140ms}
 .tool-card:nth-child(6){animation-delay:175ms}.tool-card:nth-child(7){animation-delay:210ms}.tool-card:nth-child(8){animation-delay:245ms}.tool-card:nth-child(9){animation-delay:280ms}
+.tool-card:nth-child(n+13){animation:none} /* cards below the first screen are simply there */
 .tool-card:nth-child(n+10){animation-delay:315ms}
+/* cards far from the screen are not laid out or painted until they come near */
+.tools-grid .tool-card:nth-child(n+13){content-visibility:auto;contain-intrinsic-size:auto 170px}
+@media(min-width:768px){.tools-grid .tool-card:nth-child(n+13){contain-intrinsic-size:auto 210px}}
+.skel-card{min-height:170px}
 @keyframes nxRise{from{opacity:0;transform:translateY(14px)}}
 .tool-card::before{content:'';position:absolute;left:-40%;right:-40%;top:-40%;width:auto;height:120%;margin:0;border-radius:0;z-index:-1;pointer-events:none;
   background:radial-gradient(circle at 50% 30%,var(--tc) 0,transparent 55%);opacity:.28;transition:opacity .22s}
@@ -2019,7 +2025,7 @@ html[dir="ltr"] .nx-line i{transform-origin:left}
 @media (pointer:coarse){input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,select{font-size:16px!important}}
 
 @media (prefers-reduced-motion:reduce){
-  body::after,.offers-banner::before,.of-fire,.nx-cta::after,.order-cta::after,.tool-card,.tool-card::after,.tm-box{animation:none!important}
+  .nx-floor i,.of-ring i,.of-fire,.nx-cta::after,.order-cta::after,.tool-card,.tool-card::after,.tm-box{animation:none!important}
   .of-rail.loop{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
   .of-rail.loop .of-track{animation:none}
   .of-track .dup{display:none}
@@ -2611,3 +2617,11 @@ img.tool-ic[src*="logos/t/"]{box-shadow:0 0 0 1px rgba(127,127,150,.28)}
 .tu-acts .tu-x{color:#f87171}
 .tu-no{border-color:rgba(239,68,68,.35)}
 :root[data-theme="light"] #tuBox .tu-err,:root[data-theme="light"] .tu-acts .tu-x{color:#b91c1c}
+
+/* phones: the two bars that stay on screen are a little more solid instead of blurring what scrolls under them (the blur was redone on every frame) */
+@media(max-width:1023px){
+  .header,.store-bottom-nav,.store-bottom-nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .header{background:rgba(12,10,24,.94)!important}
+  .store-bottom-nav::before{background:rgba(12,10,24,.96)}
+  :root[data-theme="light"] .header{background:rgba(247,246,255,.95)!important}
+}

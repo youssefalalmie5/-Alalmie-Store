@@ -266,6 +266,7 @@ function getFiltered(){
 }
 
 let currentLang = localStorage.getItem('alalmie_lang') || 'ar';
+let OFFERS=[],_offersLoaded=false; // up here because the kept copy of the tools is drawn while this file is still being read
 let sbPlansByTool={},sbLoaded=false;
 // preview: ?anim=1 (electric pulse), 2 (bounce), 3 (flip), 4 (cascade)
 const ANIM=new URLSearchParams(location.search).get('anim')||'1';
@@ -290,7 +291,7 @@ function _fromPlans(plans){
   return whole.length?whole:priced;
 }
 function toolIcHtml(t){
-  if(t.logo)return `<img class="tool-ic" src="${_esc(t.logo)}" alt="${_esc(t.name)}" loading="lazy">`;
+  if(t.logo)return `<img class="tool-ic" src="${_esc(t.logo)}" alt="${_esc(t.name)}" loading="lazy" decoding="async">`;
   if(t.logoText)return `<div class="tool-ic-emoji" style="background:${_esc(t.logoBg||'#7C4DFF')};color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center">${_esc(t.logoText)}</div>`;
   if(t.sup)return `<div class="tool-ic-emoji tool-mono" style="--h:${(svcSec(t.cat)||[])[3]||262}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SVC_IC[t.cat]||SVC_IC.activation}"/></svg><span dir="ltr">${_esc(svcMono(t.name))}</span></div>`;
   return `<div class="tool-ic-emoji">&#9881;</div>`;
@@ -330,9 +331,9 @@ const SVC_SECS=[['activation','تفعيلات','Activation',262],['box','بوك�
 const SVC_CACHE='alalmie_services_v1';
 let SVC=[],_catData=null;
 const svcSec=id=>SVC_SECS.find(x=>x[0]===id);
-// pictures of the supplier's tools: logos/t/<name>.webp; a name after ":" uses the picture before it
-const SVC_LOGO=(()=>{const m={};'053llm_tool adam_tool adobe_creative_cloud ah_xiaomi_tool alseery_unlocker ameer_tool android_auth_tool_aat android_master_tool android_multi_tool_amt android_root_tool_art android_win_tool_awt anonyshu_tool apaunlock apizu_tool apple_check:apple_gsx_check,apple_id_gmail arab_frp_tool arepa_tool ares_pro_tool artemis_unlock_tool auth_flash_pro_aft_pro avast_vpn avengers_box bd_xiaomi_auth_tool bmt_pro_tool capcut_pro cdma_yemen celltool_samsung_kg cerberus_tool_pro cf_tools chat_gpt_subscription cheetah_tool cp_tool dc_unlocker_products_on_infinity deep_unlocker_tool demir_auth_tool device_savior_tool dhru_fusion dinosaur_tool disney_plus dr_fone dzkj_phones_repair_hardware e_gsm_tool eagle_frp_tool easy_auth_tool:easy_realme_tool easy_jtag emt_tool evo_tool f_key_tool falcon_frp_tool falcon_multi_tool fast_frp_tool fast_unlocker_pro fastcronjob fck_tool fcl_schematic_wxj_wuxi_nji fd_tool_pro fenix_utility_pro filewale_files flame_auth_tool flex_unlock_tool free_fire_diamonds:free_fire_server_global galaxy_multi_tool gapro_tool gawansmirt_unlocker_pro general_unlocker_pro ghost_auth_tool givemerom_files global_auth_tool global_frp_tool_gft global_unlocker_pro golden_unlocker google_ai_gemini google_play_germany google_play_ksa google_play_turkey google_play_uae google_play_uk google_play_usa griffin_unlocker gsm_future_tool gsm_help_tool gsm_oro_kg_tool gsmcode_pro_tools guerra_tool_moto halabtech:halabtech_files hcu_dc_phoenix hello_aio_tool hello_firmware_files hunter_unlocker hw_key_tool hxru_oppo_realme_and_oneplus hxru_xiaomi hydra_tool hyper_auth_tool imfc infinity_cm2_dongle:infinity_cm2_online,infinity_team_support_renew infinix_tecno_itel_mdm itunes_austria itunes_belgium itunes_canada itunes_finland itunes_france itunes_germany itunes_ireland itunes_italy itunes_ksa itunes_netherlands itunes_spain itunes_turkey itunes_uae itunes_uk itunes_usa jawaker jc_programmer_tool kaspersky_antivirus key_tool:unlocker_pro kg_killer_tool kg_pro_tool knox_vanguard knoxwizard lanrui_gzlanrui_hardware_tool lazy_loader lika_tool lords_of_the_fallen ludo_club maant_maintenance_tool md_next mdm_fix_tool mesallah_hardware_tool mg_unlock_pro mg_unlocker mg_unlocker_pro_samsung_kg_bypass mh_unlocker_pro mi_bypass_tool minecraft:minecraft_minecoin miui_tool mobile1tech_support_hardware mobilesea_tool moto_key_tool_credits moto_m_tool mr_auth_tool multi_frp_tool multi_unlock_mdm muslim_odin mworker_moto_key_credits nck_box_dongle:nck_online_digital netflix_premium nextg_auth_tool nexus_frp_tool nice_unlocker_tool nooox_tool nord_vpn_global nova_fix_tool octoplus_box_dongle octoplus_frp octoplus_full octoplus_huawei octoplus_lg octoplus_samsung office_mac:office_windows,office_365 online_frp_tool_oft oplusprologin orion_by_estech_schematic oumsegsm_tool p_ndonymus_tool:pandonymus_pro panda_tool phoenix_service_tool phone_micro_db php_script_by_your_domain pixel_pro_tool pixel_service_tool playstation power_tool_auth pragma_fix_schematics pubg_mobile:pubg_mobile_global pubg_mobile_turkey pubg_vietnam pulsar_unlock pure_unlocker_pro q_unlocker_tool qcdma_tool rapid_flash_tool razer_gold_global razer_gold_turkey razer_gold_usa rdpower_tools realme_flash_tool:realme_pro_tool,realme_unlock_file_network_11_pro_c33_c3 refoxteam_schematic rft_loader roblox robytech_tool rootmagisk_com_packages rtc_tool s_tool_pro s_tool_xiaomi sam_token_tool samfirmtool_a_i_o samsung_frp_by_imei:samsung_sim_unlocker scorpion_tool_pro shahid_tv shell_mdm_tool sky_auth_tool smart_tool_pro soft_5g_tool soul_auth_tool srk_frp_tool srs_auth_tool starlink steam_usa support_arabunlock surfshark_vpn t_tool_pro t_unlock telegram_premium:telegram_stars tera_tool the_magic_tool_motorola_unlock tiktok_coins tira_unlocker tmt_pro_tool tojo360 tool_emmc_ufs tr_tools_pro tuna_pro_tool turbo_schematics twitch_gift_cards typhon_auth_tool uat_pro_tool ufed uft_tool umt_tool uni_android_tool usb_redirector venom_auth_tool w2r_solutions_schematic watch_it_disney_yango windows_10 windows_11 windows_old windows_server:windows_server_license wireguard_vpn world_link_gsm_tool worldwide_auth_xiaomi:sk_xiaomi_auth,mi_24_7_tool,repair_fix_xiaomi_auth_tool,xiaomi_dual_cpid_critical_data_calculate,xyno_mi_flash,xiaomi_account_remove,xiaomi_check xiaomi_avatar_auth_tool xiaomi_best_tool xiaomi_fire_tool_xft xiaomi_flasher_pro xiaomi_king_tool xiaomi_repair_tool_xrt xiaomi_speed_tool xinzhizao_schematics xmi_tool yalla_ludo_diamonds:yalla_ludo_gold ycs_drawing_bitmap_schematic youtube_premium z3x z3x_pandora_credits_new_account z3x_samstool_online zhizhen_schematics zxw'.split(' ').forEach(x=>{const [f,a]=x.split(':');m[f]=f;(a?a.split(','):[]).forEach(k=>m[k]=f);});return m;})();
-const svcLogo=k=>{const f=SVC_LOGO[k.replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40).replace(/_$/,'')];return f?'logos/t/'+f+'.webp':'';};
+// pictures of the supplier's tools: logos/t/<name>.webp; a name after ":" uses the picture before it, a number after "." is the picture's main colour (hue)
+const SVC_LOGO=(()=>{const m={};'053llm_tool.254 adam_tool.206 adobe_creative_cloud.4 ah_xiaomi_tool.38 alseery_unlocker.12 ameer_tool.199 android_auth_tool_aat.114 android_master_tool.198 android_multi_tool_amt.20 android_root_tool_art.147 android_win_tool_awt.123 anonyshu_tool apaunlock.25 apizu_tool.34 apple_check:apple_gsx_check,apple_id_gmail arab_frp_tool.189 arepa_tool.36 ares_pro_tool.160 artemis_unlock_tool auth_flash_pro_aft_pro.259 avast_vpn.28 avengers_box.355 bd_xiaomi_auth_tool.39 bmt_pro_tool.1 capcut_pro cdma_yemen.223 celltool_samsung_kg.24 cerberus_tool_pro cf_tools.212 chat_gpt_subscription cheetah_tool.44 cp_tool.44 dc_unlocker_products_on_infinity deep_unlocker_tool.194 demir_auth_tool device_savior_tool.37 dhru_fusion dinosaur_tool.123 disney_plus.191 dr_fone.216 dzkj_phones_repair_hardware.11 e_gsm_tool.40 eagle_frp_tool.214 easy_auth_tool.353:easy_realme_tool easy_jtag.198 emt_tool.49 evo_tool.204 f_key_tool.188 falcon_frp_tool.220 falcon_multi_tool.2 fast_frp_tool.225 fast_unlocker_pro.202 fastcronjob.244 fck_tool.353 fcl_schematic_wxj_wuxi_nji.358 fd_tool_pro.49 fenix_utility_pro.45 filewale_files.24 flame_auth_tool.263 flex_unlock_tool.201 free_fire_diamonds.45:free_fire_server_global galaxy_multi_tool.19 gapro_tool.350 gawansmirt_unlocker_pro.45 general_unlocker_pro.50 ghost_auth_tool.16 givemerom_files global_auth_tool.18 global_frp_tool_gft.24 global_unlocker_pro.199 golden_unlocker.192 google_ai_gemini.216 google_play_germany.45 google_play_ksa.45 google_play_turkey.45 google_play_uae.4 google_play_uk.45 google_play_usa.218 griffin_unlocker.14 gsm_future_tool.41 gsm_help_tool.169 gsm_oro_kg_tool.40 gsmcode_pro_tools.219 guerra_tool_moto.181 halabtech.232:halabtech_files hcu_dc_phoenix.5 hello_aio_tool.198 hello_firmware_files.215 hunter_unlocker.138 hw_key_tool.155 hxru_oppo_realme_and_oneplus.20 hxru_xiaomi.21 hydra_tool.206 hyper_auth_tool.44 imfc.12 infinity_cm2_dongle.195:infinity_cm2_online,infinity_team_support_renew infinix_tecno_itel_mdm.214 itunes_austria.350 itunes_belgium.51 itunes_canada.5 itunes_finland.214 itunes_france.357 itunes_germany.0 itunes_ireland.28 itunes_italy.355 itunes_ksa.143 itunes_netherlands.355 itunes_spain.44 itunes_turkey.356 itunes_uae.2 itunes_uk.349 itunes_usa jawaker.44 jc_programmer_tool.205 kaspersky_antivirus.171 key_tool.199:unlocker_pro kg_killer_tool.17 kg_pro_tool.201 knox_vanguard.39 knoxwizard.240 lanrui_gzlanrui_hardware_tool.45 lazy_loader.34 lika_tool.356 lords_of_the_fallen.4 ludo_club.44 maant_maintenance_tool.199 md_next.198 mdm_fix_tool.0 mesallah_hardware_tool.206 mg_unlock_pro.164 mg_unlocker.204 mg_unlocker_pro_samsung_kg_bypass.205 mh_unlocker_pro.357 mi_bypass_tool.22 minecraft.104:minecraft_minecoin miui_tool.19 mobile1tech_support_hardware.131 mobilesea_tool.42 moto_key_tool_credits.191 moto_m_tool mr_auth_tool.101 multi_frp_tool.264 multi_unlock_mdm.222 muslim_odin mworker_moto_key_credits.171 nck_box_dongle.181:nck_online_digital netflix_premium.357 nextg_auth_tool nexus_frp_tool.192 nice_unlocker_tool.101 nooox_tool nord_vpn_global.227 nova_fix_tool.44 octoplus_box_dongle.194 octoplus_frp.194 octoplus_full.194 octoplus_huawei.194 octoplus_lg.194 octoplus_samsung.199 office_mac.197:office_windows,office_365 online_frp_tool_oft.22 oplusprologin.5 orion_by_estech_schematic.190 oumsegsm_tool.15 p_ndonymus_tool:pandonymus_pro panda_tool.10 phoenix_service_tool.282 phone_micro_db.207 php_script_by_your_domain.217 pixel_pro_tool.200 pixel_service_tool.45 playstation.214 power_tool_auth.40 pragma_fix_schematics.17 pubg_mobile.206:pubg_mobile_global pubg_mobile_turkey.207 pubg_vietnam.207 pulsar_unlock.170 pure_unlocker_pro.217 q_unlocker_tool.252 qcdma_tool.133 rapid_flash_tool.12 razer_gold_global.124 razer_gold_turkey.356 razer_gold_usa.124 rdpower_tools.358 realme_flash_tool.46:realme_pro_tool,realme_unlock_file_network_11_pro_c33_c3 refoxteam_schematic.177 rft_loader.197 roblox.227 robytech_tool.26 rootmagisk_com_packages.47 rtc_tool.151 s_tool_pro.255 s_tool_xiaomi.201 sam_token_tool.217 samfirmtool_a_i_o.193 samsung_frp_by_imei.231:samsung_sim_unlocker scorpion_tool_pro shahid_tv.163 shell_mdm_tool sky_auth_tool.218 smart_tool_pro.199 soft_5g_tool.39 soul_auth_tool.18 srk_frp_tool.359 srs_auth_tool.357 starlink steam_usa.202 support_arabunlock.198 surfshark_vpn.180 t_tool_pro.35 t_unlock.351 telegram_premium.196:telegram_stars tera_tool.178 the_magic_tool_motorola_unlock.43 tiktok_coins.348 tira_unlocker.203 tmt_pro_tool.21 tojo360.36 tool_emmc_ufs.182 tr_tools_pro.179 tuna_pro_tool.217 turbo_schematics.200 twitch_gift_cards.265 typhon_auth_tool.201 uat_pro_tool.77 ufed.21 uft_tool.195 umt_tool.222 uni_android_tool.78 usb_redirector.236 venom_auth_tool w2r_solutions_schematic.201 watch_it_disney_yango.43 windows_10.206 windows_11.206 windows_old.206 windows_server.206:windows_server_license wireguard_vpn.359 world_link_gsm_tool worldwide_auth_xiaomi.25:sk_xiaomi_auth,mi_24_7_tool,repair_fix_xiaomi_auth_tool,xiaomi_dual_cpid_critical_data_calculate,xyno_mi_flash,xiaomi_account_remove,xiaomi_check xiaomi_avatar_auth_tool.252 xiaomi_best_tool.21 xiaomi_fire_tool_xft.225 xiaomi_flasher_pro.136 xiaomi_king_tool.104 xiaomi_repair_tool_xrt.13 xiaomi_speed_tool.12 xinzhizao_schematics.199 xmi_tool.21 yalla_ludo_diamonds.276:yalla_ludo_gold ycs_drawing_bitmap_schematic.4 youtube_premium.348 z3x.358 z3x_pandora_credits_new_account.208 z3x_samstool_online.358 zhizhen_schematics.50 zxw.221'.split(' ').forEach(x=>{const [n,a]=x.split(':'),f=n.split('.');m[f[0]]=f;(a?a.split(','):[]).forEach(k=>m[k]=f);});return m;})();
+const svcLogo=k=>{const f=SVC_LOGO[k.replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40).replace(/_$/,'')];return f?{logo:'logos/t/'+f[0]+'.webp',hue:+f[1]||0}:{logo:''};};
 // no picture found: the section's drawing with the tool's letters (drawings: Tabler Icons, MIT)
 const SVC_IC={activation:'m16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1-4.069 0l-.301-.301l-6.558 6.558a2 2 0 0 1-1.239.578L5.172 21H4a1 1 0 0 1-.993-.883L3 20v-1.172a2 2 0 0 1 .467-1.284l.119-.13L4 17h2v-2h2v-2l2.144-2.144l-.301-.301a2.877 2.877 0 0 1 0-4.069l2.643-2.643a2.877 2.877 0 0 1 4.069 0M15 9h.01',box:'M10 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0m2-2V5.5M7 10v3l5 3m0-1.5l5-2V10m-1 0h2V8h-2zM6 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0m4-3.5h4L12 3z',auth:'M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3M11 11a1 1 0 1 0 2 0a1 1 0 1 0-2 0m1 1v2.5',samsung:'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM11 16a1 1 0 1 0 2 0a1 1 0 1 0-2 0m-3-5V6a4 4 0 0 1 8 0',xiaomi:'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM11 16a1 1 0 1 0 2 0a1 1 0 1 0-2 0m-3-5V6a4 4 0 0 1 8 0',frp:'M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2M8 12a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zm2-1V9a2 2 0 1 1 4 0v2',imei:'M12 21H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6m-3 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0m5.2 2.2L22 22M11 4h2m-1 13v.01',schematic:'M5 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM9 9h6v6H9zm-6 1h2m-2 4h2m5-11v2m4-2v2m7 5h-2m2 4h-2m-5 7v-2m-4 2v-2',files:'M6 20.735A2 2 0 0 1 5 19V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2h-1M11 17a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2m0-12h-1m3 2h-1m-1 2h-1m3 2h-1m-1 2h-1m3 2h-1',soft:'M19 18a3.5 3.5 0 0 0 0-7h-1A5 4.5 0 0 0 7 9a4.6 4.4 0 0 0-2.1 8.4M12 13v9m-3-3l3 3l3-3',games:'M12 5h3.5a5 5 0 0 1 0 10H10l-4.015 4.227a2.3 2.3 0 0 1-3.923-2.035l1.634-8.173A5 5 0 0 1 8.6 5zm14 15l4.07 4.284a2.3 2.3 0 0 0 3.925-2.023l-1.6-8.232M8 9v2m-1-1h2m5 0h2',gift:'M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm9-1v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7m2.5-4a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5a2.5 2.5 0 0 1 0 5',web:'M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm0 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm4-7v.01M7 16v.01M11 8h6m-6 8h6',watch:'M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm9-1v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7m2.5-4a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5a2.5 2.5 0 0 1 0 5',apple:'M8.286 7.008C5.07 7.008 4 10.238 4 12.928C4 16.157 6.143 21 8.286 21c1.165-.05 1.799-.538 3.214-.538c1.406 0 1.607.538 3.214.538S19 17.771 19 15.619c-.03-.011-2.649-.434-2.679-3.23c-.02-2.335 2.589-3.179 2.679-3.228c-1.096-1.606-3.162-2.113-3.75-2.153c-1.535-.12-3.032 1.077-3.75 1.077c-.729 0-2.036-1.077-3.214-1.077M12 4a2 2 0 0 0 2-2a2 2 0 0 0-2 2'};
 // "0" instant, "1-15m", "24h", "3-7d"
@@ -360,7 +361,7 @@ function mergeServices(){
     const k=_nk(name);let t=byName[k];
     if(!t){
       let id='s_'+(k.replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'x'+list[0][0]);while(ids.has(id))id+='_';ids.add(id);
-      t=byName[k]={id,name,cat:sec,logo:svcLogo(k),logoText:'',logoBg:'',sup:1};TOOLS.push(t);
+      t=byName[k]={id,name,cat:sec,...svcLogo(k),logoText:'',logoBg:'',sup:1};TOOLS.push(t);
     }
     const out=sbPlansByTool[k]=sbPlansByTool[k]||[],timed=!/^(gift|games|imei|watch|soft|files|web)$/.test(sec);
     list.forEach(([id,ar,en,note,price,many,min,max,time,fields],i)=>{
@@ -370,15 +371,16 @@ function mergeServices(){
     });
   });
 }
-function applySvc(list){SVC=JSON.parse(JSON.stringify(list),(k,v)=>svcText(v));if(!_catData)return;applyCatalog(_catData);renderCatsAny();filterTools();if(typeof renderHero==='function')renderHero();applyOfferBadges();}
+const svcRead=text=>JSON.parse(text,(k,v)=>svcText(v));
+let _svcWas=null; // the services text that is on screen now
+function applySvc(list){SVC=typeof list==='string'?svcRead(list):svcRead(JSON.stringify(list));if(!_catData)return;applyCatalog(_catData);renderCatsAny();filterTools();if(typeof renderHero==='function')renderHero();applyOfferBadges();}
 async function loadServices(){
-  let was='';
-  try{was=localStorage.getItem(SVC_CACHE)||'';}catch(e){}
   await catalogReady;
-  if(was)try{applySvc(JSON.parse(was));}catch(e){was='';}
   try{
-    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/store_services',{headers:{apikey:ACCOUNT_SB_KEY}});
-    if(r.ok){const now=await r.text();if(now!==was&&(now!=='[]'||SVC.length)){applySvc(JSON.parse(now));try{localStorage.setItem(SVC_CACHE,now);}catch(e){}}}
+    // index.html starts this request before app.js has even downloaded (window.__svcReq)
+    let now=null;try{now=window.__svcReq?await window.__svcReq:null;}catch(e){}
+    if(!now){const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/store_services',{headers:{apikey:ACCOUNT_SB_KEY}});if(r.ok)now=await r.text();}
+    if(now&&now!==_svcWas&&(now!=='[]'||SVC.length)){applySvc(now);_svcWas=now;try{localStorage.setItem(SVC_CACHE,now);}catch(e){}}
   }catch(e){}
   openWanted();
 }
@@ -391,9 +393,11 @@ async function loadCatalog(){
   try{
     cachedStr=localStorage.getItem(CATALOG_CACHE)||'';
     const c=cachedStr?JSON.parse(cachedStr):null;
-    if(c&&c.tools&&c.tools.length){applyCatalog(c);sbLoaded=true;renderCatsAny();filterTools();_catalogReadyRes();}
+    if(c&&c.tools&&c.tools.length){
+      try{const s=localStorage.getItem(SVC_CACHE);if(s){SVC=svcRead(s);_svcWas=s;}}catch(e){SVC=[];}
+      applyCatalog(c);sbLoaded=true;renderCatsAny();filterTools();_catalogReadyRes();}
     else cachedStr='';
-  }catch(e){cachedStr='';}
+  }catch(e){console.warn('kept catalog',e);cachedStr='';}
   // index.html starts this request before app.js has even downloaded (window.__catalogReq)
   let res=null;
   try{res=window.__catalogReq?await window.__catalogReq:null;}catch(e){res=null;}
@@ -1188,34 +1192,52 @@ function filterToolsBase(){
   const grid=document.getElementById('toolsGrid');
   const nr=document.getElementById('noResults');
   const cnt=document.getElementById('toolsCount');
+  if(!TOOLS.length&&!sbLoaded)return; // still loading: the grey cards stay
   if(!list.length){grid.innerHTML='';nr.style.display='';cnt.textContent='';return}
   nr.style.display='none';
   cnt.textContent=currentLang==='en'?list.length+' tools':list.length+' أداة';
   const ar=currentLang==='ar';
   const own=list.filter(t=>!t.sup),q=document.getElementById('searchInput').value.trim();
   if(activeCat==='all'&&!q&&own.length<list.length){
-    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length,few=cols>3?cols:cols*2;      // one full row, or two on a phone
-    toolsLeft=[];
-    grid.innerHTML=own.map(toolCard).join('')+SVC_SECS.map(([id,a,e,hue])=>{
-      const l=list.filter(t=>t.sup&&t.cat===id);if(!l.length)return '';
+    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length,few=cols>3?cols:6;      // one full row; on a phone two rows (or three of two)
+    toolsLeft=[];_view='';
+    fillGrid(grid,own.map(toolCard).concat(...SVC_SECS.map(([id,a,e,hue])=>{
+      const l=list.filter(t=>t.sup&&t.cat===id);if(!l.length)return [];
       const c=CATS.find(x=>x.id===id),n=TOOLS.filter(t=>t.cat===id).length;
-      return `<div class="svc-h" style="--h:${hue}"><h3>${_esc(ar?(c&&c.name||a):(c&&c.name_en||e))}</h3><button type="button" onclick="openSection('${id}')">${ar?'عرض الكل ('+n+') ←':'See all ('+n+') →'}</button></div>`+l.slice(0,few).map(toolCard).join('');
-    }).join('');
+      return [`<div class="svc-h" style="--h:${hue}"><h3>${_esc(ar?(c&&c.name||a):(c&&c.name_en||e))}</h3><button type="button" onclick="openSection('${id}')">${ar?'عرض الكل ('+n+') ←':'See all ('+n+') →'}</button></div>`].concat(l.slice(0,few).map(toolCard));
+    })));
   }else{
-    const all=own.length?own.concat(list.filter(t=>t.sup)):list;
-    toolsLeft=all.slice(TOOLS_PAGE);
-    grid.innerHTML=all.slice(0,TOOLS_PAGE).map(toolCard).join('');
+    const all=own.length?own.concat(list.filter(t=>t.sup)):list,view=activeCat+'|'+q+'|'+currentLang;
+    if(view!==_view)_shown=TOOLS_PAGE; // the same list drawn again keeps the pages already opened
+    _view=view;toolsLeft=all.slice(_shown);
+    fillGrid(grid,all.slice(0,_shown).map(toolCard));
     toolsMore(grid);
   }
-  tintToolCards(grid);
+}
+let _view='',_shown=48;
+// draws the grid by touching only what changed: a card that is already there stays as it is, so its
+// picture is not loaded again and nothing blinks. items: one html string for each card or heading
+function fillGrid(grid,items){
+  const want=new Set(items),old=new Map();
+  [...grid.children].forEach(n=>{if(n._h&&want.has(n._h)&&!old.has(n._h))old.set(n._h,n);else n.remove();});
+  let at=grid.firstElementChild,run=[];
+  const kept=old.size>0,put=()=>{
+    if(!run.length)return;
+    const tp=document.createElement('template');tp.innerHTML=run.join('');const kids=[...tp.content.children];
+    kids.forEach((n,i)=>{n._h=run[i];if(kept)n.style.animation='none';});
+    grid.insertBefore(tp.content,at);tintToolCards(kids);run=[];
+  };
+  items.forEach(h=>{const n=old.get(h);if(!n){run.push(h);return;}put();old.delete(h);if(n===at)at=at.nextElementSibling;else grid.insertBefore(n,at);});
+  put();
 }
 const TOOLS_PAGE=48;let toolsLeft=[],_moreObs=null;
 function openSection(id){setCat(id);const w=document.getElementById('catTabs'),a=w.querySelector('.active');if(a)a.scrollIntoView({block:'nearest',inline:'center'});scrollTo({top:w.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});}
 // the rest of a long list is added when its end comes into view
 function toolsMore(grid){
+  _moreObs&&_moreObs.disconnect();
   if(!toolsLeft.length)return;
   const b=document.createElement('button');b.type='button';b.className='tools-more';b.textContent=currentLang==='ar'?'عرض باقي الأدوات ('+toolsLeft.length+')':'Show the rest ('+toolsLeft.length+')';
-  const go=()=>{if(!b.isConnected)return;_moreObs&&_moreObs.disconnect();b.remove();const now=toolsLeft.splice(0,TOOLS_PAGE);grid.insertAdjacentHTML('beforeend',now.map(toolCard).join(''));tintToolCards(grid);applyOfferBadges();toolsMore(grid);};
+  const go=()=>{if(!b.isConnected)return;_moreObs&&_moreObs.disconnect();b.remove();_shown+=TOOLS_PAGE;filterToolsBase();applyOfferBadges();};
   b.onclick=go;grid.appendChild(b);
   if('IntersectionObserver' in window){_moreObs=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))go();},{rootMargin:'500px'});_moreObs.observe(b);}
 }
@@ -1236,7 +1258,7 @@ function toolCard(t){
     priceHtml=`<div class="tool-price tool-price-no">${ar?'السعر على الواتساب':'Price on WhatsApp'}</div>`;
   }
   const headClick='';
-  const hue=t.sup?` style="--tc:hsl(${(svcSec(t.cat)||[])[3]||262} 75% 58%)"`:'';
+  const hue=t.sup?` style="--tc:hsl(${t.hue?t.hue+' 85%':((svcSec(t.cat)||[])[3]||262)+' 75%'} 58%)"`:'';
   const cardClick=isSel?` onclick="event.stopPropagation()"`:` onclick="selectTool('${t.id}')"`;
   const ob=toolOfferBadge(t);
   return `<div id="tc_${t.id}" class="tool-card${isSel?' selected':''}${ob?' has-offer':''}"${hue}${cardClick}>${ob}
@@ -1260,7 +1282,7 @@ function applyOfferBadges(){
   TOOLS.forEach(t=>{
     const card=document.getElementById('tc_'+t.id);if(!card||card.querySelector('.tc-badge'))return;
     const ob=toolOfferBadge(t);if(!ob)return;
-    card.insertAdjacentHTML('afterbegin',ob);card.classList.add('has-offer');
+    card.insertAdjacentHTML('afterbegin',ob);card.classList.add('has-offer');card._h=toolCard(t); // the next drawing finds it as it is
   });
 }
 // glow colour taken from the tool's own logo (its most common saturated hue)
@@ -1285,9 +1307,9 @@ function logoHue(src){
     im.src=src;
   });
 }
-function tintToolCards(grid){
-  grid.querySelectorAll('.tool-card').forEach(card=>{
-    const img=card.querySelector('img.tool-ic');if(!img)return;
+function tintToolCards(cards){
+  cards.forEach(card=>{
+    const img=card.querySelector('img.tool-ic');if(!img||/logos\/t\//.test(img.src))return; // the colours of logos/t are known already (SVC_LOGO)
     const go=()=>logoHue(img.src).then(h=>{if(h!=null)card.style.setProperty('--tc','hsl('+h+' 85% 58%)');});
     if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true}); // a picture far down the page is not fetched just for its colour
   });
@@ -1517,24 +1539,19 @@ document.addEventListener('click',function(e){
   Promise.resolve().then(function(){return fn();}).catch(function(err){console.warn(err);}).then(function(){setTimeout(done,400);});
 },true);
 async function completeOrder(){return continueOrder();}
-// show skeleton cards while catalog loads
-(function(){
-  if(TOOLS.length)return;
-  const grid=document.getElementById('toolsGrid');
-  if(!grid)return;
-  grid.innerHTML=Array.from({length:9},()=>'<div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div>').join('');
-})();
 renderCats();filterTools();loadCatalog();loadOffers().then(()=>{renderOffersBanner();applyOfferBadges();if(window.updateNavOffersCount)updateNavOffersCount();});
 
 // offers banner above the tools (approved design): 🔥 title + "nearest offer ends in …" + "up to X%" pill,
 // then a sliding row of offer chips; a chip opens that offer's order directly (offerOrder)
+const OF_H='alalmie_offers_h'; // the banner's height, so index.html can keep its place next time
 function renderOffersBanner(){
   const wrap=document.getElementById('offersBanner');
   if(!wrap)return;
   const ar=currentLang==='ar';
   const L=liveOffersByPlan().map(o=>{const pp=Number(o.plan.price)||0,op=Number(o.offer_price)||0;return {o,d:pp>0&&op<pp?Math.round((1-op/pp)*100):0};});
   clearInterval(renderOffersBanner._t);
-  if(!L.length){wrap.style.display='none';wrap.innerHTML='';return;}
+  wrap.style.minHeight='';
+  if(!L.length){wrap.style.display='none';wrap.innerHTML='';try{if(_offersLoaded)localStorage.setItem(OF_H,'0');}catch(e){}return;}
   L.sort((a,b)=>b.d-a.d);
   const n=L.length,max=Math.max(...L.map(x=>x.d));
   const title=ar
@@ -1549,7 +1566,7 @@ function renderOffersBanner(){
       +'<span class="cp"><s>'+fmtEgp(o.plan.price)+'</s><b>'+fmtEgp(o.offer_price)+' '+cur+'</b>'+(function(u){return u?'<em dir="ltr">'+u+'</em>':'';})(usdTxt(o.offer_usd!=null?o.offer_usd:o.plan.usd,o.plan.usd_unit))+'</span>'
       +(x.d?'<span class="cd"><bdi dir="ltr">-'+x.d+'%</bdi></span>':'')+'</button>';};
   wrap.style.display='';
-  wrap.innerHTML='<div class="of-head"><span class="of-fire" aria-hidden="true">🔥</span>'
+  wrap.innerHTML='<i class="of-ring" aria-hidden="true"><i></i></i><div class="of-head"><span class="of-fire" aria-hidden="true">🔥</span>'
     +'<div class="of-t"><b>'+title+'</b><small class="of-ends"></small></div>'
     +(max?'<button type="button" class="of-max" onclick="openOffers()">'+(ar?'خصم لحد ':'Up to ')+'<bdi dir="ltr">'+max+'%</bdi>'+(ar?'':' off')+'</button>':'')+'</div>'
     +'<div class="of-rail'+(n>1?' loop':'')+'"><div class="of-track" style="--of-dur:'+Math.max(18,n*5)+'s">'
@@ -1559,6 +1576,7 @@ function renderOffersBanner(){
     e.innerHTML=left.length?(ar?'أقرب عرض بيخلص بعد ':'Nearest offer ends in ')+'<em>'+nxLeft(Math.min(...left)-now,ar)+'</em>':(ar?'لفترة محدودة':'Limited time');
     document.querySelectorAll('.ip-ends[data-end]').forEach(s=>{s.textContent=(ar?'ينتهي بعد ':'Ends in ')+nxLeft(Number(s.dataset.end)-now,ar);});};
   tick();renderOffersBanner._t=setInterval(tick,1000);
+  try{if(wrap.offsetHeight)localStorage.setItem(OF_H,wrap.offsetHeight);}catch(e){}
 }
 // touch: hold the chip row still while a finger is on it
 document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('.of-rail');if(r){r.classList.add('hold');clearTimeout(r._h);}});
@@ -1809,6 +1827,7 @@ function swDoUpdate(){
 }
 function swDismissUpdate(){document.getElementById('swUpdateBanner').classList.remove('on');}
 if('serviceWorker' in navigator){
+  let had=!!navigator.serviceWorker.controller;
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
       reg.addEventListener('updatefound',function(){
@@ -1825,7 +1844,7 @@ if('serviceWorker' in navigator){
         });
       });
     }).catch(function(){});
-    navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload();});
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)location.reload();had=true;}); // only a new version reloads, not the first visit
   });
 }
 
@@ -1920,7 +1939,6 @@ function openOffersFromNav(){closeAccount();openOffers();}
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
 function closeStoreSocial(){document.getElementById('storeSocialMenu')?.classList.remove('open');}
 function openAccountFromNav(){accDot(false);closeStoreSocial();closeOffers();openAccount();}
-let OFFERS=[],_offersLoaded=false;
 // ---- CHATBOT ----
 const chatMsgs=[];
 let botLang='';
@@ -3632,7 +3650,8 @@ function openHelp(){
 function closeHelp(){document.getElementById('helpOverlay').classList.remove('on');document.body.style.overflow='';}
 async function loadOffers(){
   try{
-    const r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,offer_usd,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,usd,usd_unit,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
+    let r=null;const early=window.__offReq;window.__offReq=null;try{r=early&&await early;}catch(e){}   // index.html starts it early (keep the address there in sync)
+    if(!r||!r.ok)r=await fetch(SB_URL+'/rest/v1/catalog_offers?select=id,plan_id,offer_price,offer_usd,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,usd,usd_unit,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:{'apikey':SB_KEY}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const data=await r.json();
     const now=new Date();
@@ -4570,13 +4589,13 @@ document.addEventListener('pointerdown',_armGuard,true);
   if(!lamp||!bead)return;
   let isOn=false,pullY=0,startY=0,dragging=false,skipNextClick=false;
 
-  function setTheme(on){
+  function setTheme(on,start){
     isOn=on;
     bead.setAttribute('aria-checked',String(on));
     lamp.toggleAttribute('data-on',on);
     root.dataset.theme=on?'light':'dark';
     if(hint)hint.textContent=on?'وضع فاتح':'وضع داكن';
-    if(flash){flash.classList.add('on');setTimeout(()=>flash.classList.remove('on'),200);}
+    if(flash&&!start){flash.classList.add('on');setTimeout(()=>flash.classList.remove('on'),200);}
     try{localStorage.setItem('alalmie-theme',on?'light':'dark');}catch(e){}
     if(window._syncAppearanceTheme)window._syncAppearanceTheme(on);
   }
@@ -4626,7 +4645,7 @@ document.addEventListener('pointerdown',_armGuard,true);
 
   var saved=null;try{saved=localStorage.getItem('alalmie-theme');}catch(e){}
   var preferLight=saved?saved==='light':window.matchMedia('(prefers-color-scheme:light)').matches;
-  if(preferLight)setTheme(true);
+  if(preferLight)setTheme(true,true); // index.html has set the same theme before the first paint
   if(!saved)window.matchMedia('(prefers-color-scheme:light)').addEventListener('change',function(e){setTheme(e.matches);});
 })();
 
@@ -4710,7 +4729,8 @@ document.addEventListener('pointerdown',_armGuard,true);
       if(grid){
         // phones only: wider screens keep the 4/5-column layout from styles.css
         root.style.setProperty('--tools-cols',String(s.tools_columns));
-        root.dataset.toolsCols=String(s.tools_columns); // styles.css sizes the cards for 3/4 per row
+        const was=root.dataset.toolsCols;root.dataset.toolsCols=String(s.tools_columns); // styles.css sizes the cards for 3/4 per row
+        if(was!==root.dataset.toolsCols&&TOOLS.length)setTimeout(filterToolsBase); // full rows for the new number of columns
         if(s.tools_gap!=null)root.style.setProperty('--tools-gap',s.tools_gap+'px');
       }
     }
@@ -4757,7 +4777,7 @@ document.addEventListener('pointerdown',_armGuard,true);
       var r=await fetch(SB_URL+'/rest/v1/site_appearance?id=eq.1&select=settings',{headers:{apikey:SB_KEY}});
       if(!r.ok)return;
       var data=await r.json();
-      if(data.length&&data[0].settings){
+      if(data.length&&data[0].settings&&JSON.stringify(data[0].settings)!==cache){
         localStorage.setItem('alalmie_appearance',JSON.stringify(data[0].settings));
         applyAppearance(data[0].settings);
       }

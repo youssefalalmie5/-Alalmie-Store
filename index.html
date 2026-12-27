@@ -4,13 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <link rel="preconnect" href="https://lbqgugoogcokmokdbyqx.supabase.co" crossorigin>
+<link rel="preconnect" href="https://qlcywjjelhjykidecsbo.supabase.co" crossorigin>
 <script>
 // start loading the tools right away, in parallel with app.js (app.js picks this up)
 window.__catalogReq=(function(){try{
   var U='https://lbqgugoogcokmokdbyqx.supabase.co/rest/v1/',H={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxicWd1Z29vZ2Nva21va2RieXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTY4MzEsImV4cCI6MjExMTgzMjgzMX0.-nrfx9d1TfE791si4eEamNhMmemyd1t6DRVM65723Hc'};
   var Q=['catalog_categories?select=key,name_ar,name_en,sort_order,active&active=eq.true&order=sort_order', 'catalog_tools?select=id,key,name,category_key,logo_url,logo_text,logo_bg,sort_order,active&active=eq.true&order=sort_order', 'catalog_plans?select=id,tool_id,duration_ar,duration_en,short_ar,short_en,note_ar,note_en,price,usd,usd_unit,sort_order,active&active=eq.true&order=sort_order'];
+  // the supplier's services and the offers too (app.js: loadServices, loadOffers)
+  window.__svcReq=fetch('https://qlcywjjelhjykidecsbo.supabase.co/rest/v1/rpc/store_services',{headers:{apikey:'sb_publishable_VgARueC39cf49KljvmP0GA_IvJpy46x'}}).then(function(r){return r.ok?r.text():null;}).catch(function(){return null;});
+  window.__offReq=fetch(U+'catalog_offers?select=id,plan_id,offer_price,offer_usd,expires_at,active,created_at,plan:catalog_plans(id,tool_id,duration_ar,duration_en,price,usd,usd_unit,tool:catalog_tools(id,key,name,logo_url,logo_text,logo_bg))&active=eq.true&order=created_at.desc',{headers:H}).catch(function(){return null;});
   return Promise.all(Q.map(function(q){return fetch(U+q,{headers:H}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});}));
 }catch(e){return null;}})();
+</script>
+<script>
+// before the first paint: the light or dark theme (app.js: initLamp) and the number of cards in a row on phones
+// (app.js: applyLayout; 3 with a 4px gap is the owner's setting, for a first visit)
+(function(){var H=document.documentElement,s={},t=null;
+  try{t=localStorage.getItem('alalmie-theme');}catch(e){}
+  if(t?t==='light':window.matchMedia&&matchMedia('(prefers-color-scheme:light)').matches)H.dataset.theme='light';
+  try{s=JSON.parse(localStorage.getItem('alalmie_appearance')||'{}')||{};}catch(e){}
+  var c=+s.tools_columns||3,g=s.tools_gap!=null?+s.tools_gap:4;
+  H.dataset.toolsCols=c;H.style.setProperty('--tools-cols',c);H.style.setProperty('--tools-gap',g+'px');
+})();
 </script>
 <script>
 // store pause ("جاري تحديث البيانات"): the owner switches it from the Command Center (site_status in the orders project).
@@ -64,7 +79,9 @@ window.__catalogReq=(function(){try{
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alalmie Store">
 <title>العالمي Store | Alalmie Store — أدوات السوفت وير</title>
-<link rel="stylesheet" href="styles.css?v=59">
+<link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=60">
 </head>
 <body>
 <div class="mnt-ov" id="mntOv" role="alertdialog" aria-live="assertive" aria-label="جاري تحديث البيانات">
@@ -77,6 +94,7 @@ window.__catalogReq=(function(){try{
   </div>
 </div>
 <div class="mnt-badge" aria-live="polite">👁️ معاينة — المتجر موقوف للعملاء دلوقتي</div>
+<div class="nx-floor" aria-hidden="true"><i></i></div>
 <div class="theme-flash" id="themeFlash"></div>
 
 <button class="account-btn" id="accountBtn" type="button" onclick="openAccount()">👤 حسابي</button>
@@ -99,7 +117,7 @@ window.__catalogReq=(function(){try{
     </div>
     </div>
   </div>
-  <section class="hero" id="hero"></section>
+  <section class="hero" id="hero"><h2 class="hero-t">فعّل أداتك <em>في دقايق</em></h2><p>أدوات السوفت وير — أنلوك، FRP، سكيماتك وتفعيلات</p><div class="trust"><span>دفع Vodafone Cash · InstaPay · Binance</span><span>تأكيد الطلب على واتساب</span></div></section>
 
   <div class="md-cards md4" id="mdCards" role="group" aria-label="بتدوّر على إيه؟">
     <button type="button" class="md-card on" id="mdTool" data-m="tool" aria-pressed="true" onclick="mdMode('tool')"><span class="md-ic" aria-hidden="true">🛠</span><b>تفعيل الأدوات</b><small dir="ltr">UnlockTool, Chimera, FRP…</small></button>
@@ -124,12 +142,16 @@ window.__catalogReq=(function(){try{
   </div>
 
   <div class="offers-banner" id="offersBanner" style="display:none"></div>
+  <script>
+  // the offers come a moment later: their place is kept (the height of the last visit) so the tools do not jump down
+  try{(function(){var h=localStorage.getItem('alalmie_offers_h'),b=document.getElementById('offersBanner');h=h===null?160:+h;if(h>0&&h<600){b.style.minHeight=h+'px';b.style.display='';}})();}catch(e){}
+  </script>
 
   <div class="sec" id="toolSec">
     <div class="sec-t">&#9655; ١. اختار الأداة</div>
     <div class="cat-tabs" id="catTabs"></div>
     <div class="tools-count" id="toolsCount"></div>
-    <div class="tools-grid" id="toolsGrid"></div>
+    <div class="tools-grid" id="toolsGrid"><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div><div class="skel-card"><div class="skel-ic"></div><div class="skel-nm"></div><div class="skel-pr"></div></div></div>
     <div class="no-results" id="noResults" style="display:none">مفيش نتائج — جرب كلمة تانية</div>
   </div>
 
@@ -277,7 +299,7 @@ window.__catalogReq=(function(){try{
   </section>
 </div>
 
-<script src="app.js?v=80" defer></script>
+<script src="app.js?v=81" defer></script>
 <nav class="store-bottom-nav" aria-label="التنقل الرئيسي">
   <div class="store-nav-social-menu" id="storeSocialMenu">
     <a href="https://chat.whatsapp.com/LMBzYkcTlvWDLaQKdE7PVI?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" onclick="closeStoreSocial()" data-social-label="group">مجموعة المتجر</a>
