@@ -4071,6 +4071,7 @@ async function loadCustomerDashboard(){
   window.customerDashboard=d;
   accountFillCounts();
   showDashboardView(window._accView||'orders');
+  if(window._accView!=='balance')tuLoad();
   accWatch();
 }
 // ---------- the account follows the order by itself ----------
@@ -4282,11 +4283,99 @@ function showDashboardView(view){
   else if(view==='subs')html=accRentals(d).map(x=>accRentalMarkup(x,ar)).join('')||accEmpty('🔁',accountText('أول ما طلبك يتسلّم هتشوف هنا فاضلك قد إيه','Once an order is delivered you will see here how long is left'));
   else if(view==='codes')html=(d.codes||[]).map(c=>customerCodeMarkup(c,ar)).join('')||accEmpty('🔑',accountText('لا توجد أكواد مرتبطة بحسابك','No codes are linked to this account'));
   else html=(d.ledger||[]).map(x=>{const a=Number(x.amount||0);return '<div class="acp-item"><span class="acp-led'+(a<0?' neg':'')+'">'+(a<0?'−':'+')+'</span><div class="acp-main"><b>'+accountEsc(x.note||x.entry_type||'—')+'</b><small class="acp-meta">'+accountEsc(({credit:accountText('إضافة رصيد','Top-up'),debit:accountText('خصم من الإدارة','Deduction'),purchase:accountText('دفع طلب','Order payment'),refund:accountText('رجوع رصيد','Refund')})[x.entry_type]||x.entry_type||'')+' · '+accountDate(x.created_at)+'</small></div><div class="acp-side"><b class="'+(a<0?'acp-neg':'acp-pos')+'"><bdi dir="ltr">'+(a<0?'-':'+')+Math.abs(a).toLocaleString('en-US')+'</bdi><small>'+(ar?' ج.م':' EGP')+'</small></b></div></div>';}).join('')||accEmpty('💰',accountText('لا توجد حركات على الرصيد','No balance activity'));
-  root.innerHTML='<div class="acp-list">'+html+'</div>';
+  root.innerHTML=(view==='balance'?'<div id="tuBox" class="tu-box">'+tuBox(ar)+'</div>':'')+'<div class="acp-list">'+html+'</div>';
+  if(view==='balance')tuLoad();
   root.querySelectorAll('.og-logo img').forEach(im=>{const it=im.closest('.acp-item');if(it&&typeof logoHue==='function')logoHue(im.getAttribute('src')).then(h=>{if(h!=null)it.style.setProperty('--tc','hsl('+h+' 85% 58%)');});});
 }
+// ---------- balance top-up ----------
+// How much, from which wallet and from which number. The database adds the money when the transfer's message arrives and matches; this page only asks and shows it.
+let tuI=null,tuOpen=false,tuA='',tuM='',tuS='',tuBusy=false,tuT=0,tuAsk='';
+const TU_PAY=[['vodafone_cash','فودافون كاش','Vodafone Cash'],['instapay','إنستاباي','InstaPay']];
+const TU_ERR={topup_amount:['المبلغ لازم يكون رقم صحيح جوه الحدود.','The amount must be a whole number within the limits.'],topup_sender:['بيانات اللي حوّلت منه مش صحيحة.','The sender details are not correct.'],topup_busy:['عندك 3 طلبات شحن مستنيين. كمّلهم أو الغي واحد الأول.','You have 3 waiting top-ups. Finish or cancel one first.'],topup_limit:['وصلت لأقصى عدد طلبات شحن النهارده. كلمنا لو محتاج مساعدة.','You reached the top-up limit for today. Contact us if you need help.'],topup_off:['الشحن واقف دلوقتي، جرّب بعد شوية.','Top-up is closed right now, try again later.'],maintenance:['المتجر بيتحدّث دلوقتي، جرّب بعد شوية.','The store is being updated, try again shortly.'],topup_account:['كمّل بيانات حسابك الأول.','Complete your account first.']};
+async function tuCall(name,args){
+  const ask=t=>fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(args||{})});
+  let r=await ask(accountSession.access_token);
+  if(r.status===401){const t=await accountToken();if(!t)throw new Error('');r=await ask(t);}
+  const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d&&d.message||'');return d;
+}
+const tuWait=()=>((tuI&&tuI.list)||[]).filter(t=>t.status==='pending');
+async function tuLoad(){
+  clearTimeout(tuT);if(!accountSession)return;const who=accountSession.user_id;
+  if(!document.hidden){try{
+    const was=tuI,d=await tuCall('topup_info');if(!accountSession||accountSession.user_id!==who)return;
+    tuI=d;
+    if(d&&JSON.stringify(was)!==JSON.stringify(d)){
+      const got=was?d.list.filter(t=>t.status!=='pending'&&(was.list.find(w=>w.id===t.id)||{}).status==='pending'):[];
+      const paid=got.filter(t=>t.status==='paid'),no=got.find(t=>t.status==='rejected');
+      if(paid.length){myBal=Number(d.balance)||0;try{loadSuccessSound();playSuccess();}catch(e){}toast('💰 '+accountText('اتضاف '+fmtEgp(paid.reduce((n,t)=>n+Number(t.credited),0))+' ج.م لرصيدك',fmtEgp(paid.reduce((n,t)=>n+Number(t.credited),0))+' EGP added to your balance'),true);
+        try{accApply(await accFetch(accountSession.access_token));}catch(e){}}
+      else if(no)toast(accountText('طلب الشحن ما اتأكدش، السبب في صفحة الرصيد','The top-up was not confirmed, see the reason in Balance'));
+      if(!(tuOpen&&was))tuDraw();
+    }
+  }catch(e){}}
+  if(tuWait().length)tuT=setTimeout(tuLoad,window._accView==='balance'&&document.getElementById('tuBox')?6000:20000);
+}
+function tuDraw(){const b=document.getElementById('tuBox');if(b)b.innerHTML=tuBox(currentLang==='ar');}
+function tuBox(ar){
+  if(!tuI)return '';
+  const T=(a,e)=>ar?a:e,cur=T(' ج.م',' EGP'),nm=m=>{const p=TU_PAY.find(x=>x[0]===m);return p?T(p[1],p[2]):m;};
+  let h=tuOpen&&tuI.on?tuForm(ar):tuI.on?'<button type="button" class="tu-open" onclick="tuShow(true)"><span>＋</span>'+T('اشحن رصيد','Top up')+'</button>':'';
+  tuI.list.forEach(t=>{
+    if(t.status==='pending'){const late=Date.now()-Date.parse(t.at)>10*60000;
+      h+='<div class="tu-card tu-wait"><div class="tu-top"><i class="od-spin"></i><div><b>'+T('مستنيين رسالة التحويل','Waiting for your transfer')+'</b><small><bdi>'+fmtEgp(t.amount)+cur+'</bdi> · '+nm(t.method)+' · '+T('من','from')+' <bdi dir="ltr">'+accountEsc(t.sender)+'</bdi></small></div></div>'
+        +'<p>'+(late?T('اتأخر شوية، ووصل عندنا تنبيه وهنراجعه بنفسنا. لو حوّلت مبلغ مختلف أو من رقم تاني كلمنا.','This is taking longer than usual; we were notified and will check it ourselves. If the amount or the number was different, contact us.'):T('أول ما التحويل يوصل، الرصيد هيتضاف لوحده. تقدر تقفل الصفحة عادي.','The balance is added by itself once the transfer arrives. You can close this page.'))+'</p>'
+        +'<div class="tu-acts"><button type="button" onclick="tuCopy(\''+accountEsc(t.code)+'\')"><bdi dir="ltr">'+accountEsc(t.code)+'</bdi> 📋</button><a href="'+accountEsc(customerSupportUrl(T('مرحبًا، حوّلت شحن رصيد ولسه ما اتضافش. رقم الطلب: ','Hello, I sent a balance top-up that has not been added yet. Request: ')+t.code+' - '+t.amount+' EGP'))+'" target="_blank" rel="noopener noreferrer">'+T('كلمنا','Contact us')+'</a><button type="button" class="tu-x" onclick="tuCancel(\''+accountEsc(t.id)+'\')">'+(tuAsk===t.id?T('أيوه، ما حوّلتش','Yes, I sent nothing'):T('إلغاء','Cancel'))+'</button></div></div>';}
+    else if((t.status==='rejected'||t.status==='expired')&&Date.now()-Date.parse(t.done)<3*864e5)
+      h+='<div class="tu-card tu-no"><b>'+(t.status==='rejected'?T('شحن '+fmtEgp(t.amount)+' ج.م ما اتأكدش','Top-up of '+fmtEgp(t.amount)+' EGP was not confirmed'):T('شحن '+fmtEgp(t.amount)+' ج.م انتهى وقته','Top-up of '+fmtEgp(t.amount)+' EGP timed out'))+'</b><small>'+accountEsc(t.note||T('ما وصلناش تحويل مطابق.','No matching transfer arrived.'))+' · '+T('لو حوّلت فعلًا كلمنا ومعاك رقم','If you did transfer, contact us with')+' <bdi dir="ltr">'+accountEsc(t.code)+'</bdi></small></div>';});
+  return h;
+}
+const tuNum=()=>{const v=latinDigits(tuA).trim();return /^\d{1,6}$/.test(v)?Number(v):NaN;};
+const tuFits=()=>{const n=tuNum();return n>=tuI.min&&n<=tuI.max;};
+function tuForm(ar){
+  const T=(a,e)=>ar?a:e;
+  return '<div class="tu-card tu-form"><div class="tu-head"><b>'+T('اشحن رصيد','Top up')+'</b><button type="button" class="tu-close" aria-label="'+T('قفل','Close')+'" onclick="tuShow(false)">×</button></div>'
+    +'<label class="tu-l" for="tuAmt">'+T('المبلغ','Amount')+'</label><div class="tu-amts">'+[50,100,200,500,1000].filter(v=>v>=tuI.min&&v<=tuI.max).map(v=>'<button type="button" data-v="'+v+'" class="'+(tuNum()===v?'on':'')+'" onclick="tuAmt('+v+')">'+fmtEgp(v)+'</button>').join('')+'</div>'
+    +'<div class="tu-in"><input id="tuAmt" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="off" value="'+accountEsc(tuA)+'" placeholder="'+T('أو اكتب مبلغ تاني','or type another amount')+'" oninput="tuAmt(this.value,1)"><span>'+T('ج.م','EGP')+'</span></div><small class="tu-err" id="tuE1" role="alert"></small>'
+    +'<span class="tu-l">'+T('هتحوّل بإيه؟','How will you pay?')+'</span><div class="tu-ms">'+TU_PAY.map(p=>'<button type="button" data-m="'+p[0]+'" class="'+(tuM===p[0]?'on':'')+'" onclick="tuPick(\''+p[0]+'\')"><img src="img/pay/'+p[0]+'.png" alt="" width="34" height="34"><b>'+T(p[1],p[2])+'</b></button>').join('')+'</div>'
+    +'<div id="tuPay">'+tuPay(ar)+'</div></div>';
+}
+function tuPay(ar){
+  if(!tuM||!tuFits())return '';
+  const T=(a,e)=>ar?a:e,vf=tuM==='vodafone_cash',no=PAY_COPY[tuM],who=((ar?PAY_INFO:PAY_INFO_EN)[tuM].split('\n')[1]||'').replace(/^[^:]*:\s*/,''),n=tuNum();
+  const row=(l,v,c,cls)=>'<div class="info-row'+(cls||'')+'"><span class="info-label">'+l+'</span><span class="info-value">'+v+'</span>'+(c?'<button type="button" class="copy-ic" onclick="tuCopy(\''+c+'\')" aria-label="'+T('نسخ','Copy')+'">📋</button>':'')+'</div>';
+  return '<span class="tu-l">'+T('حوّل المبلغ ده بالظبط','Send exactly this amount')+'</span><div class="tu-to">'+row(T('على رقم','To'),no,no)+row(T('الاسم','Name'),accountEsc(who))+row(T('المبلغ','Amount'),'<bdi dir="'+(ar?'rtl':'ltr')+'">'+fmtEgp(n)+T(' ج.م',' EGP')+'</bdi>',String(n),' amt-row')+'</div>'
+    +'<label class="tu-l" for="tuFrom">'+(vf?T('الرقم اللي حوّلت منه','The number you sent from'):T('يوزر إنستاباي اللي حوّلت منه','The InstaPay username you sent from'))+'</label><div class="tu-in"><input id="tuFrom" dir="ltr" autocomplete="off" maxlength="60"'+(vf?' inputmode="tel" placeholder="01xxxxxxxxx"':' placeholder="username@instapay"')+' value="'+accountEsc(tuS)+'" oninput="tuS=this.value;document.getElementById(\'tuE2\').textContent=\'\'"></div><small class="tu-err" id="tuE2" role="alert"></small>'
+    +'<button type="button" class="tu-go" id="tuGo" onclick="tuSend(this)">'+T('حوّلت، أكّد الشحن','I sent it, confirm')+'</button>'
+    +'<p class="tu-note">'+T('لو المبلغ أو الرقم اختلف، الشحن بيستنى مراجعتنا. الرصيد للشراء من المتجر بس ومش بيترد كاش.','If the amount or the number differs, the top-up waits for our review. The balance is for buying from the store only and is not refunded in cash.')+'</p>';
+}
+function tuShow(on){tuOpen=on;if(!on){tuA='';tuM='';tuS='';}tuDraw();if(on)document.getElementById('tuBox').scrollIntoView({block:'nearest',behavior:'smooth'});}
+function tuPayDraw(){const b=document.getElementById('tuPay');if(b)b.innerHTML=tuPay(currentLang==='ar');}
+function tuAmt(v,typed){
+  tuA=String(v);const i=document.getElementById('tuAmt'),e=document.getElementById('tuE1');if(!typed)i.value=tuA;
+  document.querySelectorAll('.tu-amts button').forEach(b=>b.classList.toggle('on',Number(b.dataset.v)===tuNum()));
+  e.textContent=tuA.trim()&&!tuFits()?accountText('من '+fmtEgp(tuI.min)+' لـ '+fmtEgp(tuI.max)+' ج.م، من غير كسور','From '+fmtEgp(tuI.min)+' to '+fmtEgp(tuI.max)+' EGP, whole numbers'):'';tuPayDraw();
+}
+function tuPick(m){
+  if(tuM!==m){tuM=m;const old=tuI.list.find(t=>t.method===m);tuS=old?old.sender:'';}
+  document.querySelectorAll('.tu-ms button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));tuPayDraw();
+  if(!tuFits()){const i=document.getElementById('tuAmt');if(!tuA.trim())document.getElementById('tuE1').textContent=accountText('اكتب المبلغ الأول','Enter the amount first');i.focus();}
+}
+function tuCopy(v){const ok=()=>toast(accountText('اتنسخ ✓','Copied ✓'));if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>fallbackCopy(v,ok));else fallbackCopy(v,ok);}
+async function tuSend(b){
+  if(tuBusy)return;const vf=tuM==='vodafone_cash',v=vf?egPhone(tuS):latinDigits(tuS).trim(),e=document.getElementById('tuE2');
+  if(vf?!/^01[0125]\d{8}$/.test(v):!/^[a-z0-9._-]{3,40}(@instapay)?$/i.test(v)){e.textContent=vf?accountText('اكتب رقم موبايل صحيح من 11 رقم','Enter a correct 11-digit mobile number'):accountText('اكتب اليوزر زي ما هو في إنستاباي، بالإنجليزي','Enter the username as it is in InstaPay');document.getElementById('tuFrom').focus();return;}
+  tuBusy=true;b.disabled=true;b.textContent=accountText('جاري التسجيل...','Saving...');
+  try{await tuCall('topup_start',{p_amount:tuNum(),p_method:tuM,p_sender:v});tuOpen=false;tuA=tuM=tuS='';await tuLoad();tuDraw();const x=document.querySelector('#tuBox .tu-wait');if(x)x.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  catch(x){const m=TU_ERR[x.message];e.textContent=m?accountText(m[0],m[1]):accountText('ما اتسجلش، جرّب تاني.','Not saved, try again.');if(b.isConnected){b.disabled=false;b.textContent=accountText('حوّلت، أكّد الشحن','I sent it, confirm');}}
+  finally{tuBusy=false;}
+}
+async function tuCancel(id){
+  if(tuAsk!==id){tuAsk=id;tuDraw();setTimeout(()=>{if(tuAsk===id){tuAsk='';tuDraw();}},5000);return;}
+  tuAsk='';try{await tuCall('topup_cancel',{p_id:id});}catch(e){toast(accountText('ما اتلغاش، جرّب تاني','Not cancelled, try again'));}
+  await tuLoad();tuDraw();
+}
 function beginPasswordRecovery(){const p=window.customerDashboard?.profile;accountEmail=p?.email||'';accountMode='recovery';accountOtpReady=false;accountSession=null;clearAccountSavedSession();renderAccountButton();renderAccount();const em=document.getElementById('acEmail');if(em)em.value=accountEmail;}
-function signOutAccount(close=true){if(accountSession?.access_token)fetch(ACCOUNT_SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}}).catch(()=>{});accountSession=null;clearAccountSavedSession();renderAccountButton();if(close)closeAccount();else if(document.getElementById('accountOverlay')?.classList.contains('on'))renderAccount();}
+function signOutAccount(close=true){if(accountSession?.access_token)fetch(ACCOUNT_SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:ACCOUNT_SB_KEY,Authorization:'Bearer '+accountSession.access_token}}).catch(()=>{});accountSession=null;tuI=null;tuOpen=false;tuA=tuM=tuS='';clearTimeout(tuT);clearAccountSavedSession();renderAccountButton();if(close)closeAccount();else if(document.getElementById('accountOverlay')?.classList.contains('on'))renderAccount();}
 function accountRememberMe(){return localStorage.getItem('alalmie_remember_account')==='1';}
 function saveAccountSession(session,remember){localStorage.removeItem('alalmie_account_session');sessionStorage.removeItem('alalmie_account_session');localStorage.setItem('alalmie_remember_account',remember?'1':'0');(remember?localStorage:sessionStorage).setItem('alalmie_account_session',JSON.stringify(session));}
 function clearAccountSavedSession(){localStorage.removeItem('alalmie_account_session');sessionStorage.removeItem('alalmie_account_session');localStorage.removeItem('alalmie_remember_account');}
