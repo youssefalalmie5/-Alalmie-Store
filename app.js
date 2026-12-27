@@ -484,7 +484,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${orderSuccess.view?(orderSuccess.cust?(ar?'👥 الطلب لزبون: ابعتله رابط الطلب، وبيانات التفعيل هتظهرله فيه أول ما تجهز.':'👥 For a customer: send them the order link. The activation details appear there once ready.'):(ar?'🔑 بيانات التفعيل هتظهر في صفحة طلبك أول ما تجهز. احفظ الرابط عشان ترجعلها.':'🔑 Your activation details appear on your order page once ready. Save the link to come back to it.')):orderSuccess.cust?(ar?'👥 الطلب لزبون: ادّيله رقم الطلب، يتابع بيه من «تتبع طلب من غير حساب».':'👥 For a customer: give them this order number to track it without an account.'):(ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.')}</p><div class="od-acts">${orderSuccess.view?`${orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();closeTool();goOpen('${orderSuccess.view}')">🔑 ${ar?'افتح صفحة طلبك':'Open your order page'}</button>`}<button type="button" class="${orderSuccess.cust?'od-st':'od-lk'}" data-copy="${accountEsc(goLink(orderSuccess.view))}" onclick="goCopy(this,event)">🔗 ${orderSuccess.cust?(ar?'انسخ رابط الطلب لزبونك':'Copy the order link for your customer'):(ar?'انسخ رابط الطلب':'Copy the order link')}</button>`:orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>`}${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
+      payBlock=`<div class="order-done${odShut()?' od-shut':''}"><div class="od-ic">✓</div><b id="odHead">${odHead(ar)}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}${odCan()?`<div class="od-live" id="odLive">${odLive(ar)}</div>`:''}${orderSuccess.cust?`<p class="od-note">${orderSuccess.view?(ar?'👥 الطلب لزبون: ابعتله رابط الطلب، وبيانات التفعيل هتظهرله فيه أول ما تجهز.':'👥 For a customer: send them the order link. The activation details appear there once ready.'):(ar?'👥 الطلب لزبون: ادّيله رقم الطلب، يتابع بيه من «تتبع طلب من غير حساب».':'👥 For a customer: give them this order number to track it without an account.')}</p>`:odCan()?'':`<p class="od-note">${ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.'}</p>`}<div class="od-acts">${orderSuccess.view?`${orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();closeTool();goOpen('${orderSuccess.view}')">🔑 ${ar?'افتح صفحة طلبك':'Open your order page'}</button>`}<button type="button" class="${orderSuccess.cust?'od-st':'od-lk'}" data-copy="${accountEsc(goLink(orderSuccess.view))}" onclick="goCopy(this,event)">🔗 ${orderSuccess.cust?(ar?'انسخ رابط الطلب لزبونك':'Copy the order link for your customer'):(ar?'انسخ رابط الطلب':'Copy the order link')}</button>`:orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>`}${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -746,6 +746,39 @@ function shakeField(){
   clearTimeout(el._shT); el._shT=setTimeout(()=>el.classList.remove('shake'),1400);
 }
 let orderSuccess=null;
+// ---------- the success screen waits for the delivery ----------
+// While the customer stays on it, it follows the order and shows a loading sign. Once the order is delivered the sign goes
+// and the details take its place. A guest's order is read with its private link, a signed-in customer's from the account.
+let odO=null,odTimer=0,odSince=0;
+const odCan=()=>!!(orderSuccess&&(orderSuccess.view||(accountSession&&!orderSuccess.cust)));
+const odShut=()=>!!odO&&(odO.status==='cancelled'||odO.status==='refunded');
+const odHead=ar=>odShut()?(ar?'الطلب اتقفل':'Order closed'):odO&&odO.status==='completed'?(ar?'طلبك جاهز 🎉':'Your order is ready 🎉'):(ar?'تم تسجيل طلبك':'Order placed');
+function odLive(ar){
+  const T=(a,e)=>ar?a:e,o=odO||{status:orderSuccess.paid?'paid':'pending'},st=o.status;
+  if(st==='cancelled'||st==='refunded')return ordTrack(o,ar);
+  if(st==='completed')return ordDelivery(o,ar)||'<b class="od-lt">'+T('طلبك اتنفّذ ✓','Your order is done ✓')+'</b>';
+  return '<div class="od-load" role="status"><i class="od-spin"></i><b class="od-lt">'+(st==='pending'?T('مستنيين تأكيد الدفع','Waiting for the payment to be confirmed'):T('الدفع اتأكد، وطلبك بيتجهّز','Payment confirmed, preparing your order'))+'</b>'
+    +'<small>'+T('خليك هنا، وبيانات الخدمة هتظهر لوحدها أول ما الطلب يتسلّم.','Stay here: the details appear by themselves once the order is delivered.')+'<br>'
+    +(orderSuccess.view?T('ولو خرجت، هتلاقيها في صفحة طلبك.','If you leave, you will find them on your order page.'):T('ولو خرجت، هتلاقيها في «حسابي».','If you leave, you will find them in "My account".'))+'</small></div>'+ordTrack(o,ar);
+}
+async function odPoll(){
+  clearTimeout(odTimer);const s=orderSuccess;if(!s||!odCan())return;
+  if(!document.hidden){
+    try{
+      let o;
+      if(s.view)o=await orderByLink(s.view);
+      else{const q='orders?order_id=eq.'+encodeURIComponent(s.ref)+'&select=order_id,status,delivery,close_reason';let r;try{r=await accountRest(q,accountSession.access_token);}catch(x){const t=await accountToken();if(!t)throw x;r=await accountRest(q,t);}o=r[0];}
+      if(orderSuccess!==s)return;
+      if(o&&JSON.stringify([o.status,o.delivery,o.close_reason])!==JSON.stringify(odO&&[odO.status,odO.delivery,odO.close_reason])){
+        const was=odO?odO.status:s.paid?'paid':'pending',ar=currentLang==='ar',box=document.getElementById('odLive'),h=document.getElementById('odHead');odO=o;
+        if(box)box.innerHTML=odLive(ar);if(h){h.textContent=odHead(ar);h.parentElement.classList.toggle('od-shut',odShut());}
+        if(o.status==='completed'&&was!=='completed'){playSuccess();if(box)box.scrollIntoView({behavior:'smooth',block:'center'});}
+      }
+    }catch(e){if(orderSuccess!==s)return;}
+  }
+  if(!odO||['pending','paid','processing'].includes(odO.status))odTimer=setTimeout(odPoll,Date.now()-odSince<6e5?5000:15000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&orderSuccess&&(!odO||odO.status!=='completed'))odPoll();});
 let transferRef='',proofHash='',orderEmail='',orderEmailSent=false,orderEmailVerified=false,orderEmailToken='',orderCodeVal='';
 let emailVerifyMode=false,otpEmail='',otpSent=false,otpCodeInput='',otpSending=false,otpVerifying=false;
 function resetOtpState(){emailVerifyMode=false;otpEmail='';otpSent=false;otpCodeInput='';otpSending=false;otpVerifying=false;}
@@ -820,6 +853,7 @@ ${_view&&!_cust?'🔑 *صفحة الطلب:* '+goLink(_view)+'\n\n':''}${_full?'
     playSuccess();
     orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,cust:_cust,view:_view,paid:saved.order.status==='paid'};
     if(accountSession&&!_cust)accWatch(true);
+    odO=null;odSince=Date.now();clearTimeout(odTimer);odTimer=setTimeout(odPoll,2500);
     if(_bused>0){myBal=null;useBal=false;}
     emailVerifyMode=false;
     renderModal();
@@ -3634,13 +3668,12 @@ function goOpen(t,n){
   goPoll();
 }
 function goClose(){if(!goT)return;const h='#order='+goT;goT='';goO=null;goErr='';clearTimeout(goTimer);if(accountMode==='order')accountMode='home';if(location.hash===h)history.replaceState(history.state,'',location.pathname+location.search);}
+async function orderByLink(t){const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/order_by_link',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})});if(!r.ok)throw new Error('order '+r.status);return r.json();}
 async function goPoll(){
   clearTimeout(goTimer);const t=goT;if(!t)return;
   if(!document.hidden){
     try{
-      const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/order_by_link',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})});
-      if(!r.ok)throw new Error('order '+r.status);
-      const o=await r.json();if(goT!==t)return;
+      const o=await orderByLink(t);if(goT!==t)return;
       const was=goO?goO.status:'',err=o?'':'gone',changed=err!==goErr||JSON.stringify(o)!==JSON.stringify(goO);goErr=err;goO=o;
       if(o)goPut({t,id:o.order_id,tool:o.tool,plan:o.plan,at:Date.parse(o.created_at)});
       if(changed)renderAccount();
@@ -3989,28 +4022,29 @@ function customerOrderMarkup(order,ar){
     +'</div>';
 }
 // tap an order: progress, copyable order number and (once the owner sends them) the activation details
-function customerOrderDetails(order,ar,id){
+const ordCopy=(v,ar)=>'<button type="button" class="acp-copy" data-copy="'+accountEsc(v)+'" onclick="accCopyBtn(this,event)">'+(ar?'نسخ':'Copy')+'</button>';
+const ordRow=(label,v,ltr,ar)=>'<div class="ord-row"><span>'+label+'</span><b'+(ltr?' dir="ltr"':'')+'>'+accountEsc(v)+'</b>'+ordCopy(v,ar)+'</div>';
+function ordTrack(order,ar){
   const T=(a,e)=>ar?a:e;
   const steps=[['pending',T('اتبعت','Sent')],['paid',T('الدفع اتأكد','Paid')],['processing',T('جاري التنفيذ','In progress')],['completed',T('اتسلّم','Delivered')]];
-  const st=order.status,closed=st==='cancelled'||st==='refunded';
-  const idx=st==='completed'?steps.length:Math.max(0,steps.findIndex(s=>s[0]===st)); // completed: every step done
-  const track=closed
-    ?'<div class="ord-closed">'+(st==='refunded'?T('↩️ الطلب ده اتردّ','↩️ This order was refunded'):T('✖️ الطلب ده اتلغى','✖️ This order was cancelled'))+(order.close_reason?'<br><small>'+T('السبب: ','Reason: ')+accountEsc(order.close_reason)+'</small>':'')+'</div>'
-    :'<div class="ord-steps">'+steps.map((s,i)=>'<div class="os'+(i<idx?' done':i===idx?' now':'')+'"><i>'+(i<idx?'✓':i+1)+'</i><span>'+s[1]+'</span></div>').join('')+'</div>';
-  const copyBtn=v=>'<button type="button" class="acp-copy" data-copy="'+accountEsc(v)+'" onclick="accCopyBtn(this,event)">'+T('نسخ','Copy')+'</button>';
-  const row=(label,v,ltr)=>'<div class="ord-row"><span>'+label+'</span><b'+(ltr?' dir="ltr"':'')+'>'+accountEsc(v)+'</b>'+copyBtn(v)+'</div>';
-  const d=order.delivery&&typeof order.delivery==='object'?order.delivery:null;
-  let dlv='';
-  if(d&&(d.user||d.pass||d.note)){
-    dlv='<div class="ord-dlv"><div class="ord-dlv-h">🔑 '+T('بيانات التفعيل','Activation details')+'</div>'
-      +(d.user?row(T('اليوزر','Username'),d.user,true):'')
-      +(d.pass?row(T('الباسورد','Password'),d.pass,true):'')
-      +(d.note?'<div class="ord-note">'+accountEsc(d.note)+copyBtn(d.note)+'</div>':'')+'</div>';
-  }else if(st==='paid'||st==='processing'){
-    dlv='<div class="ord-wait">⏳ '+T('بيانات التفعيل هتظهر هنا أول ما تجهز','Your activation details will appear here once ready')+'</div>';
-  }
-  return '<div class="acp-more">'+track
-    +row(T('رقم الطلب','Order no.'),id,true)
+  const st=order.status,idx=st==='completed'?steps.length:Math.max(0,steps.findIndex(s=>s[0]===st)); // completed: every step done
+  if(st==='cancelled'||st==='refunded')return '<div class="ord-closed">'+(st==='refunded'?T('↩️ الطلب ده اتردّ','↩️ This order was refunded'):T('✖️ الطلب ده اتلغى','✖️ This order was cancelled'))+(order.close_reason?'<br><small>'+T('السبب: ','Reason: ')+accountEsc(order.close_reason)+'</small>':'')+'</div>';
+  return '<div class="ord-steps">'+steps.map((s,i)=>'<div class="os'+(i<idx?' done':i===idx?' now':'')+'"><i>'+(i<idx?'✓':i+1)+'</i><span>'+s[1]+'</span></div>').join('')+'</div>';
+}
+// the details the customer gets: user name and password, or whatever text the service gives
+function ordDelivery(order,ar){
+  const T=(a,e)=>ar?a:e,d=order.delivery&&typeof order.delivery==='object'?order.delivery:null;
+  if(!d||!(d.user||d.pass||d.note))return '';
+  return '<div class="ord-dlv"><div class="ord-dlv-h">🔑 '+T('بيانات التفعيل','Activation details')+'</div>'
+    +(d.user?ordRow(T('اليوزر','Username'),d.user,true,ar):'')
+    +(d.pass?ordRow(T('الباسورد','Password'),d.pass,true,ar):'')
+    +(d.note?'<div class="ord-note">'+accountEsc(d.note)+ordCopy(d.note,ar)+'</div>':'')+'</div>';
+}
+function customerOrderDetails(order,ar,id){
+  const T=(a,e)=>ar?a:e,st=order.status;
+  const dlv=ordDelivery(order,ar)||(st==='paid'||st==='processing'?'<div class="ord-wait">⏳ '+T('بيانات التفعيل هتظهر هنا أول ما تجهز','Your activation details will appear here once ready')+'</div>':'');
+  return '<div class="acp-more">'+ordTrack(order,ar)
+    +ordRow(T('رقم الطلب','Order no.'),id,true,ar)
     +'<div class="ord-row"><span>'+T('التاريخ','Date')+'</span><b>'+accountDate(order.created_at)+'</b></div>'
     +dlv+(accIsOpen(order)?'':accAgainBtn(order,'acp-act acp-again2',accountText('🔁 اطلب تاني','🔁 Order again')))+'</div>';
 }
