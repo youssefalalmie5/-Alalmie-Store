@@ -74,7 +74,7 @@ function dataForm(ar){
   return '<div class="account-renew-form data-form"><p>'+dataHint(n,toolAccountType,ar)+'</p>'
     +(reg&&(isNew||n.account==='have')?'<a class="ac-register-btn" href="'+atob(reg)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">👤 '+(isNew?(ar?'سجّل على موقع الأداة':'Register on the tool website'):(ar?'ما عندكش حساب؟ سجّل من هنا':'No account? Register here'))+'</a>':'')
     +n.need.map(k=>{const f=DATA_FIELDS[k];return '<div class="ac-field"><label class="field-label" for="df_'+k+'">'+dataName(k,ar)+'</label><input id="df_'+k+'" type="'+(f.type||'text')+'" class="field-input" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"'+(f.mode?' inputmode="'+f.mode+'"':'')+' maxlength="120" placeholder="'+f.ph+'" value="'+accountEsc(toolData[k]||'')+'" oninput="toolData.'+k+'=this.value;this.parentNode.querySelector(\'.field-err\').textContent=\'\'" onclick="event.stopPropagation()"><small class="field-err"></small></div>';}).join('')
-    +'<div class="sel-confirm">'+ringHtml("event.stopPropagation();ringThen(this,'confirmAccountStep')",ar?'تأكيد البيانات':'Confirm details','','&#10003;')+'</div></div>';
+    +'<div class="sel-confirm">'+ringHtml("event.stopPropagation();if(dataCheck())ringThen(this,'confirmAccountStep')",ar?'تأكيد البيانات':'Confirm details','','&#10003;')+'</div></div>';
 }
 let discountCode='',discountAmount=0,discountValid=false,discountChecking=false;
 let activeOffer=null;
@@ -610,11 +610,16 @@ function chooseAccountType(type){
   toolAccountType=type;
   slideDir=1; renderModal();
 }
-function confirmAccountStep(){
+// marks what is wrong or missing; true when everything is there
+function dataCheck(){
   const ar=currentLang==='ar';
   let bad=null;
   planNeed().need.forEach(k=>{if(dataOk(k,toolData[k]))return;const el=document.getElementById('df_'+k);if(!el)return;el.parentNode.querySelector('.field-err').textContent=DATA_FIELDS[k].bad[ar?0:1];bad=bad||el;});
-  if(bad){bad.focus();return;}
+  if(bad)bad.focus();
+  return !bad;
+}
+function confirmAccountStep(){
+  if(!dataCheck())return;
   pushTm(); stage='pay'; slideDir=1; clearRingMem(); renderModal();
 }
 // ---- phone Back button: steps back through the popup (details -> pay -> plan -> close) ----
