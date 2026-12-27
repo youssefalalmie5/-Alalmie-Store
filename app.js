@@ -484,7 +484,7 @@ function buildPanel(){
   }
   if(stage==='details'){
     if(orderSuccess){
-      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${orderSuccess.cust?(ar?'👥 الطلب لزبون: ادّيله رقم الطلب، يتابع بيه من «تتبع طلب من غير حساب».':'👥 For a customer: give them this order number to track it without an account.'):(ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.')}</p><div class="od-acts">${orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>`}${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
+      payBlock=`<div class="order-done"><div class="od-ic">✓</div><b>${ar?'تم تسجيل طلبك':'Order placed'}</b><div class="od-no">${ar?'رقم الطلب للتتبع':'Order number to track'}: <b dir="ltr">${accountEsc(orderSuccess.ref||'')}</b> <button type="button" class="copy-id-btn" onclick="event.stopPropagation();navigator.clipboard.writeText('${accountEsc(orderSuccess.ref||'')}').then(()=>{this.textContent='✓';setTimeout(()=>this.textContent='📋',1200)}).catch(()=>toast('${ar?'مش قادر ينسخ':'Cannot copy'}'))" title="${ar?'نسخ رقم الطلب':'Copy order number'}">📋</button></div>${orderSuccess.bal>0?`<p class="od-note od-bal">${orderSuccess.paid?(ar?'💰 اتدفع من رصيدك '+fmtEgp(orderSuccess.bal)+' ج.م — طلبك اتأكد ومستني التنفيذ.':'💰 Paid '+fmtEgp(orderSuccess.bal)+' EGP from your balance — order confirmed.'):(ar?'💰 اتخصم '+fmtEgp(orderSuccess.bal)+' ج.م من رصيدك، وباقي المبلغ هيتأكد بعد مراجعة التحويل.':'💰 '+fmtEgp(orderSuccess.bal)+' EGP taken from your balance; the rest is confirmed after the transfer is checked.')}</p>`:''}<p class="od-note">${orderSuccess.view?(orderSuccess.cust?(ar?'👥 الطلب لزبون: ابعتله رابط الطلب، وبيانات التفعيل هتظهرله فيه أول ما تجهز.':'👥 For a customer: send them the order link. The activation details appear there once ready.'):(ar?'🔑 بيانات التفعيل هتظهر في صفحة طلبك أول ما تجهز. احفظ الرابط عشان ترجعلها.':'🔑 Your activation details appear on your order page once ready. Save the link to come back to it.')):orderSuccess.cust?(ar?'👥 الطلب لزبون: ادّيله رقم الطلب، يتابع بيه من «تتبع طلب من غير حساب».':'👥 For a customer: give them this order number to track it without an account.'):(ar?'احفظ رقم الطلب ده. تقدر تتابع طلبك من "تتبع الطلب" برقم الطلب.':'Save this order number. You can track your order with it.')}</p><div class="od-acts">${orderSuccess.view?`${orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();closeTool();goOpen('${orderSuccess.view}')">🔑 ${ar?'افتح صفحة طلبك':'Open your order page'}</button>`}<button type="button" class="${orderSuccess.cust?'od-st':'od-lk'}" data-copy="${accountEsc(goLink(orderSuccess.view))}" onclick="goCopy(this,event)">🔗 ${orderSuccess.cust?(ar?'انسخ رابط الطلب لزبونك':'Copy the order link for your customer'):(ar?'انسخ رابط الطلب':'Copy the order link')}</button>`:orderSuccess.cust?'':`<button type="button" class="od-st" onclick="event.stopPropagation();openOrderStatus('${accountEsc(orderSuccess.ref||'')}')">📦 ${ar?'حالة الطلب':'Order status'}</button>`}${orderSuccess.tg?`<a class="od-tg2" href="${accountEsc(orderSuccess.tg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تابع على Telegram':'Follow on Telegram'}</a>`:accountSession?`<a class="od-tg2" href="https://t.me/AlalmieStorebot?start=st${encodeURIComponent(orderSuccess.ref||'')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✈️ ${ar?'تتبع على Telegram':'Track on Telegram'}</a>`:''}<a class="od-wa" href="${orderSuccess.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>${ar?'واتساب':'WhatsApp'}</a></div>${orderSuccess.tg?`<p class="od-note">${ar?'اربط Telegram وهيوصلك تأكيد الدفع ومراحل التنفيذ وبيانات التفعيل أول بأول.':'Link Telegram to get payment confirmation, progress and activation details.'}</p>`:''}</div>`;
     }else if(emailVerifyMode){
       const durTxt=selectedPlan?(ar?(selectedPlan.duration_ar||selectedPlan.duration_en):(selectedPlan.duration_en||selectedPlan.duration_ar)):'—';
       const chipsHtml=`<div class="os-chips"><span class="os-chip">🛠️ <b>${accountEsc(selectedTool.name)}</b></span><span class="os-chip">⏱️ <b>${accountEsc(durTxt)}</b></span><span class="os-chip">💳 <b>${accountEsc(selectedPay.name)}</b></span></div>`;
@@ -803,6 +803,7 @@ async function saveOrderAfterOtp(){
     const now=new Date();
     const _oprice=activeOffer?fmtEgp(activeOffer.offer_price):fmtEgp(selectedPlan.price);
     const _ousd=activeOffer&&activeOffer.offer_usd!=null?activeOffer.offer_usd:selectedPlan.usd;
+    const _view=goSave(saved);
     const msg=`* طلب جديد — العالمي Store*
 _______________
 🧾 *رقم الطلب:* ${saved.order.order_id}
@@ -814,10 +815,10 @@ ${_full?'':'🔁 *المحوّل منه:* '+cleanSender()+'\n'}${_bused>0?'💰 
 📅 *التاريخ:* ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 ⏰ *الوقت:* ${now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 
-${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعايز أكمل الطلب*'}`;
+${_view&&!_cust?'🔑 *صفحة الطلب:* '+goLink(_view)+'\n\n':''}${_full?'✅ *دفعت من رصيد حسابي*':'✅ *أنا حولت وعايز أكمل الطلب*'}`;
     const link='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     playSuccess();
-    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,cust:_cust,paid:saved.order.status==='paid'};
+    orderSuccess={id:String(saved.order.order_id).slice(0,8).toUpperCase(),ref:String(saved.order.order_id),link,tg:/^https:\/\/t\.me\//.test(saved.tg_url||'')?saved.tg_url:'',bal:_bused,cust:_cust,view:_view,paid:saved.order.status==='paid'};
     if(accountSession&&!_cust)accWatch(true);
     if(_bused>0){myBal=null;useBal=false;}
     emailVerifyMode=false;
@@ -1668,6 +1669,7 @@ const ACCOUNT_SB_KEY='sb_publishable_VgARueC39cf49KljvmP0GA_IvJpy46x';
 const STOREFRONT_API=ACCOUNT_SB_URL+'/functions/v1/storefront-api';
 let accountPendingRegistration=null;
 try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pending_email_registration')||'null');}catch{}
+let goT='',goNext='',goO=null,goErr='',goTimer=0; // a guest's order page (goOpen)
 let accountMode=accountPendingRegistration?'register':'home',accountOtpReady=false,accountEmail=accountPendingRegistration?.email||'';
 async function saveStoreOrder(proofUrl=''){
   const token=accountSession&&!asCustomer()?await accountToken():null;
@@ -1681,9 +1683,9 @@ function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',balance_changed:ar?'رصيدك اتغير، راجع المبلغ وجرب تاني.':'Your balance changed. Check the amount and try again.',maintenance:ar?'المتجر بيتحدث دلوقتي، جرب بعد دقايق.':'The store is updating. Try again in a few minutes.',plan_required:ar?'اختار الباقة الأول.':'Choose a plan first.',plan_unavailable:ar?'الباقة دي مش متاحة دلوقتي، حدّث الصفحة واختار تاني.':'This plan is no longer available. Refresh and choose again.',offer_expired:ar?'العرض ده انتهى، حدّث الصفحة.':'This offer has ended. Refresh the page.',discount_invalid:ar?'كود الخصم مش صحيح أو منتهي أو خلص.':'Discount code is invalid, expired or used up.',catalog_unavailable:ar?'تعذر التحقق من السعر، حاول تاني.':'Could not verify the price. Try again.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
-function showAccountMode(mode){accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
-function openAccount(){document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';document.body.classList.add('account-open');document.getElementById('accountOverlay').scrollTop=0;if(!accountSession&&!accountPendingRegistration&&!accountOtpReady)accountMode='home';renderAccount();}
-function closeAccount(){document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';document.body.classList.remove('account-open');}
+function showAccountMode(mode){if(mode!=='order')goClose();accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
+function openAccount(){if(goNext){goT=goNext;goNext='';}else goClose();document.getElementById('accountOverlay').classList.add('on');document.body.style.overflow='hidden';document.body.classList.add('account-open');document.getElementById('accountOverlay').scrollTop=0;if(goT)accountMode='order';else if(!accountSession&&!accountPendingRegistration&&!accountOtpReady)accountMode='home';renderAccount();}
+function closeAccount(){goClose();document.getElementById('accountOverlay').classList.remove('on');document.body.style.overflow='';document.body.classList.remove('account-open');}
 function openOffersFromNav(){closeAccount();openOffers();}
 
 function toggleStoreSocial(){document.getElementById('storeSocialMenu')?.classList.toggle('open');}
@@ -2382,8 +2384,8 @@ async function _botSaveOrder(){
     otpEmail=botOrder.email||accountSession?.email||'';orderEmailToken='';proofHash='';
     var saved=await saveStoreOrder('');
     var orderId=String(saved.order.order_id).slice(0,8).toUpperCase();
-    var _oprice=fmtEgp(Number(selectedPlan.price)||0);
-    var msg='* طلب جديد — العالمي Store*\n_______________\n🧾 *رقم الطلب:* '+saved.order.order_id+'\n🛠️ *الأداة:* '+selectedTool.name+'\n⏱️ *المدة:* '+(selectedPlan.duration_ar||selectedPlan.duration_en)+'\n💰 *السعر:* '+_oprice+' ج.م\n💳 *الدفع:* '+selectedPay.name+'\n🔁 *المحوّل منه:* '+senderVal+(botOrder.email?'\n📧 *الإيميل:* '+botOrder.email:'')+'\n_______________\n✅ *أنا حولت وعايز أكمل الطلب*';
+    var _oprice=fmtEgp(Number(selectedPlan.price)||0),_view=goSave(saved);botOrder.view=_view;
+    var msg='* طلب جديد — العالمي Store*\n_______________\n🧾 *رقم الطلب:* '+saved.order.order_id+'\n🛠️ *الأداة:* '+selectedTool.name+'\n⏱️ *المدة:* '+(selectedPlan.duration_ar||selectedPlan.duration_en)+'\n💰 *السعر:* '+_oprice+' ج.م\n💳 *الدفع:* '+selectedPay.name+'\n🔁 *المحوّل منه:* '+senderVal+(botOrder.email?'\n📧 *الإيميل:* '+botOrder.email:'')+(_view?'\n🔑 *صفحة الطلب:* '+goLink(_view):'')+'\n_______________\n✅ *أنا حولت وعايز أكمل الطلب*';
     var waLink='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
     botOrder.orderId=orderId;botOrder.waLink=waLink;botOrder.step='done';
     return{text:'_bot_order_done_',qr_ar:['طلب جديد 🛒','القائمة الرئيسية'],qr_en:['New order 🛒','Main menu']};
@@ -2488,7 +2490,7 @@ function _botOrderSummaryHtml(ar){
 }
 function _botOrderDoneHtml(ar){
   if(!botOrder)return '';
-  return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div><a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
+  return '<div class="bot-order-done"><div class="bod-icon">✅</div><div class="bod-title">'+(ar?'تم حفظ الطلب بنجاح!':'Order saved successfully!')+'</div><div class="bod-id">'+(ar?'رقم الطلب: ':'Order #: ')+botOrder.orderId+'</div><div class="bod-msg">'+(ar?'ابعت التفاصيل على الواتساب عشان نأكد الطلب بسرعة 👇':'Send the details on WhatsApp so we can confirm quickly 👇')+'</div>'+(botOrder.view?'<button type="button" class="od-lk" style="width:100%;margin-bottom:8px" onclick="event.stopPropagation();closeHelp();goOpen(\''+botOrder.view+'\')">🔑 '+(ar?'افتح صفحة طلبك':'Open your order page')+'</button>':'')+'<a class="bot-wa-btn" href="'+botOrder.waLink+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 '+(ar?'فتح واتساب':'Open WhatsApp')+'</a></div>';
 }
 // ---- DEVICE FINDER: is my phone supported? (finder_devices table) ----
 const FINDER_CACHE='alalmie_finder_v2',FINDER_TTL=3600*1000,FINDER_SRC_DATE='2 Sep 2026';
@@ -3612,11 +3614,58 @@ function trackResultHtml(o,ar){
   const note=o.status==='pending'&&o.has_proof?'<p class="account-note">'+(ar?'استلمنا صورة التحويل وجاري المراجعة.':'We received your transfer proof and are reviewing it.')+'</p>':'';
   return '<div class="trk-card">'+steps+note+details+'</div>';
 }
+// ---------- a guest's own order page: #order=<secret> ----------
+// The order number alone shows only the status. The link given after ordering also shows the activation details,
+// so it is kept on this device and can be opened again from the account screen.
+const GO_KEY='alalmie_guest_orders';
+const goLink=t=>location.origin+location.pathname+'#order='+t;
+function goList(){try{const a=JSON.parse(localStorage.getItem(GO_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[a-f0-9]{32}$/.test(x.t)&&Date.now()-x.at<30*864e5).slice(0,10):[];}catch(e){return [];}}
+function goPut(x){try{localStorage.setItem(GO_KEY,JSON.stringify([x].concat(goList().filter(y=>y.t!==x.t)).slice(0,10)));}catch(e){}}
+function goSave(saved){const t=saved&&saved.view;if(!/^[a-f0-9]{32}$/.test(t||''))return '';goPut({t,id:String(saved.order.order_id),tool:selectedTool?selectedTool.name:'',plan:selectedPlan?(selectedPlan.duration_ar||selectedPlan.duration_en||''):'',at:Date.now()});return t;}
+function goCopy(btn,e){e.stopPropagation();const v=btn.dataset.copy,txt=btn.textContent,done=()=>{btn.textContent=currentLang==='ar'?'اتنسخ ✓':'Copied ✓';setTimeout(()=>btn.textContent=txt,1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));else fallbackCopy(v,done);}
+// It is a step of the account screen ('order'), so the phone's Back button, the X and the in-page Back all work as they do there.
+function goOpen(t,n){
+  if(!/^[a-f0-9]{32}$/.test(t||''))return;
+  if(tmSilent&&(n||0)<12)return void setTimeout(()=>goOpen(t,(n||0)+1),50); // the tool window is still going back in the history
+  goO=null;goErr='';
+  if(document.getElementById('accountOverlay').classList.contains('on')){goT=t;showAccountMode('order');}else{goNext=t;openAccount();}
+  (_navBusy||Promise.resolve()).then(()=>{if(goT===t)try{history.replaceState(history.state,'',location.pathname+location.search+'#order='+t);}catch(e){}}); // a reload stays on the order
+  goPoll();
+}
+function goClose(){if(!goT)return;const h='#order='+goT;goT='';goO=null;goErr='';clearTimeout(goTimer);if(accountMode==='order')accountMode='home';if(location.hash===h)history.replaceState(history.state,'',location.pathname+location.search);}
+async function goPoll(){
+  clearTimeout(goTimer);const t=goT;if(!t)return;
+  if(!document.hidden){
+    try{
+      const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/order_by_link',{method:'POST',headers:{'apikey':ACCOUNT_SB_KEY,'Authorization':'Bearer '+ACCOUNT_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})});
+      if(!r.ok)throw new Error('order '+r.status);
+      const o=await r.json();if(goT!==t)return;
+      const was=goO?goO.status:'',err=o?'':'gone',changed=err!==goErr||JSON.stringify(o)!==JSON.stringify(goO);goErr=err;goO=o;
+      if(o)goPut({t,id:o.order_id,tool:o.tool,plan:o.plan,at:Date.parse(o.created_at)});
+      if(changed)renderAccount();
+      if(o&&was&&was!==o.status&&o.status==='completed'){playSuccess();toast(currentLang==='ar'?'طلبك جاهز ✓':'Your order is ready ✓');}
+    }catch(e){if(goT!==t)return;if(!goO&&goErr!=='net'){goErr='net';renderAccount();}}
+  }
+  // asks again while the order is still open; a finished order has nothing new to wait for
+  if(goT===t&&goErr!=='gone'&&(!goO||['pending','paid','processing'].includes(goO.status)))goTimer=setTimeout(goPoll,8000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&goT)goPoll();});
+function goHash(){const m=/^#order=([a-f0-9]{32})$/.exec(location.hash);if(!m||m[1]===goT)return;history.replaceState(history.state,'',location.pathname+location.search);goOpen(m[1]);}
+addEventListener('hashchange',goHash);setTimeout(goHash,0);
+function goMarkup(ar){
+  if(goErr==='gone')return '<div class="trk-card"><b>'+(ar?'الرابط ده مش شغال':'This link does not work')+'</b><p class="account-note">'+(ar?'ممكن يكون ناقص أو عدّى عليه 30 يوم. كلمنا على واتساب ومعاك رقم الطلب.':'It may be incomplete or older than 30 days. Contact us on WhatsApp with your order number.')+'</p><a class="od-wa" href="https://wa.me/'+WA_NUMBER+'" target="_blank" rel="noopener">'+(ar?'واتساب':'WhatsApp')+'</a></div>';
+  if(!goO)return goErr==='net'?'<p class="account-error">'+(ar?'مفيش اتصال. بنجرّب تاني لوحدنا.':'No connection. Trying again.')+'</p>':'<p class="account-note">'+(ar?'جاري تحميل طلبك...':'Loading your order...')+'</p>';
+  return '<div class="go-page">'+customerOrderMarkup(goO,ar).replace('acp-ord"','acp-ord open"').replace(' onclick="accToggleOrder(this,event)"','')
+    +'<div class="go-link"><b>🔗 '+(ar?'رابط صفحة طلبك':'Your order page link')+'</b><small>'+(ar?'احفظه عشان ترجع لبياناتك في أي وقت خلال 30 يوم. اللي معاه الرابط يقدر يشوف البيانات، فما تبعتوش لحد.':'Save it to see your details any time within 30 days. Anyone with the link can see them, so keep it to yourself.')+'</small><button type="button" class="od-lk" data-copy="'+accountEsc(goLink(goT))+'" onclick="goCopy(this,event)">'+(ar?'انسخ الرابط':'Copy the link')+'</button></div></div>';
+}
+function goCards(ar){return goList().slice(0,3).map(x=>'<button class="acg-track" type="button" onclick="goOpen(\''+x.t+'\')"><span class="acg-tic">🔑</span><span class="acg-tt"><b><bdi>'+accountEsc(x.tool||x.id)+'</bdi>'+(x.plan?' · '+accountEsc(x.plan):'')+'</b><small>'+(ar?'طلبك من الجهاز ده · ':'Ordered on this device · ')+'<bdi dir="ltr">'+accountEsc(x.id)+'</bdi></small></span><i>›</i></button>').join('');}
 async function submitTrack(e){
   e.preventDefault();
   const ar=currentLang==='ar';
   const out=document.getElementById('trkResult');
   const ref=(document.getElementById('trkRef').value||'').trim();
+  const mine=goList().find(x=>x.id.toUpperCase()===ref.toUpperCase());if(mine)return goOpen(mine.t); // ordered on this device: the full page
   if(ref.length<4){out.innerHTML='<p class="account-error">'+(ar?'اكتب رقم الطلب زي ما ظهر لك.':'Enter the order number as shown to you.')+'</p>';return;}
   out.innerHTML='<p class="account-note">'+(ar?'جاري البحث...':'Searching...')+'</p>';
   try{
@@ -3650,6 +3699,7 @@ function homeMarkup(ar){
     +'</form>'
     +'<p class="acx-new">'+(ar?'جديد في العالمي Store؟ ':'New to Alalmie Store? ')+'<button type="button" onclick="showAccountMode(\'register\')">'+(ar?'أنشئ حساب مجاناً':'Create a free account')+'</button></p>'
     +'<div class="acg-or"><span>'+(ar?'أو':'or')+'</span></div>'
+    +goCards(ar)
     +'<button class="acg-track" type="button" onclick="showAccountMode(\'track\')"><span class="acg-tic">📦</span><span class="acg-tt"><b>'+(ar?'تتبع طلب من غير حساب':'Track an order as a guest')+'</b><small>'+(ar?'برقم الطلب اللي ظهرلك بعد الدفع':'With the order number you got after paying')+'</small></span><i>›</i></button>'
     +'<p class="acx-safe">🔒 '+(ar?'اتصال مشفّر':'Encrypted connection')+'</p>'
     +'</div>';
@@ -3659,6 +3709,7 @@ function renderAccount(){
   const ar=currentLang==='ar';
   const tt=document.getElementById('accountTitle');if(tt)tt.textContent=accountScreenTitle(ar);
   const root=document.getElementById('accountContent');if(!root)return;
+  if(goT){if(tt)tt.textContent=ar?'صفحة طلبك':'Your order';root.innerHTML='<button type="button" class="account-back" onclick="showAccountMode(\'home\')">'+(ar?'رجوع ›':'‹ Back')+'</button>'+goMarkup(ar);return;}
   if(!accountSession){
     const back=accountMode==='home'?'':'<button type="button" class="account-back" onclick="showAccountMode(\'home\')">'+(ar?'رجوع ›':'‹ Back')+'</button>';
     const form=accountMode==='register'?registerMarkup(ar):accountMode==='recovery'?recoveryMarkup(ar):accountMode==='login'?loginMarkup(ar):accountMode==='track'?trackMarkup(ar):homeMarkup(ar);
@@ -3775,6 +3826,7 @@ async function loadCustomerDashboard(){
   const token=await accountToken();
   if(!token)throw new Error(accountText('انتهت الجلسة. سجّل الدخول مجددًا.','Session expired. Sign in again.'));
   const d=await accFetch(token);
+  if(goT)return; // an order page opened from its link is on the screen
   document.getElementById('accountContent').innerHTML=accountDashboardShell(d.profile,currentLang==='ar');
   window.customerDashboard=d;
   accountFillCounts();
