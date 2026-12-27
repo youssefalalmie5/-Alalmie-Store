@@ -41,26 +41,43 @@ const DATA_FIELDS={
   imei:{ar:'الـ IMEI أو السيريال',en:'IMEI or serial number',ph:'35xxxxxxxxxxxxx',ok:/^[A-Za-z0-9]{8,20}$/,bad:['اكتب الـ IMEI أو السيريال صح','Enter a valid IMEI or serial'],tight:1},
   uvid:{ar:'UltraViewer ID',en:'UltraViewer ID',ph:'12 345 678',mode:'numeric',ok:/^\d{6,12}$/,bad:['الـ ID أرقام بس','The ID is digits only'],tight:1},
   uvpass:{ar:'باسورد UltraViewer',en:'UltraViewer password',ph:'1234',ok:/^[^\s<>]{2,40}$/,bad:['اكتب باسورد UltraViewer','Enter the UltraViewer password'],secret:1},
-  phone:{ar:'رقم الواتساب',en:'WhatsApp number',ph:'01xxxxxxxxx',mode:'tel',ok:/^\+?\d{8,15}$/,bad:['اكتب رقم واتساب صحيح','Enter a valid WhatsApp number'],tight:1}
+  phone:{ar:'رقم الواتساب',en:'WhatsApp number',ph:'01xxxxxxxxx',mode:'tel',ok:/^\+?\d{8,15}$/,bad:['اكتب رقم واتساب صحيح','Enter a valid WhatsApp number'],tight:1},
+  login:{ar:'اليوزر أو الإيميل',en:'Username or email',ph:'username'},
+  lock:{ar:'كود القفل (Lock Code)',en:'Lock code',ph:'Lock code'},
+  player:{ar:'الـ ID بتاعك في اللعبة',en:'Your player ID',ph:'123456789'},
+  link:{ar:'اللينك',en:'Link',ph:'https://'},
+  tg:{ar:'يوزر أو رقم تليجرام',en:'Telegram username or number',ph:'@username'},
+  country:{ar:'البلد',en:'Country',ph:'Egypt'},
+  domain:{ar:'الدومين',en:'Domain name',ph:'example.com'},
+  qty:{ar:'الكمية',en:'Quantity',ph:'1',mode:'numeric',ok:/^[1-9]\d{0,5}$/,bad:['اكتب رقم','Enter a number']},
+  imei1:{ar:'IMEI 1',en:'IMEI 1',ph:'35…',tight:1},imei2:{ar:'IMEI 2',en:'IMEI 2',ph:'35…',tight:1},
+  note:{ar:'ملاحظات',en:'Notes',ph:''}
 };
+// a field we do not know is shown with the supplier's own name for it
+const dataField=k=>{const f=DATA_FIELDS[k]||{ar:k,en:k,ph:'',secret:/pass/i.test(k)};if(!f.ok){f.ok=/^[^<>\n]{1,300}$/;f.bad=['اكتب البيان ده','Fill this in'];}return f;};
 const NEED_UNLOCK={need:['user','email'],account:'ask'};
 async function loadNeeds(){try{const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/order_needs?select=plan_id,need,account',{headers:{apikey:ACCOUNT_SB_KEY}});if(r.ok)(await r.json()).forEach(n=>{NEEDS[n.plan_id]={need:n.need.filter(k=>DATA_FIELDS[k]),account:n.account};});}catch(e){}}
 function planNeed(plan,tool){
   plan=plan||selectedPlan;tool=tool||selectedTool;if(!plan||!tool)return null;
+  if(plan.svc)return plan.need;
   if(NEEDS[plan.id])return NEEDS[plan.id];
   // the list could not be read: the Unlock Tool activations ask anyway
   return tool.id==='unlocktool'&&!/ساع|hour/i.test((plan.duration_ar||'')+' '+(plan.duration_en||''))?NEED_UNLOCK:null;
 }
-const dataClean=(k,v)=>{v=String(v||'').trim();return DATA_FIELDS[k].tight?v.replace(/\s/g,''):v;};
-const dataOk=(k,v)=>DATA_FIELDS[k].ok.test(dataClean(k,v));
-const dataName=(k,ar)=>DATA_FIELDS[k][ar?'ar':'en'];
+const dataClean=(k,v)=>{v=String(v||'').trim();return dataField(k).tight?v.replace(/\s/g,''):v;};
+const dataOk=(k,v)=>dataField(k).ok.test(dataClean(k,v));
+const dataName=(k,ar)=>dataField(k)[ar?'ar':'en'];
+const dataSkip=(n,k)=>!!(n.opt&&n.opt.includes(k))&&!String(toolData[k]||'').trim();   // optional and left empty
 // only what this plan asks for; passwords are left out of anything that is sent as text
 function needData(){const n=planNeed(),o={};if(n)n.need.forEach(k=>{if(dataOk(k,toolData[k]))o[k]=dataClean(k,toolData[k]);});return o;}
-function dataLines(){const o=needData();return (toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':'')+Object.keys(o).filter(k=>!DATA_FIELDS[k].secret).map(k=>'🧩 *'+dataName(k,true)+':* '+o[k]+'\n').join('');}
+function dataLines(){const o=needData();return (toolAccountType?'🔑 *نوع الحساب:* '+(toolAccountType==='new'?'حساب جديد':'تجديد')+'\n':'')+Object.keys(o).filter(k=>!dataField(k).secret).map(k=>'🧩 *'+dataName(k,true)+':* '+o[k]+'\n').join('');}
 // what to tell the customer above the fields
 function dataHint(n,type,ar){
   const T=(a,e)=>ar?a:e,has=k=>n.need.includes(k);
   if(has('uvid'))return T('الأداة بتتوصل على جهازك عن بُعد. افتح برنامج UltraViewer على الكمبيوتر واكتب الـ ID والباسورد اللي ظاهرين فيه، وسيبه مفتوح لحد ما نوصّلك: الباسورد بيتغير لو قفلته.','The tool is connected on your computer remotely. Open UltraViewer, copy its ID and password here, and keep it open until we connect: the password changes when you close it.');
+  if(n.svc&&has('pass'))return T('اكتب بيانات حسابك على الأداة. لو بتعمل حساب جديد، اختار باسورد جديد مش باسورد إيميلك. الباسورد بيتمسح من عندنا بعد التسليم.','Write your account details on the tool. For a new account choose a new password, not your email password. We erase it after delivery.');
+  if(n.svc&&has('player'))return T('اكتب الـ ID من جوه اللعبة وراجعه كويس: الشحن بينزل عليه ومش بيرجع.','Copy your ID from inside the game and check it: the top-up goes to it and cannot be taken back.');
+  if(n.svc&&!n.need.some(k=>['user','email','semail','login','serial','imei','phone'].includes(k)))return T('اكتب البيانات دي وراجعها كويس: التنفيذ بيتم عليها.','Fill these in and check them: the service is done on them.');
   if(n.account==='new')return T('اختار بيانات حسابك الجديد على الأداة. الباسورد يكون جديد، مش باسورد إيميلك أو أي موقع تاني، وبيتمسح من عندنا بعد التسليم.','Choose the details of your new tool account. Use a new password, not your email password. We erase it after delivery.');
   if(type==='new')return T('سجّل حساب جديد على موقع الأداة الأول، وبعدها اكتب هنا نفس البيانات اللي سجّلت بيها.','Register on the tool website first, then write the same details here.');
   if(has('serial')&&has('email'))return T('اكتب سيريال البوكس زي ما البرنامج بيعرضه بالظبط، والإيميل المسجّل على الأداة.','Write the box serial exactly as the software shows it, and the email registered on the tool.');
@@ -73,7 +90,7 @@ function dataForm(ar){
   const n=planNeed(),reg=TOOL_LINKS[selectedTool.id]&&TOOL_LINKS[selectedTool.id].register,isNew=toolAccountType==='new';
   return '<div class="account-renew-form data-form"><p>'+dataHint(n,toolAccountType,ar)+'</p>'
     +(reg&&(isNew||n.account==='have')?'<a class="ac-register-btn" href="'+atob(reg)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">👤 '+(isNew?(ar?'سجّل على موقع الأداة':'Register on the tool website'):(ar?'ما عندكش حساب؟ سجّل من هنا':'No account? Register here'))+'</a>':'')
-    +n.need.map(k=>{const f=DATA_FIELDS[k];return '<div class="ac-field"><label class="field-label" for="df_'+k+'">'+dataName(k,ar)+'</label><input id="df_'+k+'" type="'+(f.type||'text')+'" class="field-input" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"'+(f.mode?' inputmode="'+f.mode+'"':'')+' maxlength="120" placeholder="'+f.ph+'" value="'+accountEsc(toolData[k]||'')+'" oninput="toolData.'+k+'=this.value;this.parentNode.querySelector(\'.field-err\').textContent=\'\'" onclick="event.stopPropagation()"><small class="field-err"></small></div>';}).join('')
+    +n.need.map((k,i)=>{const f=dataField(k);return '<div class="ac-field"><label class="field-label" for="df_'+i+'">'+_esc(dataName(k,ar))+(n.opt&&n.opt.includes(k)?' <small>'+(ar?'(اختياري)':'(optional)')+'</small>':'')+'</label><input id="df_'+i+'" data-k="'+_esc(k)+'" type="'+(f.type||'text')+'" class="field-input" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"'+(f.mode?' inputmode="'+f.mode+'"':'')+' maxlength="300" placeholder="'+f.ph+'" value="'+accountEsc(toolData[k]||'')+'" oninput="toolData[this.dataset.k]=this.value;this.parentNode.querySelector(\'.field-err\').textContent=\'\'" onclick="event.stopPropagation()"><small class="field-err"></small></div>';}).join('')
     +'<div class="sel-confirm">'+ringHtml("event.stopPropagation();if(dataCheck())ringThen(this,'confirmAccountStep')",ar?'تأكيد البيانات':'Confirm details','','&#10003;')+'</div></div>';
 }
 let discountCode='',discountAmount=0,discountValid=false,discountChecking=false;
@@ -221,17 +238,22 @@ function renderCats(){
 function setCat(id){activeCat=id;if(currentLang==='en'&&typeof renderCatsLang==='function')renderCatsLang();else renderCats();filterTools()}
 
 const HOUR_RE=/ساعة|ساعه|ساعات|يوم|أيام|ايام|hour|day/i;
+const isShort=p=>p.svc?p.rent:HOUR_RE.test((p.duration_ar||'')+' '+(p.duration_en||''));
 function hasHourPlan(name){
-  return getPlansAll(name).some(p=>HOUR_RE.test((p.duration_ar||'')+' '+(p.duration_en||'')));
+  return getPlansAllRaw(name).some(isShort);
 }
 
 function _toolMatches(t,q,nq){
   if(t.name.toLowerCase().includes(q))return true;
   if(nq.length<2)return false;
-  if(_botNorm(t.name).includes(nq)||(BOT_TOOL_AR[t.id]||[]).some(a=>_botNorm(a).includes(nq))||_botToolPos(nq,t)>=0)return true;
+  if(_botNorm(t.name).includes(nq)||(BOT_TOOL_AR[t.id]||[]).some(a=>_botNorm(a).includes(nq))||(!t.sup&&_botToolPos(nq,t)>=0))return true;
+  if(t.sup&&nq.length>2&&svcAr(t).includes(nq))return true;
   if(nq.length<3||/^\d+$/.test(nq))return false;
-  return getPlansAllRaw(t.name).some(p=>_botNorm([p.duration_ar,p.duration_en,p.short_ar,p.short_en,p.note_ar].filter(Boolean).join(' ')).includes(nq));
+  return getPlansAllRaw(t.name).some(p=>(p._n=p._n||_botNorm([p.duration_ar,p.duration_en,p.short_ar,p.short_en,p.note_ar].filter(Boolean).join(' '))).includes(nq));
 }
+// Arabic names people search with, for the supplier's tools
+const SVC_AR=[[/pubg/i,'ببجي بابجي شدات'],[/free fire/i,'فري فاير جواهر'],[/ludo/i,'لودو يلا لودو'],[/jawaker/i,'جواكر'],[/minecraft/i,'ماين كرافت ماينكرافت'],[/roblox/i,'روبلوكس'],[/itunes/i,'ايتونز ابل كارت كروت'],[/google play/i,'جوجل بلاي كارت كروت'],[/playstation/i,'بلايستيشن بلاي ستيشن سوني'],[/steam/i,'ستيم'],[/razer/i,'ريزر جولد'],[/netflix/i,'نتفليكس نتفلكس'],[/shahid/i,'شاهد'],[/watch it/i,'واتش ات'],[/disney/i,'ديزني'],[/youtube/i,'يوتيوب'],[/tiktok/i,'تيك توك عملات'],[/telegram/i,'تليجرام تلجرام نجوم بريميوم'],[/windows/i,'ويندوز'],[/office/i,'اوفيس'],[/kaspersky|avast/i,'انتي فيرس كاسبر'],[/vpn/i,'في بي ان'],[/capcut/i,'كاب كت'],[/chat\.?gpt/i,'شات جي بي تي'],[/gemini/i,'جيميناي'],[/adobe/i,'ادوبي فوتوشوب'],[/starlink/i,'ستارلينك'],[/imei|apple check|gsx|status/i,'فحص ايمي سيريال'],[/xiaomi|\bmi\b/i,'شاومي'],[/samsung/i,'سامسونج'],[/apple/i,'ابل ايفون'],[/huawei/i,'هواوي'],[/honor/i,'هونر'],[/octoplus/i,'اوكتوبلس'],[/hydra/i,'هيدرا'],[/infinity/i,'انفينتي'],[/griffin/i,'جريفين'],[/halabtech|firmware|files/i,'فلاشات فيرموير حلب تك'],[/schematic|zxw|dzkj|borneo/i,'مخططات سكيماتك']];
+const svcAr=t=>t._ar=t._ar||_botNorm(SVC_AR.filter(x=>x[0].test(t.name)).map(x=>x[1]).join(' ')+' '+((svcSec(t.cat)||[])[1]||''));
 function getFiltered(){
   const q=document.getElementById('searchInput').value.trim().toLowerCase(),nq=q?_botNorm(q):'';
   return TOOLS.filter(t=>{
@@ -270,7 +292,12 @@ function _fromPlans(plans){
 function toolIcHtml(t){
   if(t.logo)return `<img class="tool-ic" src="${_esc(t.logo)}" alt="${_esc(t.name)}" loading="lazy">`;
   if(t.logoText)return `<div class="tool-ic-emoji" style="background:${_esc(t.logoBg||'#7C4DFF')};color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center">${_esc(t.logoText)}</div>`;
+  if(t.sup)return `<div class="tool-ic-emoji tool-mono" style="--h:${(svcSec(t.cat)||[])[3]||262}"><span dir="ltr">${_esc(svcMono(t.name))}</span></div>`;
   return `<div class="tool-ic-emoji">&#9881;</div>`;
+}
+function svcMono(n){
+  const w=n.replace(/\([^)]*\)/g,' ').replace(/[^A-Za-z0-9.\u0600-\u06ff ]+/g,' ').trim().split(/\s+/).filter(x=>!/^(tools?|the|pro|and|online|service|services)$/i.test(x));
+  const a=w[0]||n;return /^[A-Z0-9.]{2,4}$/.test(a)?a:w.length>1?(a[0]+w[1][0]).toUpperCase():a.slice(0,2).toUpperCase();
 }
 function applyCatalog(data){
   const byOrder=(a,b)=>(a.sort_order||0)-(b.sort_order||0);
@@ -295,7 +322,60 @@ function applyCatalog(data){
       usdUnit:p.usd_unit||undefined,sort_order:p.sort_order
     });
   });
+  _catData=data;mergeServices();
   if(activeCat!=='all'&&!CATS.some(c=>c.id===activeCat))activeCat='all';
+}
+// ---- the supplier's services (orders database, store_services): more plans for the tools above, and more tools in their own sections ----
+const SVC_SECS=[['activation','تفعيلات','Activation',262],['box','بوكسات ودونجل','Boxes & dongles',28],['auth','Auth وكريديت','Auth & credits',190],['samsung','سامسونج','Samsung',215],['xiaomi','شاومي','Xiaomi',20],['frp','FRP','FRP',340],['imei','فحص IMEI وفك حسابات','IMEI check & accounts',170],['schematic','مخططات','Schematics',200],['files','ملفات وفيرموير','Files & firmware',45],['apple','آبل','Apple',220],['soft','ويندوز وبرامج','Windows & software',205],['games','شحن ألعاب','Game top-up',130],['gift','كروت هدايا','Gift cards',320],['watch','اشتراكات','Subscriptions',0],['web','سيرفرات ومواقع','Servers & sites',245]];
+const SVC_CACHE='alalmie_services_v1';
+let SVC=[],_catData=null;
+const svcSec=id=>SVC_SECS.find(x=>x[0]===id);
+// "0" instant, "1-15m", "24h", "3-7d"
+function svcTime(t,ar){
+  if(!t)return '';
+  if(t==='0')return ar?'⚡ فوري':'⚡ Instant';
+  const u=t.slice(-1),n=t.slice(0,-1),w={m:['دقيقة','min'],h:['ساعة','h'],d:['يوم','days']}[u];
+  return '⏱ '+(n?'\u2066'+n+'\u2069 '+w[ar?0:1]:(ar?'دقايق':'Minutes'));
+}
+// the owner's own dollar rate, read from the plans that have both prices
+function svcRate(){
+  const v=[];Object.values(sbPlansByTool).forEach(l=>l.forEach(p=>{if(!p.svc&&p.price>0&&p.usd>0&&!p.usdUnit)v.push(p.price/p.usd);}));
+  v.sort((a,b)=>a-b);return v[v.length>>1]||56;
+}
+const svcUsd=(p,rate)=>{const v=p/rate;return v<.5?Math.ceil(v*100)/100:Math.ceil(v*2-.02)/2;};
+// what the supplier wrote is only ever text: the characters HTML and code need are swapped for look-alikes
+const svcText=v=>typeof v==='string'?v.replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'″','\\':'/'}[c]||'’')):v;
+function mergeServices(){
+  if(!SVC.length)return;
+  const rate=svcRate(),byName={},ids=new Set(TOOLS.map(t=>t.id));TOOLS.forEach(t=>byName[_nk(t.name)]=t);
+  // new sections sit before the general ones (services, other)
+  let at=CATS.findIndex(c=>c.id==='service'||c.id==='other');if(at<0)at=CATS.length;
+  SVC_SECS.forEach(x=>{if(!CATS.some(c=>c.id===x[0]))CATS.splice(at++,0,{id:x[0],name:x[1],name_en:x[2]});});
+  SVC.forEach(([name,sec,list])=>{
+    const k=_nk(name);let t=byName[k];
+    if(!t){
+      let id='s_'+(k.replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'x'+list[0][0]);while(ids.has(id))id+='_';ids.add(id);
+      t=byName[k]={id,name,cat:sec,logo:'',logoText:'',logoBg:'',sup:1};TOOLS.push(t);
+    }
+    const out=sbPlansByTool[k]=sbPlansByTool[k]||[],timed=!/^(gift|games|imei|watch|soft|files|web)$/.test(sec);
+    list.forEach(([id,ar,en,note,price,many,min,max,time,fields],i)=>{
+      const opt=fields.filter(f=>f[0]==='?').map(f=>f.slice(1).replace(/^=/,'')),need=fields.map(f=>f.replace(/^\??=?/,''));
+      out.push({id:'s'+id,svc:id,duration_ar:ar,duration_en:en||ar,note_ar:note||undefined,note_en:note||undefined,price,usd:svcUsd(price,rate),many:!!many,min,max,qty:min,time,
+        rent:timed&&(/^إيجار/.test(ar)||HOUR_RE.test(ar.replace(/ضمان[^·]*/g,''))),need:need.length?{need,opt,svc:1}:null,sort_order:1000+i});
+    });
+  });
+}
+function applySvc(list){SVC=JSON.parse(JSON.stringify(list),(k,v)=>svcText(v));if(!_catData)return;applyCatalog(_catData);renderCatsAny();filterTools();if(typeof renderHero==='function')renderHero();applyOfferBadges();}
+async function loadServices(){
+  let was='';
+  try{was=localStorage.getItem(SVC_CACHE)||'';}catch(e){}
+  await catalogReady;
+  if(was)try{applySvc(JSON.parse(was));}catch(e){was='';}
+  try{
+    const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/store_services',{headers:{apikey:ACCOUNT_SB_KEY}});
+    if(r.ok){const now=await r.text();if(now!==was&&(now!=='[]'||SVC.length)){applySvc(JSON.parse(now));try{localStorage.setItem(SVC_CACHE,now);}catch(e){}}}
+  }catch(e){}
+  openWanted();
 }
 function renderCatsAny(){
   if(currentLang==='en'&&typeof renderCatsLang==='function')renderCatsLang();else renderCats();
@@ -329,17 +409,20 @@ async function loadCatalog(){
   if(changed){renderCatsAny();filterTools();} // nothing new from the admin = no second redraw
   _catalogReadyRes();
   // ?tool=<key> or #tool=<key> opens that tool directly
-  const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
   const dev=+(new URLSearchParams(location.search).get('device')||0);
   if(dev&&!loadCatalog._devOpened){loadCatalog._devOpened=1;mdMode('dev');_fdEnsure().then(function(F){if(F&&F.some(function(x){return x.ids.indexOf(dev)>=0;}))setTimeout(function(){openDevice(dev);},250);});}
-  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;const t0=Date.now();setTimeout(()=>selectTool(want),250);}
+  openWanted();
+}
+function openWanted(){
+  const want=new URLSearchParams(location.search).get('tool')||(/^#tool=(.+)/.exec(location.hash)||[])[1]||'';
+  if(want&&!loadCatalog._opened&&TOOLS.some(t=>t.id===want)){loadCatalog._opened=1;setTimeout(()=>selectTool(want),250);}
 }
 
 function fmtEgp(v){v=Number(v);return Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 // rental tab shows only short plans (hours/days); every other tab shows all plans
 function getPlans(name){
   const all=getPlansAll(name);
-  if(activeCat==='unlock')return all.filter(p=>HOUR_RE.test((p.duration_ar||'')+' '+(p.duration_en||'')));
+  if(activeCat==='unlock')return all.filter(isShort);
   return all;
 }
 // order plans from shortest to longest duration (lifetime / unknown go last)
@@ -470,6 +553,38 @@ function placeRings(){
     ringMem[key]=pos;
   });
 }
+// ---- quantity (credits, top-ups...): the server gives the price of the whole quantity ----
+let planFind='',_qtyT=0,_qtyN=0,qtyWait=false;
+const qtyMax=p=>p.max||10000;
+function qtyBox(ar){
+  const p=selectedPlan;
+  return '<div class="qty-box"><span class="qty-l">'+(ar?'الكمية':'Quantity')+(p.min>1?'<small>'+(ar?'أقل كمية ':'at least ')+p.min+'</small>':'')+'</span><span class="qty-c"><button type="button" onclick="event.stopPropagation();qtyStep(-1)" aria-label="'+(ar?'أقل':'Less')+'">−</button><input id="qtyIn" type="text" inputmode="numeric" dir="ltr" value="'+p.qty+'" aria-label="'+(ar?'الكمية':'Quantity')+'" oninput="qtySet(this.value,1)" onblur="qtySet(this.value)" onclick="event.stopPropagation();this.select()"><button type="button" onclick="event.stopPropagation();qtyStep(1)" aria-label="'+(ar?'أكتر':'More')+'">+</button></span><b class="qty-p" id="qtyP">'+qtyPrice(ar)+'</b></div>';
+}
+const qtyPrice=ar=>fmtEgp(selectedPlan.price)+(ar?' ج.م':' EGP')+'<small dir="ltr">$'+selectedPlan.usd+'</small>';
+function qtyStep(d){qtySet((selectedPlan.qty||1)+d);}
+function qtySet(v,typing){
+  const p=selectedPlan;if(!p||!p.many)return;
+  let n=parseInt(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''),10)||0;
+  if(typing&&(n<p.min||n>qtyMax(p))){clearTimeout(_qtyT);qtyBusy(true);return;}       // still writing
+  n=Math.min(qtyMax(p),Math.max(p.min,n));
+  const i=document.getElementById('qtyIn');if(i&&!typing)i.value=n;
+  if(n===p.qty&&!qtyWait)return;
+  p.qty=n;qtyBusy(true);clearTimeout(_qtyT);const my=++_qtyN;
+  _qtyT=setTimeout(async()=>{
+    let price=null;
+    try{const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/rpc/service_price?p_id='+p.svc+'&p_qty='+n,{headers:{apikey:ACCOUNT_SB_KEY}});if(r.ok)price=Number(await r.json());}catch(e){}
+    if(my!==_qtyN||selectedPlan!==p)return;
+    if(!(price>0)){toast(currentLang==='ar'?'ما قدرناش نجيب السعر، جرّب تاني':'Could not get the price, try again');return;}
+    const base=getPlansAllRaw(selectedTool.name).find(x=>x.id===p.id)||p;
+    p.price=price;p.usd=svcUsd(price,svcRate());p.duration_ar=base.duration_ar+(n>1?' × '+n:'');p.duration_en=base.duration_en+(n>1?' × '+n:'');
+    const b=document.getElementById('qtyP');if(b)b.innerHTML=qtyPrice(currentLang==='ar');qtyBusy(false);
+  },typing?450:250);
+}
+function qtyBusy(on){qtyWait=on;const b=document.getElementById('planNext'),p=document.getElementById('qtyP');if(b)b.disabled=on;if(p)p.classList.toggle('wait',on);}
+function findPlan(el){
+  planFind=el.value;const q=_botNorm(planFind).split(' ').filter(Boolean);
+  document.querySelectorAll('#tmBody .ip-btn').forEach(b=>{const t=_botNorm(b.querySelector('.ip-d').textContent+' '+((b.querySelector('.ip-n')||{}).textContent||''));b.hidden=!q.every(x=>t.includes(x));});
+}
 function buildPanel(){
   const ar=currentLang==='ar';
   const plans=getPlans(selectedTool.name);
@@ -479,7 +594,9 @@ function buildPanel(){
   if(stage==='plan'){
     if(plans.length){
       const _ofp=plans.filter(p=>planOffer(p)),_ordered=_ofp.concat(plans.filter(p=>!planOffer(p)));
-      inline=`<div class="inline-plans sel-host" data-group="plan">${_ordered.map(p=>{
+      const rows=plans.some(p=>p.svc)&&(plans.length>9||plans.some(p=>(ar?p.duration_ar:p.duration_en).length>30));     // long titles read better as rows
+      if(rows&&plans.length>12)inline=`<input class="ip-find" type="search" placeholder="${ar?'دوّر في '+plans.length+' خدمة…':'Search '+plans.length+' services…'}" oninput="findPlan(this)" onclick="event.stopPropagation()" value="${accountEsc(planFind)}">`;
+      inline+=`<div class="inline-plans sel-host${rows?' ip-rows':''}" data-group="plan">${_ordered.map(p=>{
         const on=selectedPlan&&selectedPlan.id===p.id;
         const of=planOffer(p);
         const cur=ar?'ج.م':'EGP';
@@ -497,10 +614,10 @@ function buildPanel(){
           ob=`<span class="ip-off">🔥 ${dc>0?'<bdi dir="ltr">-'+dc+'%</bdi>':(ar?'عرض':'Offer')}</span>`;
           if(of.expires_at)pl+=`<span class="ip-ends" data-end="${new Date(of.expires_at).getTime()}">${ar?'ينتهي بعد ':'Ends in '}${nxLeft(new Date(of.expires_at)-Date.now(),ar)}</span>`;
         }
-        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en)}</span>${pl}${p.note_ar?`<span class="ip-n">${ar?p.note_ar:p.note_en}</span>`:''}</button>`;
+        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${_esc(ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en))}</span>${pl}${p.note_ar?`<span class="ip-n">${_esc(ar?p.note_ar:p.note_en)}</span>`:''}${p.time?`<span class="ip-t">${svcTime(p.time,ar)}${p.many&&p.min>1?' · '+(ar?'أقل كمية ':'min ')+p.min:''}</span>`:''}</button>`;
       }).join('')}<span class="sel-ring"></span></div>`;
     }
-    if(plans.length)payBlock=`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPlan?'':' disabled'} onclick="event.stopPropagation();confirmPlanStep()">${ar?'التالي ←':'Next →'}</button></div>`;
+    if(plans.length)payBlock=(selectedPlan&&selectedPlan.many?qtyBox(ar):'')+`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPlan?'':' disabled'} id="planNext" onclick="event.stopPropagation();confirmPlanStep()">${ar?'التالي ←':'Next →'}</button></div>`;
   }
   if(stage==='pay'){
     const _bc=balCard(ar);
@@ -581,6 +698,7 @@ function goNextStep(){
 function updateFlow(stepIdx){
   const top=document.getElementById('flowTop');
   const hasAcc=needsAccountStage()||stage==='account';
+  const one=selectedTool&&selectedTool.sup?(currentLang==='ar'?'الخدمة':'Service'):(currentLang==='ar'?'المدة':'Duration');
   let _lb;
   if(offerFlow()){
     _lb=hasAcc
@@ -588,8 +706,8 @@ function updateFlow(stepIdx){
       :(currentLang==='ar'?['الدفع','التأكيد']:['Payment','Confirm']);
   }else{
     _lb=hasAcc
-      ?(currentLang==='ar'?['المدة','البيانات','الدفع','التأكيد']:['Duration','Details','Payment','Confirm'])
-      :(currentLang==='ar'?['المدة','الدفع','التأكيد']:['Duration','Payment','Confirm']);
+      ?(currentLang==='ar'?[one,'البيانات','الدفع','التأكيد']:[one,'Details','Payment','Confirm'])
+      :(currentLang==='ar'?[one,'الدفع','التأكيد']:[one,'Payment','Confirm']);
   }
   const prev=Number(top.dataset.idx);top.dataset.idx=stepIdx;
   top.innerHTML='<div class="nx-steps">'+_lb.map((n,i)=>
@@ -604,7 +722,7 @@ function nxLeft(ms,ar){
   return d?`${d}d ${h}h ${mm}m`:h?`${h}h ${mm}m ${sx}s`:`${mm}m ${sx}s`;
 }
 function clearRingMem(){ for(const k in ringMem)delete ringMem[k]; }
-function confirmPlanStep(){ if(!selectedPlan)return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
+function confirmPlanStep(){ if(!selectedPlan||(selectedPlan.many&&qtyWait))return; if(stage==='plan')pushTm(); stage=needsAccountStage()?'account':'pay'; slideDir=1; clearRingMem(); renderModal(); }
 function confirmPayStep(){loadSuccessSound(); if(balFull())selectedPay=balPay(); else if(selectedPay&&selectedPay.id==='balance')selectedPay=null; if(!selectedPay)return; if(stage==='pay')pushTm(); stage='details'; slideDir=1; clearRingMem(); renderModal(); }
 function chooseAccountType(type){
   toolAccountType=type;
@@ -614,7 +732,7 @@ function chooseAccountType(type){
 function dataCheck(){
   const ar=currentLang==='ar';
   let bad=null;
-  planNeed().need.forEach(k=>{if(dataOk(k,toolData[k]))return;const el=document.getElementById('df_'+k);if(!el)return;el.parentNode.querySelector('.field-err').textContent=DATA_FIELDS[k].bad[ar?0:1];bad=bad||el;});
+  const n=planNeed();n.need.forEach((k,i)=>{if(dataSkip(n,k)||dataOk(k,toolData[k]))return;const el=document.getElementById('df_'+i);if(!el)return;el.parentNode.querySelector('.field-err').textContent=dataField(k).bad[ar?0:1];bad=bad||el;});
   if(bad)bad.focus();
   return !bad;
 }
@@ -1035,7 +1153,7 @@ function renderModal(){
   if(offerFlow()){_sn=hasAcc?{account:1,pay:2,details:3}:{pay:1,details:2};}
   else{_sn=hasAcc?{plan:1,account:2,pay:3,details:4}:{plan:1,pay:2,details:3};}
   const sn=_sn[stage]||1;
-  const stTitle=stage==='plan'?(ar0?'اختار المدة':'Choose duration'):stage==='account'?(planNeed()&&planNeed().account==='ask'&&!toolAccountType?(ar0?'جديد ولا تجديد؟':'New or renewal?'):(ar0?'بيانات مطلوبة للتنفيذ':'Details we need')):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(selectedPay&&selectedPay.id==='balance'?(ar0?'أكّد الطلب':'Confirm order'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm'));
+  const stTitle=stage==='plan'?(selectedTool.sup?(ar0?'اختار الخدمة':'Choose a service'):ar0?'اختار المدة':'Choose duration'):stage==='account'?(planNeed()&&planNeed().account==='ask'&&!toolAccountType?(ar0?'جديد ولا تجديد؟':'New or renewal?'):(ar0?'بيانات مطلوبة للتنفيذ':'Details we need')):stage==='pay'?(ar0?'طريقة الدفع':'Payment method'):(selectedPay&&selectedPay.id==='balance'?(ar0?'أكّد الطلب':'Confirm order'):(ar0?'حوّل وأكّد الطلب':'Transfer and confirm'));
   const offerTag=activeOffer?`<span class="tm-offer-tag">${ar0?'🔥 عرض':'🔥 Offer'}</span>`:'';
   const sub=stage==='plan'?'':`<div class="tm-sub">${offerTag}<span>⏱ ${durTxt0}</span>${priceTxt?`<span>${priceTxt}</span>`:''}${usdHead?`<span class="tm-usd" dir="ltr">${usdHead}</span>`:''}${stage==='details'&&selectedPay?`<span>${selectedPay.name}</span>`:''}</div>`;
   const toolBar=`<div class="tm-tool">${icHtml}<div class="tm-tool-info"><div class="tool-nm">${selectedTool.name}</div>${sub}</div><button type="button" class="nx-x" onclick="event.stopPropagation();closeTool()" aria-label="${ar0?'إغلاق':'Close'}">&times;</button></div>`;
@@ -1044,7 +1162,7 @@ function renderModal(){
   const backBtn=(stepIdx>0&&!orderSuccess)?`<button type="button" class="nx-back" onclick="event.stopPropagation();goBack()">${ar0?'→ رجوع':'← Back'}</button>`:'';
   document.getElementById('tmBody').dataset.stage=stage;
   document.getElementById('tmBody').innerHTML=
-    `${head?'':toolBar}${stage==='plan'?dlBtn+lk:''}${stepIdx===0?pnl.policy:''}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}${backBtn}`;
+    `${head?'':toolBar}${stage==='plan'?dlBtn+lk:''}${stepIdx===0&&(!selectedTool.sup||hasHourPlan(selectedTool.name))?pnl.policy:''}<div class="stage-title">${stTitle}</div>${pnl.inline}${pnl.payBlock}${backBtn}`;
   const tb=document.getElementById('tmBody');
   tb.classList.remove('slide-fwd','slide-back');
   const playCascade=cascadeNext||slideDir!==0;
@@ -1069,33 +1187,60 @@ function filterToolsBase(){
   nr.style.display='none';
   cnt.textContent=currentLang==='en'?list.length+' tools':list.length+' أداة';
   const ar=currentLang==='ar';
-  grid.innerHTML=list.map(t=>{
-    const icHtml=toolIcHtml(t);
-    const plans=getPlans(t.name);
-    const priced=_fromPlans(plans);
-    const isSel=selectedTool&&selectedTool.id===t.id;
-    let priceHtml='';
-    if(priced.length){
-      const min=Math.min(...priced.map(p=>Number(p.price)));
-      const single=priced.length===1;
-      priceHtml=`<div class="tool-price">${ar?(single?'':'من ')+fmtEgp(min)+' ج.م':(single?'EGP ':'from EGP ')+fmtEgp(min)}</div>`;
-      const mp=priced.find(p=>Number(p.price)===min),u=mp?usdTxt(mp.usd,mp.usdUnit):'';
-      if(u)priceHtml+=`<div class="tool-usd" dir="ltr">${u}</div>`;
-    }else if(sbLoaded){
-      priceHtml=`<div class="tool-price tool-price-no">${ar?'السعر على الواتساب':'Price on WhatsApp'}</div>`;
-    }
-    const headClick='';
-    const cardClick=isSel?` onclick="event.stopPropagation()"`:` onclick="selectTool('${t.id}')"`;
-    const ob=toolOfferBadge(t);
-    return `<div id="tc_${t.id}" class="tool-card${isSel?' selected':''}${ob?' has-offer':''}"${cardClick}>${ob}
-      <div class="tool-head"${headClick}>
-      ${icHtml}
-      <div class="tool-nm">${t.name}</div>
-      ${priceHtml}
-      </div>
-    </div>`;
-  }).join('');
+  const own=list.filter(t=>!t.sup),q=document.getElementById('searchInput').value.trim();
+  if(activeCat==='all'&&!q&&own.length<list.length){
+    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length,few=cols>3?cols:cols*2;      // one full row, or two on a phone
+    toolsLeft=[];
+    grid.innerHTML=own.map(toolCard).join('')+SVC_SECS.map(([id,a,e,hue])=>{
+      const l=list.filter(t=>t.sup&&t.cat===id);if(!l.length)return '';
+      const c=CATS.find(x=>x.id===id),n=TOOLS.filter(t=>t.cat===id).length;
+      return `<div class="svc-h" style="--h:${hue}"><h3>${_esc(ar?(c&&c.name||a):(c&&c.name_en||e))}</h3><button type="button" onclick="openSection('${id}')">${ar?'عرض الكل ('+n+') ←':'See all ('+n+') →'}</button></div>`+l.slice(0,few).map(toolCard).join('');
+    }).join('');
+  }else{
+    const all=own.length?own.concat(list.filter(t=>t.sup)):list;
+    toolsLeft=all.slice(TOOLS_PAGE);
+    grid.innerHTML=all.slice(0,TOOLS_PAGE).map(toolCard).join('');
+    toolsMore(grid);
+  }
   tintToolCards(grid);
+}
+const TOOLS_PAGE=48;let toolsLeft=[],_moreObs=null;
+function openSection(id){setCat(id);const w=document.getElementById('catTabs'),a=w.querySelector('.active');if(a)a.scrollIntoView({block:'nearest',inline:'center'});scrollTo({top:w.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});}
+// the rest of a long list is added when its end comes into view
+function toolsMore(grid){
+  if(!toolsLeft.length)return;
+  const b=document.createElement('button');b.type='button';b.className='tools-more';b.textContent=currentLang==='ar'?'عرض باقي الأدوات ('+toolsLeft.length+')':'Show the rest ('+toolsLeft.length+')';
+  const go=()=>{if(!b.isConnected)return;_moreObs&&_moreObs.disconnect();b.remove();const now=toolsLeft.splice(0,TOOLS_PAGE);grid.insertAdjacentHTML('beforeend',now.map(toolCard).join(''));tintToolCards(grid);applyOfferBadges();toolsMore(grid);};
+  b.onclick=go;grid.appendChild(b);
+  if('IntersectionObserver' in window){_moreObs=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))go();},{rootMargin:'500px'});_moreObs.observe(b);}
+}
+function toolCard(t){
+  const ar=currentLang==='ar';
+  const icHtml=toolIcHtml(t);
+  const plans=getPlans(t.name);
+  const priced=_fromPlans(plans);
+  const isSel=selectedTool&&selectedTool.id===t.id;
+  let priceHtml='';
+  if(priced.length){
+    const min=Math.min(...priced.map(p=>Number(p.price)));
+    const single=priced.length===1;
+    priceHtml=`<div class="tool-price">${ar?(single?'':'من ')+fmtEgp(min)+' ج.م':(single?'EGP ':'from EGP ')+fmtEgp(min)}</div>`;
+    const mp=priced.find(p=>Number(p.price)===min),u=mp?usdTxt(mp.usd,mp.usdUnit):'';
+    if(u)priceHtml+=`<div class="tool-usd" dir="ltr">${u}</div>`;
+  }else if(sbLoaded){
+    priceHtml=`<div class="tool-price tool-price-no">${ar?'السعر على الواتساب':'Price on WhatsApp'}</div>`;
+  }
+  const headClick='';
+  const hue=t.sup?` style="--tc:hsl(${(svcSec(t.cat)||[])[3]||262} 75% 58%)"`:'';
+  const cardClick=isSel?` onclick="event.stopPropagation()"`:` onclick="selectTool('${t.id}')"`;
+  const ob=toolOfferBadge(t);
+  return `<div id="tc_${t.id}" class="tool-card${isSel?' selected':''}${ob?' has-offer':''}"${hue}${cardClick}>${ob}
+    <div class="tool-head"${headClick}>
+    ${icHtml}
+    <div class="tool-nm">${t.name}</div>
+    ${priceHtml}
+    </div>
+  </div>`;
 }
 // best live discount on a tool -> small badge in the card corner
 function toolOfferBadge(t){
@@ -1219,7 +1364,7 @@ function closeTool(){
 
 function selectTool(id){
   if(selectedTool&&selectedTool.id===id)return;
-  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';useBal=false;myBal=null;
+  selectedTool=TOOLS.find(t=>t.id===id);stage='plan';useBal=false;myBal=null;planFind='';qtyWait=false;
   if(history.replaceState)history.replaceState(null,'','#tool='+id);for(const k in ringMem)delete ringMem[k];selectedPlan=null;selectedPay=null;senderVal='';clearProof();pendingOrderId=null;codeVal='';orderSuccess=null;transferRef='';proofHash='';orderEmail='';orderEmailSent=false;orderEmailVerified=false;orderEmailToken='';orderCodeVal='';toolAccountType='';toolData={};discountCode='';discountAmount=0;discountValid=false;discountChecking=false;activeOffer=null;offerViaPlan=false;
   document.getElementById('durSec').style.display='none';
   document.getElementById('paySec').style.display='none';
@@ -1252,7 +1397,7 @@ function resetOrderState(){ pendingOrderId=null; codeVal=''; resetOtpState(); }
 function selectPlanOpt(pid){
   const next=getPlans(selectedTool.name).find(p=>p.id===pid)||null;
   if(next&&(!selectedPlan||selectedPlan.id!==next.id)) resetOrderState();
-  selectedPlan=next;
+  selectedPlan=next&&next.svc?{...next}:next;           // a copy: the quantity changes its price
   activeOffer=planOffer(next);offerViaPlan=!!activeOffer;
   renderModal();
   checkReady();
@@ -1744,7 +1889,7 @@ function showInstallSoon(){
 const ACCOUNT_SB_URL='https://qlcywjjelhjykidecsbo.supabase.co';
 const ACCOUNT_SB_KEY='sb_publishable_VgARueC39cf49KljvmP0GA_IvJpy46x';
 const STOREFRONT_API=ACCOUNT_SB_URL+'/functions/v1/storefront-api';
-loadNeeds();
+loadNeeds();loadServices();
 let accountPendingRegistration=null;
 try{accountPendingRegistration=JSON.parse(sessionStorage.getItem('alalmie_pending_email_registration')||'null');}catch{}
 let goT='',goNext='',goO=null,goErr='',goTimer=0; // a guest's order page (goOpen)
@@ -1754,11 +1899,11 @@ async function saveStoreOrder(proofUrl=''){
   const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
   const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
   const _bf=balFull(),_bu=balUse()>0;
-  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.id||null,offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':cleanSender(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:needData().user||null,tool_account_email:needData().email||null,tool_data:planNeed()?needData():null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
+  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.svc?null:selectedPlan?.id||null,...(selectedPlan?.svc?{service_id:selectedPlan.svc,qty:selectedPlan.many?selectedPlan.qty:null}:{}),offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':cleanSender(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:needData().user||null,tool_account_email:needData().email||null,tool_data:planNeed()?needData():null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',balance_changed:ar?'رصيدك اتغير، راجع المبلغ وجرب تاني.':'Your balance changed. Check the amount and try again.',maintenance:ar?'المتجر بيتحدث دلوقتي، جرب بعد دقايق.':'The store is updating. Try again in a few minutes.',plan_required:ar?'اختار الباقة الأول.':'Choose a plan first.',plan_unavailable:ar?'الباقة دي مش متاحة دلوقتي، حدّث الصفحة واختار تاني.':'This plan is no longer available. Refresh and choose again.',offer_expired:ar?'العرض ده انتهى، حدّث الصفحة.':'This offer has ended. Refresh the page.',discount_invalid:ar?'كود الخصم مش صحيح أو منتهي أو خلص.':'Discount code is invalid, expired or used up.',catalog_unavailable:ar?'تعذر التحقق من السعر، حاول تاني.':'Could not verify the price. Try again.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
+function accountErrText(code){const ar=currentLang==='ar';const m={invalid_phone:ar?'أدخل بريدًا إلكترونيًا صحيحًا.':'Enter a valid email address.',invalid_username:ar?'اسم المستخدم يجب أن يكون من 3 إلى 32 حرفًا أو رقمًا أو _.':'Username must be 3 to 32 letters, numbers, or underscores.',profile_check_failed:ar?'تعذر التحقق من الحساب. حاول لاحقًا.':'Could not check the account. Try again later.',profile_creation_failed:ar?'تم تأكيد البريد لكن تعذر إكمال الحساب. حاول مرة أخرى.':'Email verified, but the profile could not be created. Please retry.',email_not_verified:ar?'أكد البريد الإلكتروني أولًا.':'Confirm your email address first.',username_exists:ar?'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.':'That username is already in use. Choose another.',email_exists:ar?'هذا البريد مرتبط بحساب بالفعل.':'This email is already linked to an account.',profile_exists:ar?'الحساب موجود بالفعل. سجّل الدخول.':'This profile already exists. Please sign in.',account_exists:ar?'اسم المستخدم أو البريد الإلكتروني مستخدم بالفعل.':'Username or email is already registered.',invalid_credentials:ar?'اسم المستخدم أو كلمة المرور غير صحيحين.':'Incorrect username or password.',invalid_registration:ar?'راجع اسم المستخدم والبريد وكلمة المرور (٨ أحرف على الأقل).':'Check the username, email, and password (at least 8 characters).',invalid_or_expired_code:ar?'الكود غير صحيح أو انتهت صلاحيته.':'The code is invalid or expired.',wait_before_resending:ar?'انتظر دقيقة قبل إرسال رمز آخر.':'Wait a minute before requesting another code.',daily_limit:ar?'وصلت للحد اليومي لإرسال الرموز.':'Daily email-code limit reached.',order_save_failed:ar?'تعذر حفظ الطلب.':'Could not save the order.',order_rate_limit:ar?'انتظر قليلًا قبل إنشاء طلب جديد.':'Please wait before creating another order.',balance_changed:ar?'رصيدك اتغير، راجع المبلغ وجرب تاني.':'Your balance changed. Check the amount and try again.',maintenance:ar?'المتجر بيتحدث دلوقتي، جرب بعد دقايق.':'The store is updating. Try again in a few minutes.',plan_required:ar?'اختار الباقة الأول.':'Choose a plan first.',price_changed:ar?'سعر الخدمة اتغيّر دلوقتي. ارجع واختارها تاني عشان تشوف السعر الجديد. لو كنت حوّلت، ابعتلنا على الواتساب.':'The price has just changed. Go back and choose it again to see the new price. If you already transferred, message us on WhatsApp.',plan_unavailable:ar?'الباقة دي مش متاحة دلوقتي، حدّث الصفحة واختار تاني.':'This plan is no longer available. Refresh and choose again.',offer_expired:ar?'العرض ده انتهى، حدّث الصفحة.':'This offer has ended. Refresh the page.',discount_invalid:ar?'كود الخصم مش صحيح أو منتهي أو خلص.':'Discount code is invalid, expired or used up.',catalog_unavailable:ar?'تعذر التحقق من السعر، حاول تاني.':'Could not verify the price. Try again.',invalid_session:ar?'انتهت الجلسة. سجّل الدخول مجددًا.':'Session expired. Please sign in again.',invalid_remote:ar?'راجع رقم البرنامج (6 لـ 12 رقم) والباسورد.':'Check the program ID (6–12 digits) and the password.',verification_required:ar?'لازم تأكّد الطلب الأول.':'Please verify the request first.',telegram_send_failed:ar?'تعذر تجهيز رابط Telegram. جرّب الإيميل.':'Could not prepare the Telegram link. Try email.',invalid_init_data:ar?'اقفل المتجر وافتحه تاني من زرار البوت، وجرّب.':'Close the store, open it again from the bot button and retry.'};return m[code]||(ar?'تعذر إتمام العملية. حاول مرة أخرى.':'Could not complete the request. Please try again.');}
 function accountError(message){const el=document.getElementById('accountError');if(el){el.textContent=message||'';el.className='account-error';}}
 function renderAccountButton(){const b=document.getElementById('accountBtn');if(!b)return;b.textContent=accountSession?.username?'👤 '+accountEsc(accountSession.username):accountText('👤 حسابي','👤 My account');}
 function showAccountMode(mode){if(mode!=='order')goClose();accountMode=mode;accountOtpReady=false;accountDraft=null;resetCooldown();accountEmail=accountPendingRegistration?.email||accountEmail||'';renderAccount();}
@@ -1928,11 +2073,15 @@ const BOT_KB=[
    en:'Some tools show prices in both EGP and USD.\n\nYou can pay in USD via Binance.\n\nBoth prices appear when you select the tool and duration.',
    qr_ar:['طرق الدفع','إزاي أطلب؟'],qr_en:['Payment methods','How to order?']}
 ];
+// the owner's own tools always come first in TOOLS, so an index in this list is the same index there
+function _botOwn(){return TOOLS.filter(function(t){return !t.sup;});}
+function _botPlansRaw(n){var a=getPlansAllRaw(n),o=a.filter(function(p){return !p.svc;});return o.length?o:a;}
+function _botPlans(n){return sortPlansByDur(_botPlansRaw(n));}
 function _botToolsList(){
   const ar=(botLang||currentLang)==='ar';
   if(!TOOLS.length)return ar?'الأدوات بتتحمل... جرب تاني بعد ثانية.':'Tools are loading... try again.';
-  const list=TOOLS.map(function(t,i){return(i+1)+'. '+t.name;}).join('\n');
-  return(ar?'الأدوات المتاحة حالياً 🛠️\n\n':'Available tools 🛠️\n\n')+list+'\n\n'+(ar?'اضغط على أي أداة في الصفحة الرئيسية عشان تشوف الأسعار والمدد.':'Tap any tool on the main page to see prices and durations.');
+  const list=_botOwn().map(function(t,i){return(i+1)+'. '+t.name;}).join('\n');
+  return(ar?'الأدوات المتاحة حالياً 🛠️\n\n':'Available tools 🛠️\n\n')+list+'\n\n'+(TOOLS.length>_botOwn().length?(ar?'وكمان '+(TOOLS.length-_botOwn().length)+' أداة وخدمة تانية (تفعيلات، بوكسات، فحص IMEI، شحن ألعاب، كروت هدايا). اكتب اسم الأداة أو دوّر عليها في الصفحة الرئيسية.\n\n':'Plus '+(TOOLS.length-_botOwn().length)+' more tools and services. Type a name or search on the main page.\n\n'):'')+(ar?'اضغط على أي أداة في الصفحة الرئيسية عشان تشوف الأسعار والمدد.':'Tap any tool on the main page to see prices and durations.');
 }
 var BOT_USD_RATE=56;
 // USD as written in the catalog; only when it is missing, EGP / 56 rounded to the nearest half dollar
@@ -1942,8 +2091,8 @@ function _botPricesList(){
   const ar=(botLang||currentLang)==='ar';
   if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
   var txt=ar?'أسعار الأدوات 💰\n':'Tool prices 💰\n';
-  for(var i=0;i<TOOLS.length;i++){
-    var t=TOOLS[i],plans=getPlansAllRaw(t.name),priced=_fromPlans(plans);
+  for(var i=0;i<_botOwn().length;i++){
+    var t=TOOLS[i],plans=_botPlansRaw(t.name),priced=_fromPlans(plans);
     if(priced.length){var mp=priced.reduce(function(a,b){return Number(b.price)<Number(a.price)?b:a;});txt+='\n• '+t.name+': '+(ar?'من ':'from ')+_botEgpUsd(mp.price,mp.usd,ar,mp.usdUnit);}
     else txt+='\n• '+t.name+': '+(ar?'السعر على الواتساب':'Price on WhatsApp');
   }
@@ -2001,7 +2150,8 @@ function _botToolPos(norm,t){
 function _botToolHit(norm,t){return _botToolPos(_botNorm(norm),t)>=0;}
 // tools mentioned in the text, in the order they were written
 function _botToolsIn(norm){
-  var out=[];TOOLS.forEach(function(t,i){var k=_botToolPos(norm,t);if(k>=0)out.push({i:i,k:k});});
+  var out=[];_botOwn().forEach(function(t,i){var k=_botToolPos(norm,t);if(k>=0)out.push({i:i,k:k});});
+  if(!out.length)TOOLS.forEach(function(t,i){if(!t.sup)return;var n=_botNorm(t.name),k=n.replace(/ /g,'').length>=5?(' '+norm+' ').indexOf(' '+n+' '):-1;if(k>=0)out.push({i:i,k:k});});
   return out.sort(function(a,b){return a.k-b.k;}).map(function(x){return x.i;});
 }
 // duration asked for, in hours ("سنه" -> 8760, "3 شهور" -> 2160)
@@ -2014,7 +2164,7 @@ function _botDurH(n){
 }
 function _botPlanH(p){return _botDurH(_botNorm((p.duration_ar||'')+' '+(p.duration_en||'')));}
 function _botMinPlan(t){
-  var pr=_fromPlans(getPlansAllRaw(t.name));
+  var pr=_fromPlans(_botPlansRaw(t.name));
   return pr.length?pr.reduce(function(a,b){return Number(b.price)<Number(a.price)?b:a;}):null;
 }
 function _botDurTxt(p,ar){return ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar);}
@@ -2026,6 +2176,7 @@ function _botPlanLine(p,ar){
 function _botOrderBtn(t,ar){return '<button type="button" class="bot-link" onclick="_botOrderTool(\''+_esc(t.id)+'\')">🛒 '+(ar?'اطلب ':'Order ')+_esc(t.name)+'</button>';}
 function _botOrderTool(id){
   var ar=(botLang||currentLang)==='ar',idx=TOOLS.findIndex(function(t){return t.id===id;});if(idx<0)return;
+  if(TOOLS[idx].sup)return selectTool(id);
   chatMsgs.push({role:'user',text:'🛒 '+(ar?'اطلب ':'Order ')+TOOLS[idx].name,time:new Date()});
   botFinder=null;_botStartOrder();var r=_botPickTool(idx);
   chatMsgs.push({role:'bot',text:r.text||'',html:r.html||'',time:new Date(),qr:r});_chatRender();
@@ -2034,20 +2185,20 @@ function _botCard(txt,btns){return '<div class="bot-fb"><p>'+_botLinkify(account
 function _botToolPrice(norm,idx){
   var ar=(botLang||currentLang)==='ar';
   if(idx==null){var f=_botToolsIn(_botNorm(norm));if(!f.length)return null;idx=f[0];}
-  var t=TOOLS[idx],plans=getPlansAll(t.name);
+  var t=TOOLS[idx],plans=_botPlans(t.name);
   if(!plans.length)return{html:_botCard(ar?t.name+' — السعر على الواتساب. تواصل معانا.':t.name+' — Price on WhatsApp. Contact us.',_botWaBtn(ar))};
   var want=_botDurH(norm),hit=want?plans.filter(function(p){return _botPlanH(p)===want;}):[];
   var txt=ar?'أسعار '+t.name+' 💰\n':'Prices for '+t.name+' 💰\n';
   if(hit.length)txt=(ar?'✅ اللي سألت عليه:\n':'✅ What you asked for:\n')+hit.map(function(p){return _botPlanLine(p,ar);}).join('\n')+'\n\n'+(ar?'كل مدد '+t.name+':\n':'All '+t.name+' plans:\n');
   else if(want)txt=(ar?'المدة دي مش متاحة لـ '+t.name+'، دي المدد المتاحة 👇\n':'That duration isn\'t available for '+t.name+'. Available plans 👇\n');
-  txt+=plans.map(function(p){return _botPlanLine(p,ar);}).join('\n');
+  txt+=plans.slice(0,12).map(function(p){return _botPlanLine(p,ar);}).join('\n')+(plans.length>12?'\n'+(ar?'و'+(plans.length-12)+' كمان، افتح الأداة تشوفهم كلهم.':'and '+(plans.length-12)+' more: open the tool to see them all.'):'');
   if(t.id==='unlocktool')txt+='\n\n'+(ar?'ℹ️ في الاشتراكات من شهر وأكتر هيسألك: حساب جديد ولا تجديد.':'ℹ️ For a month or longer you\'ll be asked: new account or renewal.');
   return{html:_botCard(txt,_botOrderBtn(t,ar)),qr_ar:['إزاي أطلب؟','طرق الدفع','🔍 بدور على أداة لجهازي'],qr_en:['How to order?','Payment methods','🔍 Find a tool for my phone']};
 }
 function _botCatName(k,ar){var c=CATS.find(function(x){return x.id===k;});return c?(ar?c.name:(c.name_en||c.name)):k;}
 // "الفرق بين انلوك وكيميرا" / "انهي ارخص انلوك ولا تسم": real prices side by side, no invented features
 function _botCompare(idxs,ar){
-  var rows=idxs.slice(0,3).map(function(i){var t=TOOLS[i],m=_botMinPlan(t),pl=getPlansAllRaw(t.name);return{t:t,m:m,n:pl.length,off:pl.filter(function(p){return planOffer(p);}).length};});
+  var rows=idxs.slice(0,3).map(function(i){var t=TOOLS[i],m=_botMinPlan(t),pl=_botPlansRaw(t.name);return{t:t,m:m,n:pl.length,off:pl.filter(function(p){return planOffer(p);}).length};});
   var txt=(ar?'مقارنة سريعة ⚖️\n':'Quick comparison ⚖️\n');
   rows.forEach(function(r){
     txt+='\n▪️ '+r.t.name+' ('+_botCatName(r.t.cat,ar)+')\n';
@@ -2062,8 +2213,8 @@ function _botCompare(idxs,ar){
 var BOT_CAT_WORDS={frp:/frp|اف ار بي|جوجل|google/,schematic:/مخطط|سكيماتك|schematic/,apple:/ايفون|ايكلود|ابل|iphone|icloud|apple/,activation:/تفعيل|activation/};
 // "ارخص اداة" / "اداة رخيصة للfrp"
 function _botCheapest(norm,ar){
-  var cat=null;Object.keys(BOT_CAT_WORDS).forEach(function(k){if(!cat&&BOT_CAT_WORDS[k].test(norm)&&TOOLS.some(function(t){return t.cat===k;}))cat=k;});
-  var rows=TOOLS.filter(function(t){return t.id!=='alalmie_services'&&(!cat||t.cat===cat);}).map(function(t){return{t:t,m:_botMinPlan(t)};}).filter(function(r){return r.m;})
+  var cat=null;Object.keys(BOT_CAT_WORDS).forEach(function(k){if(!cat&&BOT_CAT_WORDS[k].test(norm)&&_botOwn().some(function(t){return t.cat===k;}))cat=k;});
+  var rows=_botOwn().filter(function(t){return t.id!=='alalmie_services'&&(!cat||t.cat===cat);}).map(function(t){return{t:t,m:_botMinPlan(t)};}).filter(function(r){return r.m;})
     .sort(function(a,b){return Number(a.m.price)-Number(b.m.price);}).slice(0,5);
   if(!rows.length)return null;
   var txt=(ar?'الأرخص':'Cheapest')+(cat?(ar?' في قسم ':' in ')+_botCatName(cat,ar):(ar?' عندنا':''))+' 💸\n';
@@ -2385,7 +2536,7 @@ function _botPickTool(idx){
   return{text:'_bot_plans_pick_',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
 }
 function _botPickPlan(idx){
-  var plans=getPlansAll(botOrder.tool.name);
+  var plans=_botPlans(botOrder.tool.name);
   var p=plans[idx];if(!p)return null;
   botOrder.plan=p;
   botOrder.data={};botOrder.accountType='';
@@ -2501,7 +2652,7 @@ function _botHandleOrderInput(text){
   var norm=_normAr(text.toLowerCase().replace(/[؟?!.,،:؛]/g,'').trim());
   // here the text is the customer's own data ("backup" is a user name, not "back"); only the exact buttons are commands
   if(botOrder.step==='account_details'&&!/^(رجوع|back|الغاء( الطلب)?|cancel( order)?)$/.test(norm)){
-    var f=DATA_FIELDS[botOrder.ask],m=chatMsgs[chatMsgs.length-1];
+    var f=dataField(botOrder.ask),m=chatMsgs[chatMsgs.length-1];
     if(!dataOk(botOrder.ask,text))return{text:f.bad[ar?0:1]+' 👇',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
     botOrder.data[botOrder.ask]=dataClean(botOrder.ask,text);
     if(f.secret&&m&&m.role==='user'){m.text='••••••';_chatRender();}
@@ -2511,11 +2662,11 @@ function _botHandleOrderInput(text){
   if(/رجوع|back/.test(norm)){var b=_botOrderBack();if(b)return b;}
   if(/القايمه|main menu|الرييسيه/.test(norm)){botOrder=null;return _botWelcomeAfterLang();}
   if(botOrder.step==='tool'){
-    for(var i=0;i<TOOLS.length;i++){if(norm.indexOf(TOOLS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickTool(i);}
+    for(var i=0;i<_botOwn().length;i++){if(norm.indexOf(TOOLS[i].name.toLowerCase())!==-1||norm===(i+1).toString())return _botPickTool(i);}
     return{text:ar?'اختار أداة من القائمة أو اكتب رقمها 👆':'Pick a tool from the list or type its number 👆',qr_ar:['إلغاء الطلب'],qr_en:['Cancel order']};
   }
   if(botOrder.step==='plan'){
-    var plans=getPlansAll(botOrder.tool.name);
+    var plans=_botPlans(botOrder.tool.name);
     for(var i=0;i<plans.length;i++){if(norm===(i+1).toString())return _botPickPlan(i);var dur=((plans[i].duration_ar||'')+' '+(plans[i].duration_en||'')).toLowerCase();if(norm.length>2&&dur.indexOf(norm)!==-1)return _botPickPlan(i);}
     return{text:ar?'اختار مدة من القائمة أو اكتب رقمها 👆':'Pick a duration from the list or type its number 👆',qr_ar:['رجوع','إلغاء الطلب'],qr_en:['Back','Cancel order']};
   }
@@ -2558,11 +2709,11 @@ function _botHandleOrderInput(text){
 }
 function _botToolsPickHtml(ar){
   if(!TOOLS.length)return ar?'الأدوات بتتحمل...':'Tools are loading...';
-  return '<div class="bot-order-title">'+(ar?'🛒 اختار الأداة اللي عايزها:':'🛒 Pick the tool you want:')+'</div><div class="chat-menu">'+TOOLS.map(function(t,i){var logo=t.logo?'<img class="bot-tool-logo" src="'+_esc(t.logo)+'" alt="">':('<span class="cmi-ic">'+(t.logoText||'🛠️')+'</span>');return '<div class="chat-menu-item" onclick="chatQuick(\''+(i+1)+'\')">'+logo+_esc(t.name)+'</div>';}).join('')+'</div>';
+  return '<div class="bot-order-title">'+(ar?'🛒 اختار الأداة اللي عايزها:':'🛒 Pick the tool you want:')+'</div><div class="chat-menu">'+_botOwn().map(function(t,i){var logo=t.logo?'<img class="bot-tool-logo" src="'+_esc(t.logo)+'" alt="">':('<span class="cmi-ic">'+(t.logoText||'🛠️')+'</span>');return '<div class="chat-menu-item" onclick="chatQuick(\''+(i+1)+'\')">'+logo+_esc(t.name)+'</div>';}).join('')+'</div>';
 }
 function _botPlansPickHtml(ar){
   if(!botOrder||!botOrder.tool)return '';
-  var plans=getPlansAll(botOrder.tool.name);
+  var plans=_botPlans(botOrder.tool.name);
   if(!plans.length)return ar?'مفيش خطط متاحة للأداة دي حالياً.':'No plans available for this tool right now.';
   return '<div class="bot-order-title">'+(ar?'⏱️ اختار المدة لـ '+botOrder.tool.name+':':'⏱️ Pick duration for '+botOrder.tool.name+':')+'</div><div class="bot-plans-list">'+plans.map(function(p,i){var dur=ar?(p.duration_ar||p.duration_en):(p.duration_en||p.duration_ar);var price=p.price!=null?_botEgpUsd(p.price,p.usd,ar,p.usdUnit):(ar?'بالواتساب':'WhatsApp');return '<div class="bot-plan-item" onclick="chatQuick(\''+(i+1)+'\')">'+'<span class="bp-num">'+(i+1)+'</span>'+'<span class="bp-dur">'+_esc(dur)+'</span>'+'<span class="bp-price">'+price+'</span>'+'</div>';}).join('')+'</div>';
 }
