@@ -2540,9 +2540,15 @@ button.acp-act{display:block;width:100%;font-family:inherit;cursor:pointer}
 .svc-h h3{margin:0;font-size:16px;font-weight:800;color:var(--bright);display:flex;align-items:center;gap:8px}
 .svc-h h3::before{content:"";width:9px;height:9px;border-radius:3px;background:hsl(var(--h) 80% 60%);box-shadow:0 0 12px hsl(var(--h) 80% 60%/.7)}
 .svc-h button{border:0;background:none;color:var(--nx-neon);font:700 13px inherit;font-family:inherit;padding:10px 4px;cursor:pointer;white-space:nowrap}
-.tool-card .tool-mono,#tmHead .tm-tool .tool-mono,.tool-mono{display:grid;place-items:center;border-radius:16px;background:linear-gradient(150deg,hsl(var(--h) 62% 46%),hsl(calc(var(--h) + 28) 58% 28%));color:#fff;font-size:19px;font-weight:800;letter-spacing:.3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-#tmHead .tm-tool .tool-mono{font-size:16px}
-[data-tools-cols="4"] .tool-card .tool-mono{font-size:13px}
+.tool-card .tool-mono,#tmHead .tm-tool .tool-mono,.tool-mono{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;background:linear-gradient(150deg,hsl(var(--h) 62% 46%),hsl(calc(var(--h) + 28) 58% 28%));color:#fff;font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.1;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.tool-card .tool-mono{margin-bottom:19px} /* same line for the name as under a picture */
+@media(max-width:767px){[data-tools-cols="3"] .tool-card .tool-mono{margin-bottom:17px}[data-tools-cols="4"] .tool-card .tool-mono{margin-bottom:15px}}
+@media(min-width:1024px){.tool-card .tool-mono{width:68px;height:68px;font-size:15px}}
+.tool-mono svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.95;flex-shrink:0}
+/* the supplier's tools have square pictures made for one size: rounded like app icons, with a fine edge */
+img.tool-ic[src*="logos/t/"]{box-shadow:0 0 0 1px rgba(127,127,150,.28)}
+#tmHead .tm-tool .tool-mono{font-size:12px;gap:1px}
+[data-tools-cols="4"] .tool-card .tool-mono{font-size:10px;gap:1px}
 .tool-card .tool-nm{overflow-wrap:anywhere}
 .tools-more{grid-column:1/-1;margin:6px auto 0;padding:12px 22px;border-radius:99px;border:1px solid var(--nx-stroke);background:var(--nx-glass);color:var(--bright);font:700 13px inherit;font-family:inherit;cursor:pointer}
 .ip-find{width:100%;box-sizing:border-box;height:46px;margin-bottom:10px;padding:0 14px;border-radius:12px;border:1px solid var(--nx-stroke);background:var(--nx-glass);color:var(--bright);font:600 16px inherit;font-family:inherit;outline:0}
