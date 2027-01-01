@@ -4059,15 +4059,19 @@ async function submitRecoveryRequest(e){
 }
 async function resendRecoveryCode(){accountError('');try{await accountAuthRequest('recover',{email:accountEmail});startCooldown(60);accountNotice(accountText('أعدنا إرسال الرمز.','Code sent again.'),true);}catch(err){accountError(err.message);}}
 function resetRecovery(){accountOtpReady=false;resetCooldown();renderAccount();}
+let recoveryOk=null; // a code works once: kept so that a refused password can be changed without asking for a new code
 async function submitPasswordRecovery(e){
   e.preventDefault();accountError('');
   const code=(document.getElementById('acCode')?.value||'').trim();
   const newPassword=document.getElementById('acNewPassword')?.value||'';
   if(newPassword.length<8)return accountError(accountText('كلمة المرور 8 أحرف على الأقل.','Password must be at least 8 characters.'));
   try{
-    const verified=await accountAuthRequest('verify',{type:'recovery',email:accountEmail,token:code});
+    const same=recoveryOk&&recoveryOk.email===accountEmail&&recoveryOk.code===code;
+    const verified=same?recoveryOk:await accountAuthRequest('verify',{type:'recovery',email:accountEmail,token:code});
     if(!verified.access_token)throw new Error(accountText('الكود غير صحيح أو منتهي الصلاحية.','The code is invalid or expired.'));
-    await accountAuthRequest('user',{password:newPassword},verified.access_token,'PATCH');
+    recoveryOk={email:accountEmail,code,access_token:verified.access_token};
+    await accountAuthRequest('user',{password:newPassword},verified.access_token,'PUT'); // the server takes PUT only
+    recoveryOk=null;
     try{await accountFunction({action:'log_password_change'},verified.access_token);}catch{}
     try{await accountAuthRequest('logout',{},verified.access_token);}catch{}
     showAccountMode('login');
