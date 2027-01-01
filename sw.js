@@ -1,10 +1,10 @@
-const CACHE_NAME = 'alalmie-store-v92';
+const CACHE_NAME = 'alalmie-store-v93';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './styles.css?v=60', // the same numbers as in index.html
   './svc-ar.js?v=1',
-  './app.js?v=82',
+  './app.js?v=83',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',

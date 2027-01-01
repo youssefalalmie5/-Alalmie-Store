@@ -275,6 +275,7 @@ let pendingOrderId=null,codeVal='';
 let accountSession=null;
 // ---- data from the admin panel (Supabase) ----
 function _nk(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function _js(v){return _esc(JSON.stringify(String(v??'')));} // a value inside onclick="f(...)"
 function _esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // ---- catalog: categories, tools, plans and logos all come from the admin panel (Supabase catalog_* tables) ----
 const CATALOG_CACHE='alalmie_catalog_v1';
@@ -1564,7 +1565,7 @@ function renderOffersBanner(){
   const chip=(x,dup)=>{const o=x.o,t=o.plan.tool;
     const logo=t.logo_url?'<img src="'+_esc(t.logo_url)+'" alt="" loading="lazy">':'<i class="logo-txt" style="background:'+_esc(t.logo_bg||'#7C4DFF')+'">'+_esc(t.logo_text||t.name.slice(0,3))+'</i>';
     const dur=ar?(o.plan.duration_ar||''):(o.plan.duration_en||o.plan.duration_ar||'');
-    return '<button type="button" class="of-chip'+(dup?' dup" tabindex="-1" aria-hidden="true"':'"')+' onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'
+    return '<button type="button" class="of-chip'+(dup?' dup" tabindex="-1" aria-hidden="true"':'"')+' onclick="offerOrder('+_js(t.key)+','+_js(o.plan_id)+')">'
       +logo+'<span class="ci"><b>'+_esc(t.name)+'</b><span>'+_esc(dur)+'</span></span>'
       +'<span class="cp"><s>'+fmtEgp(o.plan.price)+'</s><b>'+fmtEgp(o.offer_price)+' '+cur+'</b>'+(function(u){return u?'<em dir="ltr">'+u+'</em>':'';})(usdTxt(o.offer_usd!=null?o.offer_usd:o.plan.usd,o.plan.usd_unit))+'</span>'
       +(x.d?'<span class="cd"><bdi dir="ltr">-'+x.d+'%</bdi></span>':'')+'</button>';};
@@ -2200,7 +2201,7 @@ function _botPlanLine(p,ar){
   if(o&&p.price!=null)price='🔥 '+fmtEgp(o.offer_price)+(ar?' ج.م بدل ':' EGP instead of ')+fmtEgp(p.price)+(ar?' (عرض)':' (offer)');
   return '• '+_botDurTxt(p,ar)+': '+price;
 }
-function _botOrderBtn(t,ar){return '<button type="button" class="bot-link" onclick="_botOrderTool(\''+_esc(t.id)+'\')">🛒 '+(ar?'اطلب ':'Order ')+_esc(t.name)+'</button>';}
+function _botOrderBtn(t,ar){return '<button type="button" class="bot-link" onclick="_botOrderTool('+_js(t.id)+')">🛒 '+(ar?'اطلب ':'Order ')+_esc(t.name)+'</button>';}
 function _botOrderTool(id){
   var ar=(botLang||currentLang)==='ar',idx=TOOLS.findIndex(function(t){return t.id===id;});if(idx<0)return;
   if(TOOLS[idx].sup)return selectTool(id);
@@ -2404,7 +2405,7 @@ async function _botOffers(ar){
     return '<div class="bot-off"><span class="og-logo">'+logo+'</span><div class="bot-off-m"><b>'+_esc(t.name||'')+'</b><small>'+_esc((ar?p.duration_ar:p.duration_en)||p.duration_ar||'')+'</small></div>'
       +'<div class="bot-off-p">'+(pp>op?'<s>'+pp.toLocaleString()+'</s>':'')+'<b>'+op.toLocaleString()+'<small>'+(ar?' ج.م':' EGP')+'</small></b>'+(function(u){return u?'<em>'+u+'</em>':'';})(_botUsd(o.offer_usd,op,ar))+'</div>'
       +(x.d?'<span class="og-disc">-'+x.d+'%</span>':'')
-      +'<button type="button" class="og-btn" onclick="_botOfferOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(ar?'اطلب':'Order')+'</button></div>';}).join('');
+      +'<button type="button" class="og-btn" onclick="_botOfferOrder('+_js(t.key)+','+_js(o.plan_id)+')">'+(ar?'اطلب':'Order')+'</button></div>';}).join('');
   return{html:'<div class="bot-card"><div class="bot-card-h">🔥 '+(ar?'العروض الشغالة دلوقتي':'Live offers now')+'</div>'+rows
     +(list.length>6||true?'<button type="button" class="bot-link" onclick="closeHelp();openOffers()">'+(ar?'كل العروض ›':'All offers ›')+'</button>':'')+'</div>',
     qr_ar:['تتبع طلب','القائمة الرئيسية'],qr_en:['Track order','Main menu']};
@@ -3690,8 +3691,8 @@ function _offerCard(o,ar){
     (o.offer_usd!=null?'<span class="offer-usd">'+Number(o.offer_usd).toLocaleString()+' $</span>':p.usd!=null?'<span class="offer-usd">'+Number(p.usd).toLocaleString()+' $</span>':'')+
     (discount>0?'<span class="offer-save">'+(ar?'وفّر ':'Save ')+discount+'%</span>':'')+
     '</div>'+timer+
-    '<button class="offer-order-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+orderLabel+'</button>'+
-    '<button class="lower-price-btn" type="button" onclick="event.stopPropagation();lowerPrice(\''+_esc(t.name)+'\')">💡 '+(ar?'لقيت سعر أقل؟':'Found a lower price?')+'</button></div>';
+    '<button class="offer-order-btn" onclick="offerOrder('+_js(t.key)+','+_js(o.plan_id)+')">'+orderLabel+'</button>'+
+    '<button class="lower-price-btn" type="button" onclick="event.stopPropagation();lowerPrice('+_js(t.name)+')">💡 '+(ar?'لقيت سعر أقل؟':'Found a lower price?')+'</button></div>';
 }
 function lowerPrice(toolName){
   var ar=currentLang==='ar';
@@ -3782,7 +3783,7 @@ function _offerGroup(g,hero,ar,disc){
       +'<div class="og-dur"><b>'+_esc((ar?p.duration_ar:p.duration_en)||p.duration_ar||'')+'</b>'+_offerLeft(o,ar)+'</div>'
       +'<div class="og-price">'+(pp>op?'<s>'+pp.toLocaleString()+'</s>':'')+'<b>'+op.toLocaleString()+'<small>'+cur+'</small></b>'+(usd!=null?'<em>$'+usd+'</em>':'')+'</div>'
       +(dc>0?'<span class="og-disc">-'+dc+'%</span>':'')
-      +'<button type="button" class="og-btn" onclick="offerOrder(\''+_esc(t.key)+'\',\''+_esc(o.plan_id)+'\')">'+(ar?'اطلب':'Order')+'</button>'
+      +'<button type="button" class="og-btn" onclick="offerOrder('+_js(t.key)+','+_js(o.plan_id)+')">'+(ar?'اطلب':'Order')+'</button>'
       +'</div>';
   }).join('');
   const n=g.offers.length;
@@ -4352,7 +4353,7 @@ function tuBox(ar){
     if(t.status==='pending'){const late=Date.now()-Date.parse(t.at)>10*60000;
       h+='<div class="tu-card tu-wait"><div class="tu-top"><i class="od-spin"></i><div><b>'+T('مستنيين رسالة التحويل','Waiting for your transfer')+'</b><small><bdi>'+fmtEgp(t.amount)+cur+'</bdi> · '+nm(t.method)+' · '+T('من','from')+' <bdi dir="ltr">'+accountEsc(t.sender)+'</bdi></small></div></div>'
         +'<p>'+(late?T('اتأخر شوية، ووصل عندنا تنبيه وهنراجعه بنفسنا. لو حوّلت مبلغ مختلف أو من رقم تاني كلمنا.','This is taking longer than usual; we were notified and will check it ourselves. If the amount or the number was different, contact us.'):T('أول ما التحويل يوصل، الرصيد هيتضاف لوحده. تقدر تقفل الصفحة عادي.','The balance is added by itself once the transfer arrives. You can close this page.'))+'</p>'
-        +'<div class="tu-acts"><button type="button" onclick="tuCopy(\''+accountEsc(t.code)+'\')"><bdi dir="ltr">'+accountEsc(t.code)+'</bdi> 📋</button><a href="'+accountEsc(customerSupportUrl(T('مرحبًا، حوّلت شحن رصيد ولسه ما اتضافش. رقم الطلب: ','Hello, I sent a balance top-up that has not been added yet. Request: ')+t.code+' - '+t.amount+' EGP'))+'" target="_blank" rel="noopener noreferrer">'+T('كلمنا','Contact us')+'</a><button type="button" class="tu-x" onclick="tuCancel(\''+accountEsc(t.id)+'\')">'+(tuAsk===t.id?T('أيوه، ما حوّلتش','Yes, I sent nothing'):T('إلغاء','Cancel'))+'</button></div></div>';}
+        +'<div class="tu-acts"><button type="button" onclick="tuCopy('+_js(t.code)+')"><bdi dir="ltr">'+accountEsc(t.code)+'</bdi> 📋</button><a href="'+accountEsc(customerSupportUrl(T('مرحبًا، حوّلت شحن رصيد ولسه ما اتضافش. رقم الطلب: ','Hello, I sent a balance top-up that has not been added yet. Request: ')+t.code+' - '+t.amount+' EGP'))+'" target="_blank" rel="noopener noreferrer">'+T('كلمنا','Contact us')+'</a><button type="button" class="tu-x" onclick="tuCancel('+_js(t.id)+')">'+(tuAsk===t.id?T('أيوه، ما حوّلتش','Yes, I sent nothing'):T('إلغاء','Cancel'))+'</button></div></div>';}
     else if((t.status==='rejected'||t.status==='expired')&&Date.now()-Date.parse(t.done)<3*864e5)
       h+='<div class="tu-card tu-no"><b>'+(t.status==='rejected'?T('شحن '+fmtEgp(t.amount)+' ج.م ما اتأكدش','Top-up of '+fmtEgp(t.amount)+' EGP was not confirmed'):T('شحن '+fmtEgp(t.amount)+' ج.م انتهى وقته','Top-up of '+fmtEgp(t.amount)+' EGP timed out'))+'</b><small>'+accountEsc(t.note||T('ما وصلناش تحويل مطابق.','No matching transfer arrived.'))+' · '+T('لو حوّلت فعلًا كلمنا ومعاك رقم','If you did transfer, contact us with')+' <bdi dir="ltr">'+accountEsc(t.code)+'</bdi></small></div>';});
   return h;
@@ -4768,7 +4769,7 @@ document.addEventListener('pointerdown',_armGuard,true);
   };
 
   window.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='alalmie_appearance'&&e.data.settings){
+    if(e.origin===location.origin&&e.data&&e.data.type==='alalmie_appearance'&&e.data.settings){
       applyAppearance(e.data.settings);
     }
   });
@@ -5191,7 +5192,7 @@ function rmAct(){
   var row=function(main){return '<div class="rm-act">'+_rmWa(ar)+main+'</div>';};
   if(st==='done'){var r=_rm.res||{},o=r.order||{};
     h='<div class="rm-done"><div class="rm-ok">✅</div><b>'+(ar?'طلبك اتسجل':'Your request is saved')+'</b><div class="rm-ref" dir="ltr">'+_esc(o.order_id||'')+'</div><p>'+(ar?'هنكلمك بالسعر والميعاد قبل ما نبدأ. خلّي البرنامج مفتوح والجهاز متوصل.':'We\'ll contact you with the price and time before we start. Keep the program open and the phone connected.')+'</p>'
-     +'<button type="button" class="rm-main" onclick="rmClose();openOrderStatus(\''+_esc(o.order_id||'')+'\')">🧾 '+(ar?'حالة الطلب':'Order status')+'</button>'
+     +'<button type="button" class="rm-main" onclick="rmClose();openOrderStatus('+_js(o.order_id||'')+')">🧾 '+(ar?'حالة الطلب':'Order status')+'</button>'
      +(r.tg_url?'<a class="rm-tg" href="'+_esc(r.tg_url)+'" target="_blank" rel="noopener">✈️ '+(ar?'تابع الطلب على Telegram':'Follow on Telegram')+'</a>':'')+'</div>';
     box.innerHTML=h;return;}
   if(st==='tg'){var u=(_rm.res||{}).tg_url||'';
