@@ -54,7 +54,7 @@ const DATA_FIELDS={
   note:{ar:'ملاحظات',en:'Notes',ph:''}
 };
 // a field we do not know is shown with the supplier's own name for it
-const dataField=k=>{const f=DATA_FIELDS[k]||{ar:k,en:k,ph:'',secret:/pass/i.test(k)};if(!f.ok){f.ok=/^[^<>\n]{1,300}$/;f.bad=['اكتب البيان ده','Fill this in'];}return f;};
+const dataField=k=>{const f=DATA_FIELDS[k]||{ar:window.svcTr&&window.svcTr.f[k]||k,en:k,ph:'',secret:/pass/i.test(k)};if(!f.ok){f.ok=/^[^<>\n]{1,300}$/;f.bad=['اكتب البيان ده','Fill this in'];}return f;};
 const NEED_UNLOCK={need:['user','email'],account:'ask'};
 async function loadNeeds(){try{const r=await fetch(ACCOUNT_SB_URL+'/rest/v1/order_needs?select=plan_id,need,account',{headers:{apikey:ACCOUNT_SB_KEY}});if(r.ok)(await r.json()).forEach(n=>{NEEDS[n.plan_id]={need:n.need.filter(k=>DATA_FIELDS[k]),account:n.account};});}catch(e){}}
 function planNeed(plan,tool){
@@ -249,7 +249,7 @@ function _toolMatches(t,q,nq){
   if(_botNorm(t.name).includes(nq)||(BOT_TOOL_AR[t.id]||[]).some(a=>_botNorm(a).includes(nq))||(!t.sup&&_botToolPos(nq,t)>=0))return true;
   if(t.sup&&nq.length>2&&svcAr(t).includes(nq))return true;
   if(nq.length<3||/^\d+$/.test(nq))return false;
-  return getPlansAllRaw(t.name).some(p=>(p._n=p._n||_botNorm([p.duration_ar,p.duration_en,p.short_ar,p.short_en,p.note_ar].filter(Boolean).join(' '))).includes(nq));
+  return getPlansAllRaw(t.name).some(p=>(p._n=p._n||_botNorm([p.duration_ar,p.duration_en,p.short_ar,p.short_en,p.note_ar,p.svc?p.note_en:''].filter(Boolean).join(' '))).includes(nq));
 }
 // Arabic names people search with, for the supplier's tools
 const SVC_AR=[[/pubg/i,'ببجي بابجي شدات'],[/free fire/i,'فري فاير جواهر'],[/ludo/i,'لودو يلا لودو'],[/jawaker/i,'جواكر'],[/minecraft/i,'ماين كرافت ماينكرافت'],[/roblox/i,'روبلوكس'],[/itunes/i,'ايتونز ابل كارت كروت'],[/google play/i,'جوجل بلاي كارت كروت'],[/playstation/i,'بلايستيشن بلاي ستيشن سوني'],[/steam/i,'ستيم'],[/razer/i,'ريزر جولد'],[/netflix/i,'نتفليكس نتفلكس'],[/shahid/i,'شاهد'],[/watch it/i,'واتش ات'],[/disney/i,'ديزني'],[/youtube/i,'يوتيوب'],[/tiktok/i,'تيك توك عملات'],[/telegram/i,'تليجرام تلجرام نجوم بريميوم'],[/windows/i,'ويندوز'],[/office/i,'اوفيس'],[/kaspersky|avast/i,'انتي فيرس كاسبر'],[/vpn/i,'في بي ان'],[/capcut/i,'كاب كت'],[/chat\.?gpt/i,'شات جي بي تي'],[/gemini/i,'جيميناي'],[/adobe/i,'ادوبي فوتوشوب'],[/starlink/i,'ستارلينك'],[/imei|apple check|gsx|status/i,'فحص ايمي سيريال'],[/xiaomi|\bmi\b/i,'شاومي'],[/samsung/i,'سامسونج'],[/apple/i,'ابل ايفون'],[/huawei/i,'هواوي'],[/honor/i,'هونر'],[/octoplus/i,'اوكتوبلس'],[/hydra/i,'هيدرا'],[/infinity/i,'انفينتي'],[/griffin/i,'جريفين'],[/halabtech|firmware|files/i,'فلاشات فيرموير حلب تك'],[/schematic|zxw|dzkj|borneo/i,'مخططات سكيماتك']];
@@ -351,6 +351,8 @@ function svcRate(){
 const svcUsd=(p,rate)=>{const v=p/rate;return v<.5?Math.ceil(v*100)/100:Math.ceil(v*2-.02)/2;};
 // what the supplier wrote is only ever text: the characters HTML and code need are swapped for look-alikes
 const svcText=v=>typeof v==='string'?v.replace(/[<>"'`\\]/g,c=>({'<':'‹','>':'›','"':'″','\\':'/'}[c]||'’')):v;
+const svcTrans=(t,n)=>window.svcTr?window.svcTr(t,n||''):{t,n};
+const svcEnglish=t=>window.svcTr?window.svcTr.en(t):t;
 function mergeServices(){
   if(!SVC.length)return;
   const rate=svcRate(),byName={},ids=new Set(TOOLS.map(t=>t.id));TOOLS.forEach(t=>byName[_nk(t.name)]=t);
@@ -366,7 +368,8 @@ function mergeServices(){
     const out=sbPlansByTool[k]=sbPlansByTool[k]||[],timed=!/^(gift|games|imei|watch|soft|files|web)$/.test(sec);
     list.forEach(([id,ar,en,note,price,many,min,max,time,fields],i)=>{
       const opt=fields.filter(f=>f[0]==='?').map(f=>f.slice(1).replace(/^=/,'')),need=fields.map(f=>f.replace(/^\??=?/,''));
-      out.push({id:'s'+id,svc:id,duration_ar:ar,duration_en:en||ar,note_ar:note||undefined,note_en:note||undefined,price,usd:svcUsd(price,rate),many:!!many,min,max,qty:min,time,
+      const tr=svcTrans(ar,note);   // svc-ar.js: Arabic to show; raw = the supplier's own words, for the order
+      out.push({id:'s'+id,svc:id,raw:ar,duration_ar:tr.t,duration_en:svcEnglish(en||ar),note_ar:tr.n||undefined,note_en:svcEnglish(note)||undefined,price,usd:svcUsd(price,rate),many:!!many,min,max,qty:min,time,
         rent:timed&&(/^إيجار/.test(ar)||HOUR_RE.test(ar.replace(/ضمان[^·]*/g,''))),need:need.length?{need,opt,svc:1}:null,sort_order:1000+i});
     });
   });
@@ -436,7 +439,7 @@ function getPlans(name){
 }
 // order plans from shortest to longest duration (lifetime / unknown go last)
 function durHours(p){
-  const s=((p.duration_en||'')+' | '+(p.duration_ar||'')).toLowerCase();
+  const s=((p.duration_en||'')+' | '+(p.raw||p.duration_ar||'')).toLowerCase();
   if(/lifetime|مدى الحياة/.test(s))return 1e9;
   const m=s.match(/(\d+(?:\.\d+)?)/);
   let n=m?parseFloat(m[1]):1;
@@ -585,14 +588,14 @@ function qtySet(v,typing){
     if(my!==_qtyN||selectedPlan!==p)return;
     if(!(price>0)){toast(currentLang==='ar'?'ما قدرناش نجيب السعر، جرّب تاني':'Could not get the price, try again');return;}
     const base=getPlansAllRaw(selectedTool.name).find(x=>x.id===p.id)||p;
-    p.price=price;p.usd=svcUsd(price,svcRate());p.duration_ar=base.duration_ar+(n>1?' × '+n:'');p.duration_en=base.duration_en+(n>1?' × '+n:'');
+    p.price=price;p.usd=svcUsd(price,svcRate());p.duration_ar=base.duration_ar+(n>1?' × '+n:'');p.duration_en=base.duration_en+(n>1?' × '+n:'');if(base.raw)p.raw=base.raw+(n>1?' × '+n:'');
     const b=document.getElementById('qtyP');if(b)b.innerHTML=qtyPrice(currentLang==='ar');qtyBusy(false);
   },typing?450:250);
 }
 function qtyBusy(on){qtyWait=on;const b=document.getElementById('planNext'),p=document.getElementById('qtyP');if(b)b.disabled=on;if(p)p.classList.toggle('wait',on);}
 function findPlan(el){
   planFind=el.value;const q=_botNorm(planFind).split(' ').filter(Boolean);
-  document.querySelectorAll('#tmBody .ip-btn').forEach(b=>{const t=_botNorm(b.querySelector('.ip-d').textContent+' '+((b.querySelector('.ip-n')||{}).textContent||''));b.hidden=!q.every(x=>t.includes(x));});
+  document.querySelectorAll('#tmBody .ip-btn').forEach(b=>{const t=_botNorm(b.querySelector('.ip-d').textContent+' '+((b.querySelector('.ip-n')||{}).textContent||'')+' '+(b.dataset.q||''));b.hidden=!q.every(x=>t.includes(x));});
 }
 function buildPanel(){
   const ar=currentLang==='ar';
@@ -623,7 +626,7 @@ function buildPanel(){
           ob=`<span class="ip-off">🔥 ${dc>0?'<bdi dir="ltr">-'+dc+'%</bdi>':(ar?'عرض':'Offer')}</span>`;
           if(of.expires_at)pl+=`<span class="ip-ends" data-end="${new Date(of.expires_at).getTime()}">${ar?'ينتهي بعد ':'Ends in '}${nxLeft(new Date(of.expires_at)-Date.now(),ar)}</span>`;
         }
-        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${_esc(ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en))}</span>${pl}${p.note_ar?`<span class="ip-n">${_esc(ar?p.note_ar:p.note_en)}</span>`:''}${p.time?`<span class="ip-t">${svcTime(p.time,ar)}${p.many&&p.min>1?' · '+(ar?'أقل كمية ':'min ')+p.min:''}</span>`:''}</button>`;
+        return `<button class="ip-btn${of?' ip-has-offer':''}"${on?' data-sel="1"':''} ${p.raw?` data-q="${accountEsc(p.raw+' '+(p.note_en||''))}"`:''} onclick="event.stopPropagation();selectPlanOpt('${p.id}')">${ob}<span class="ip-d">${_esc(ar?(p.short_ar||p.duration_ar):(p.short_en||p.duration_en))}</span>${pl}${(ar?p.note_ar:p.note_en)?`<span class="ip-n">${_esc(ar?p.note_ar:p.note_en)}</span>`:''}${p.time?`<span class="ip-t">${svcTime(p.time,ar)}${p.many&&p.min>1?' · '+(ar?'أقل كمية ':'min ')+p.min:''}</span>`:''}</button>`;
       }).join('')}<span class="sel-ring"></span></div>`;
     }
     if(plans.length)payBlock=(selectedPlan&&selectedPlan.many?qtyBox(ar):'')+`<div class="sel-confirm"><button type="button" class="nx-cta"${selectedPlan?'':' disabled'} id="planNext" onclick="event.stopPropagation();confirmPlanStep()">${ar?'التالي ←':'Next →'}</button></div>`;
@@ -1924,7 +1927,7 @@ async function saveStoreOrder(proofUrl=''){
   const _orderPrice=activeOffer?Number(activeOffer.offer_price):Number(selectedPlan?.price)||0;
   const _finalPrice=discountValid&&discountAmount>0?Math.max(0,_orderPrice-discountAmount):_orderPrice;
   const _bf=balFull(),_bu=balUse()>0;
-  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.svc?null:selectedPlan?.id||null,...(selectedPlan?.svc?{service_id:selectedPlan.svc,qty:selectedPlan.many?selectedPlan.qty:null}:{}),offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':cleanSender(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:needData().user||null,tool_account_email:needData().email||null,tool_data:planNeed()?needData():null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
+  return await accountFunction({action:'create_order',use_balance:_bu,balance_full:_bf,plan_id:selectedPlan?.svc?null:selectedPlan?.id||null,...(selectedPlan?.svc?{service_id:selectedPlan.svc,qty:selectedPlan.many?selectedPlan.qty:null}:{}),offer_id:activeOffer?.id||null,discount_code:discountValid&&discountCode?discountCode.trim().toUpperCase():'',tool:selectedTool.name,plan:selectedPlan?.raw||selectedPlan?.short_ar||selectedPlan?.duration_ar||selectedPlan?.duration_en||'custom',duration:selectedPlan?.raw||selectedPlan?.duration_ar||selectedPlan?.duration_en||document.getElementById('durInput')?.value.trim()||'غير محدد',price:_finalPrice,payment_method:_bf?'رصيد الحساب':selectedPay.name,sender:_bf?'':cleanSender(),proof_url:_bf?'':proofUrl,transfer_ref:transferRef.trim(),proof_hash:proofHash||null,order_token:orderEmailToken||null,order_email:accountSession?null:((orderEmail||'').trim().toLowerCase()||null),tool_account_type:toolAccountType||null,tool_account_username:needData().user||null,tool_account_email:needData().email||null,tool_data:planNeed()?needData():null,is_offer:!!activeOffer,offer_id:activeOffer?activeOffer.id:null,discount_code:discountValid?discountCode.trim().toUpperCase():null,discount_amount:discountValid?discountAmount:null},token);
 }
 const accountText=(ar,en)=>currentLang==='ar'?ar:en;
 function accountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2144,7 +2147,7 @@ var BOT_TOOL_AR={
 };
 // one normalized form for matching: no diacritics/tatweel, Arabic digits -> Latin, "بكاااام" -> "بكام"
 function _botNorm(s){
-  s=String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'')
+  s=String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640\u2066-\u2069]/g,'')
     .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);})
     .replace(/[؟?!.,،:؛"'()«»]/g,' ');
   s=_normAr(s).replace(/([\u0621-\u064A])\1{2,}/g,'$1').replace(/([a-z])\1{2,}/g,'$1$1');
@@ -2186,7 +2189,7 @@ function _botDurH(n){
   if(!m)return 0;var q=m[1]?Number(m[1]):1,u=m[2];
   return q*(/ساع|hour/.test(u)?1:/يوم|ايام|day/.test(u)?24:/اسبوع|week/.test(u)?168:/شهر|شهور|اشهر|month/.test(u)?720:8640);
 }
-function _botPlanH(p){return _botDurH(_botNorm((p.duration_ar||'')+' '+(p.duration_en||'')));}
+function _botPlanH(p){return _botDurH(_botNorm((p.raw||p.duration_ar||'')+' '+(p.duration_en||'')));}
 function _botMinPlan(t){
   var pr=_fromPlans(_botPlansRaw(t.name));
   return pr.length?pr.reduce(function(a,b){return Number(b.price)<Number(a.price)?b:a;}):null;
@@ -3887,7 +3890,7 @@ const GO_KEY='alalmie_guest_orders';
 const goLink=t=>location.origin+location.pathname+'#order='+t;
 function goList(){try{const a=JSON.parse(localStorage.getItem(GO_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[a-f0-9]{32}$/.test(x.t)&&Date.now()-x.at<30*864e5).slice(0,10):[];}catch(e){return [];}}
 function goPut(x){try{localStorage.setItem(GO_KEY,JSON.stringify([x].concat(goList().filter(y=>y.t!==x.t)).slice(0,10)));}catch(e){}}
-function goSave(saved){const t=saved&&saved.view;if(!/^[a-f0-9]{32}$/.test(t||''))return '';goPut({t,id:String(saved.order.order_id),tool:selectedTool?selectedTool.name:'',plan:selectedPlan?(selectedPlan.duration_ar||selectedPlan.duration_en||''):'',at:Date.now()});return t;}
+function goSave(saved){const t=saved&&saved.view;if(!/^[a-f0-9]{32}$/.test(t||''))return '';goPut({t,id:String(saved.order.order_id),tool:selectedTool?selectedTool.name:'',plan:selectedPlan?(selectedPlan.raw||selectedPlan.duration_ar||selectedPlan.duration_en||''):'',at:Date.now()});return t;}
 function goCopy(btn,e){e.stopPropagation();const v=btn.dataset.copy,txt=btn.textContent,done=()=>{btn.textContent=currentLang==='ar'?'اتنسخ ✓':'Copied ✓';setTimeout(()=>btn.textContent=txt,1500);};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>fallbackCopy(v,done));else fallbackCopy(v,done);}
 // It is a step of the account screen ('order'), so the phone's Back button, the X and the in-page Back all work as they do there.
@@ -4143,7 +4146,7 @@ function accApply(d){
 }
 function accDot(on){const b=document.querySelector('.store-nav-item[data-nav="account"]');if(b)b.classList.toggle('has-news',on);}
 // ---------- order the same thing again ----------
-function accFindPlan(o){const t=accTool(o.tool);if(!t)return {};const w=[o.duration,o.plan].map(_nk).filter(Boolean);return {t,p:getPlansAll(t.name).find(p=>[p.duration_ar,p.duration_en,p.short_ar].some(x=>x&&w.includes(_nk(x))))};}
+function accFindPlan(o){const t=accTool(o.tool);if(!t)return {};const w=[o.duration,o.plan].map(_nk).filter(Boolean);return {t,p:getPlansAll(t.name).find(p=>[p.raw,p.duration_ar,p.duration_en,p.short_ar].some(x=>x&&w.includes(_nk(x))))};}
 function orderAgain(tool,plan,duration){
   const {t,p}=accFindPlan({tool,plan,duration});
   if(!t)return toast(accountText('الأداة دي مش متاحة دلوقتي','This tool is not available now'));
@@ -4188,9 +4191,9 @@ function accToolLogo(name){
 }
 // the order keeps the Arabic duration: show the English one from the catalog when it matches
 function accPlan(tool,plan,ar){
-  if(ar||!plan)return plan||'';
-  const p=getPlansAll(tool||'').find(x=>x.duration_ar===plan);
-  return (p&&p.duration_en)||plan;
+  if(!plan)return '';
+  const q=String(plan).match(/^(.*?)( × \d+)?$/),p=getPlansAll(tool||'').find(x=>(x.raw||x.duration_ar)===q[1]||x.duration_ar===plan);
+  return p?((ar?p.duration_ar:p.duration_en)||q[1])+(q[2]||''):plan;
 }
 const ACC_ST={pending:['قيد المراجعة','Pending','wait'],paid:['مدفوع','Paid','info'],processing:['قيد التنفيذ','In progress','info'],completed:['مكتمل','Completed','ok'],cancelled:['ملغي','Cancelled','bad'],refunded:['مسترد','Refunded','bad'],active:['نشط','Active','ok'],expired:['منتهي','Expired','bad'],available:['متاح','Available','ok'],used:['مستخدم','Used','muted'],reserved:['محجوز','Reserved','wait'],disabled:['موقوف','Disabled','bad']};
 function accStatus(st,ar){const m=ACC_ST[st];return '<span class="acp-st acp-'+(m?m[2]:'muted')+'">'+accountEsc(m?(ar?m[0]:m[1]):(st||'—'))+'</span>';}
